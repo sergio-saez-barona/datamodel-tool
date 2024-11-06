@@ -1,0 +1,438 @@
+-- Main rule
+idml_spec<$parse_model e_specification> ::=
+    { import=?alias+ import_spec |
+      extension=?name+ extension_spec }*
+    package=package_spec .
+
+import_spec<> ::=
+    "import" filename= STRING "as" alias= IDENT ';' .
+
+extension_spec<> ::=
+    "extension" url= STRING "as" name= IDENT ';' .
+
+-------------------------------
+-- Package Spec
+-------------------------------
+
+package_spec<e_package> ::=
+    package_def '{' { package_element }+ '}' .
+
+package_def<&e_package> ::=
+    "package" package_ns name= IDENT .
+
+package_ns<&e_package> ::=
+    { parent=+ IDENT '.' }* .
+
+package_element<&e_package> ::=
+    type=?name+ package_type_element .
+
+package_type_element<!e_classifier> ::=
+    e_classifier= class_type_spec |
+    e_classifier= interface_spec |
+    e_classifier= data_type_spec |
+    e_classifier= basic_type_spec |
+    e_classifier= enum_type_spec .
+
+-------------------------------
+-- Class Spec
+-------------------------------
+
+class_type_spec<e_class_type> ::=
+    class_type_def annotations_list ( '{' { class_type_element }* '}' | ';' ) .
+
+class_type_def<&e_class_type> ::=
+    "class" name= IDENT [ class_details ] .
+
+class_details<&e_class_type> ::=
+     class_extension [ interface_implementation ] [ normal_class_flags ] |
+     interface_implementation [ any_class_flags ] |
+     any_class_flags .
+
+class_extension<&e_class_type> ::=
+    "extends" super_type= type_reference .
+
+interface_implementation<&e_class_type> ::=
+    "implements" interface=+ type_reference { ',' interface=+ type_reference }* .
+
+normal_class_flags<&e_class_type> ::=
+    "is" normal_class_options .
+
+any_class_flags<&e_class_type> ::=
+    "is" ( normal_class_options | transient_class_options ) .
+
+normal_class_options<&e_class_type> ::=
+    ( final= is_final [ singleton= is_singleton ] |
+      abstract= is_abstract |
+      singleton= is_singleton ) .
+
+transient_class_options<&e_class_type> ::=
+    transferability_kind= transient_kind [ normal_class_options ] .
+
+transient_kind<int|transferability_kind> ::=
+    transient= "transient" .
+
+class_type_element<&e_class_type> ::=
+    ( class_type_member_decl | class_type_member_init ) ';' .
+
+class_type_member_decl<&e_class_type> ::=
+    attribute=?name+ attribute_spec |
+    reference=?name+ reference_spec |
+    operation=?name+ operation_spec .
+
+class_type_member_init<&e_class_type> ::=
+    attribute_init=?name+ attribute_init |
+    reference_init=?name+ reference_init .
+
+--
+-- Structural element
+--
+
+structural_element_options<&e_structural_element> ::=
+    transient= transient_kind [ derived= is_derived ] [ permission_kind= permission_spec ] |
+    derived= is_derived [ permission_kind= permission_spec ] .
+
+--
+-- Attribute Spec
+--
+attribute_spec<e_attribute> ::=
+    attribute_def annotations_list .
+
+attribute_def<&e_attribute> ::=
+    attribute_element [ init_value= attribute_value | attribute_options ] .
+
+attribute_element<&e_attribute> ::=
+    name= IDENT ':' element_type .
+
+attribute_options<&e_attribute> ::=
+    attribute_flags [ alias_spec ] |
+    alias_spec .
+
+attribute_flags<&e_attribute> ::=
+    "is" ( visibility= visibility_kind [ structural_element_options ] |
+           structural_element_options ) .
+
+alias_spec<&e_attribute> ::=
+    alias= is_alias alias_member= IDENT '.' alias_field= IDENT .
+
+--
+-- Reference Spec
+--
+reference_spec<e_reference> ::=
+    reference_def annotations_list .
+
+reference_def<&e_reference> ::=
+    reference_element [ init_value= reference_value | reference_options ] .
+
+reference_element<&e_reference> ::=
+    name= IDENT relation_kind= relation_kind [ reference_target ] element_type .
+
+relation_kind<int|reference_relationship> ::=
+    normal= '->' | containment= '=>' | owner= '->>' .
+
+reference_target<&e_reference> ::= target= IDENT ':' .
+
+reference_options<&e_reference> ::=
+    reference_flags [ refinement_spec ] |
+    refinement_spec .
+
+reference_flags<&e_reference> ::=
+    "is" ( visibility_kind= visibility_kind [ structural_element_options ] |
+           structural_element_options |
+           resolution_kind= reference_resolution_kind ) .
+
+reference_resolution_kind<int|reference_resolution=immediate> ::=
+    volatile= "volatile" |
+    lazy= "lazy" .
+
+refinement_spec<&e_reference> ::=
+    refinement= is_refinement refinement_target= IDENT .
+
+--
+-- Operation Spec
+--
+operation_spec<e_operation> ::=
+    operation_def annotations_list .
+
+operation_def<&e_operation> ::=
+    operation_element [ operation_flags ] .
+
+operation_element<&e_operation> ::=
+    name= IDENT parameter_list [ returned_type ] .
+
+parameter_list<&e_operation> ::=
+    '(' [ parameter=?name+ parameter_spec { ',' parameter=?name+ parameter_spec }* ] ')' .
+
+parameter_spec<e_parameter> ::=
+    [ direction= direction_kind ] name= IDENT data_kind= data_kind element_type .
+
+direction_kind<int|parameter_direction> ::=
+    in= "in" | inout= "inout" | out= "out" .
+
+data_kind<int|data_kind> ::=
+    value= ':' | reference= '->'  .
+
+returned_type<&e_operation> ::=
+    return_kind= data_kind element_type .
+
+operation_flags<&e_operation> ::=
+    "is" [ visibility= visibility_kind ] ( extension_constraint= extension_constraint [ static= is_static ] |
+                                           static= is_static [ extension_constraint= extension_constraint ] ) .
+
+-------------------------------
+-- Interface Spec
+-------------------------------
+
+interface_spec<e_interface_type> ::=
+    interface_def annotations_list '{' { interface_element }* '}' .
+
+interface_def<&e_interface_type> ::=
+    "interface" name= IDENT [ interface_extension ] [ interface_flags ] .
+
+interface_extension<&e_interface_type> ::= "extends" super_type= type_reference .
+
+interface_flags<&e_interface_type> ::=
+    "is" virtual= is_virtual .
+    -- virtual means that no real interface is created in the implementation language
+    --   It is only used to enforce class operations inside IDML
+
+interface_element<&e_interface_type> ::=
+    operation=?name+ interface_operation_spec ';' .
+
+interface_operation_spec<e_operation> ::=
+    interface_operation_def annotations_list .
+
+    -- Interface operations does not allow options (abstract, ...) and are all public
+interface_operation_def<&e_operation> ::=
+    operation_element .
+
+-------------------------------
+-- DataType Spec
+-------------------------------
+
+data_type_spec<e_data_type> ::=
+    data_type_def annotations_list '{' { data_type_element }+ '}' .
+
+data_type_def<&e_data_type> ::=
+    "datatype" name= IDENT .
+
+data_type_element<&e_data_type> ::=
+    ( attribute=?name+ attribute_spec |
+      operation=?name+ operation_spec ) ';' .
+
+-------------------------------
+-- BasicType Spec
+-------------------------------
+
+basic_type_spec<e_basic_type> ::=
+    basic_type_def annotations_list '{' { basic_type_element }+ '}' .
+
+basic_type_def<&e_basic_type> ::=
+    "type" name= IDENT .
+
+basic_type_element<&e_basic_type> ::=
+    representation=?name+ native_representation_spec ';' .
+
+native_representation_spec<e_native_representation> ::=
+    native_representation_def annotations_list .
+
+native_representation_def<&e_native_representation> ::=
+    "in" name= STRING "as" native_type= STRING
+    [ native_representation_default_value ]
+    [ native_representation_flags ]
+    [ native_representation_dependencies ] .
+
+native_representation_default_value<&e_native_representation> ::=
+    "=" default_value= literal_value .
+
+native_representation_flags<int|native_kind=normal> ::=
+    "is" ( aliased= "aliased" | reference= "reference") .
+
+native_representation_dependencies<&e_native_representation> ::=
+    "requires" required_url=+ STRING { ',' required_url=+ STRING }* .
+
+-------------------------------
+-- Enumeration Spec
+-------------------------------
+
+enum_type_spec<e_enum_type> ::=
+    enum_def annotations_list '{' enum_element_list '}' .
+
+enum_def<&e_enum_type> ::=
+    "enum" name= IDENT .
+
+enum_element_list<&e_enum_type> ::=
+    literal=?name+ enum_literal_spec { ',' literal=?name+ enum_literal_spec  }+ [ ',' ] .
+
+enum_literal_spec<e_enum_literal> ::=
+    enum_literal_element [ index_value ] .
+
+enum_literal_element<&e_enum_literal> ::=
+    (name= IDENT | name= STRING) [ "as" label= STRING ] .
+
+index_value<&e_enum_literal> ::=
+    '=' value= INTEGER .
+
+-------------------------------
+-- Initializations
+-------------------------------
+
+--
+-- Attribute Init
+--
+
+attribute_init<e_attribute_init> ::=
+    name= IDENT '=' value= attribute_value .
+
+attribute_value<e_attribute_value> ::=
+    expression= attribute_expression .
+
+attribute_expression<!e_attribute_expression> ::=
+    e_attribute_expression= literal_value |
+    e_attribute_expression= type_expression_value |
+    e_attribute_expression= data_type_value |
+    e_attribute_expression= attribute_list_value  .
+
+--
+-- Reference Init
+--
+
+reference_init<e_reference_init> ::=
+    name= IDENT '<-' value= reference_value .
+
+reference_value<e_reference_value> ::=
+    expression= reference_expression .
+
+reference_expression<!e_reference_expression> ::=
+    e_reference_expression= object_value |
+    e_reference_expression= reference_list_value .
+
+--
+-- Initialization values
+--
+
+-- Attributes
+
+literal_value<e_literal_value> ::=
+    value= INTEGER | value= STRING | value= IDENT .
+
+type_expression_value<e_type_expression_value> ::=
+    '@' type= type_reference used_field= type_field .
+
+type_field<int|field_name=type> ::=
+    [ '.' (type= "type" | id= "id" ) ] .
+
+data_type_value<e_data_type_value> ::=
+    '{' attribute_init=?name+ attribute_init { ',' attribute_init=?name+ attribute_init }* '}' .
+
+attribute_list_value<e_attribute_list_value> ::=
+    '[' value=+ literal_value { ',' value=+ literal_value }* ']' |
+    '[' value=+ data_type_value { ',' value=+ data_type_value }* ']' .
+
+-- References
+
+object_value<e_object_value> ::=
+    type= type_reference [ '{' object_init { ',' object_init }* '}' ] .
+
+object_init<&e_object_value> ::=
+    attribute_init=?name+ attribute_init |
+    reference_init=?name+ reference_init .
+
+reference_list_value<e_reference_list_value> ::=
+    '[' value=+ object_value { ',' value=+ object_value }* ']' .
+
+-------------------------------
+-- Extension Spec
+-------------------------------
+
+annotations_list<&e_model_element> ::=
+    { annotation=?name+ annotation_spec }* .
+
+annotation_spec<e_annotation> ::=
+    "with" ( name= IDENT "details" detail=?key+ detail_spec { ',' detail=?key+ detail_spec }* |
+             name= IDENT '::' detail=?key+ detail_spec ) .
+
+detail_spec<e_detail> ::=
+    key= IDENT '=' ( value= STRING | value= IDENT ) .
+
+-------------------------------
+-- Cardinality Spec
+-------------------------------
+
+cardinality_spec<!element_cardinality> ::=
+    element_cardinality= single_spec |
+    element_cardinality= multiple_spec .
+
+single_spec<single_cardinality> ::=
+    required= is_required .
+
+-- required = true is the default value of single cardinality
+is_required<bool> ::=
+    false= '?' .
+
+multiple_spec<!element_cardinality> ::=
+    element_cardinality= array_spec |
+    element_cardinality= map_spec  .
+
+array_spec<array_cardinality> ::=
+    '[' [ range_spec ] ']' .
+
+range_spec<&array_cardinality> ::=
+    [ min= INTEGER ] '..' [ max= INTEGER ] .
+
+map_spec<map_cardinality> ::=
+    '{' [ used_index= IDENT ] '}' .
+
+-------------------------------
+-- Common Rules
+-------------------------------
+
+element_type<&e_typed_element> ::=
+    type=type_reference [ cardinality= cardinality_spec ] .
+
+type_reference<e_type_reference> ::=
+    element_reference .
+
+element_reference<&e_element_reference> ::=
+    [ package_alias= IDENT '::' ] name= IDENT .
+
+visibility_kind<int|visibility> ::=
+    internal= "internal" |
+    public= "public" |
+    protected= "protected" |
+    private= "private" .
+
+is_abstract<bool> ::=
+    true= "abstract" .
+
+is_final<bool> ::=
+    true= "final" .
+
+is_transient<bool> ::=
+    true= "transient" .
+
+is_singleton<bool> ::=
+    true= "singleton" .
+
+is_derived<bool> ::=
+    true= "derived" .
+
+is_refinement<bool> ::=
+    true= "refines" .
+
+is_alias<bool> ::=
+    true= "alias" .
+
+is_static<bool> ::=
+    true= "static" .
+
+is_virtual<bool> ::=
+    true= "virtual" .
+
+permission_spec<int|permission> ::=
+    read_only= "readonly" |
+    write_only= "writeonly" .
+
+-- TOKENS
+
+-- IDENT ::= /^[a-zA-Z_][a-zA-Z0-9_]*/ .
+-- STRING ::= /^"(([^"\\\v]|\\.)*)"/ .

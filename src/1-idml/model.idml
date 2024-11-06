@@ -1,0 +1,419 @@
+
+import "parser-support.idml" as Input
+
+package Model
+
+    # ESpecification
+
+    class ESpecification extends Input::ParserNode
+        imports => ImportSpec * is map indexedBy alias
+        extensions => ExtensionSpec * is map indexedBy name
+
+        # indexed with the alias of the import
+        loadedPackages => EPackage * is map indexedBy name
+
+        package => EPackage
+
+    class ImportSpec extends Input::ParserNode
+        alias : EString
+        filename : EString
+
+    class ExtensionSpec extends ENamedElement
+        url : EString
+
+    # EPackage
+
+    class EPackage extends ENamedElement
+        parents : EString *
+
+        # dot concatenated parents
+        path : EString is readonly, derived
+        # path plus name
+        fullName : EString is readonly, derived
+
+        types => package : EClassifier * is map indexedBy name
+
+        checkUsedTypes ()
+
+    # EClassifier
+
+    class EClassifier extends EModelElement is abstract
+        kind : Kind
+        transferability : TransferabilityKind = Serializable
+
+        transient : EBoolean is derived, readonly
+            with eData::prefix = "is"
+
+        package -> types : EPackage
+
+        checkUsedTypes (package -> EPackage) is abstract
+
+    enum Kind
+        "none" as "none"
+        "ClassType" as "Class Type"
+        "InterfaceType" as "Interface Type"
+        "DataType" as "Data Type"
+        "EnumType" as "Enum Type"
+        "BasicType" as "Basic Type"
+
+    enum TransferabilityKind
+        Transient as "transient"
+        Serializable as "serializable"
+
+    ####################################
+    ## Types
+    ####################################
+
+    ## EClassType
+    class EClassType extends EClassifier
+        kind = ClassType
+
+        superType => ETypeReference ?
+        interfaces => ETypeReference *
+
+        # Options
+        abstract : EBoolean
+            with eData::prefix = "is"
+        final : EBoolean
+            with eData::prefix = "is"
+        singleton : EBoolean
+            with eData::prefix = "is"
+
+        # Elements
+        attributes => container : EAttribute * is map indexedBy name
+        references => container : EReference * is map indexedBy name
+        operations => container : EOperation * is map indexedBy name
+
+        attributeInits => EAttributeInit * is map indexedBy name
+        referenceInits => EReferenceInit * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class EMemberElement extends ETypedElement is abstract
+        visibility : Visibility = public
+
+        container -> EClassifier
+
+    class EStructuralElement extends EMemberElement is abstract
+        # Options
+        transient : EBoolean
+            with eData::prefix = "is"
+        derived : EBoolean
+            with eData::prefix = "is"
+
+        permissionKind : Permission = ReadWrite
+
+    class EAttribute extends EStructuralElement
+        alias : EBoolean
+            with eData::prefix = "is"
+        aliasMember : EString ?
+        aliasField : EString ?
+
+        initValue => attribute : EAttributeValue ?
+
+        checkUsedTypes (package -> EPackage)
+
+    class EReference extends EStructuralElement
+        # Options
+        resolutionKind : ReferenceResolution = immediate
+
+        # Elements
+        relationKind : ReferenceRelationship
+        target : EString ?
+
+        refinement : EBoolean
+            with eData::prefix = "is"
+        refinementTarget : EString ?
+
+        initValue => reference : EReferenceValue ?
+
+        checkUsedTypes (package -> EPackage)
+
+    class EOperation extends EMemberElement
+        # Options
+        abstract : EBoolean
+            with eData::prefix = "is"
+        final : EBoolean
+            with eData::prefix = "is"
+        static : EBoolean
+            with eData::prefix = "is"
+
+        returnKind : DataKind = none
+
+        parameters => operation : EParameter * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class EParameter extends ETypedElement
+        operation -> parameters : EOperation
+
+        direction : ParameterDirection = in
+        dataKind : DataKind
+
+        checkUsedTypes (package -> EPackage)
+
+    ## EInterfaceType
+    class EInterfaceType extends EClassifier
+        kind = InterfaceType
+
+        superType => ETypeReference ?
+
+        # Options
+        virtual : EBoolean
+            with eData::prefix = "is"
+
+        # Elements
+        operations => container : EOperation * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    ## EDataType
+    class EDataType extends EClassifier
+        kind = DataType
+
+        # Elements
+        attributes => container : EAttribute * is map indexedBy name
+        operations => container : EOperation * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    ## EBasicType
+    class EBasicType extends EClassifier
+        kind = BasicType
+
+        representations => ENativeRepresentation * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class ENativeRepresentation extends EModelElement
+        # lang = name
+        nativeType : EString
+
+        # Options
+        nativeKind : NativeKind = normal
+        requiredUrls : EString *
+
+        # Elements
+        defaultValue => ELiteralValue ?
+
+    ## EEnumType
+    class EEnumType extends EClassifier
+        kind = EnumType
+
+        # Elements
+        literals => EEnumLiteral * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class EEnumLiteral extends ENamedElement
+        label : EString
+        value : EInt ?
+
+    ####################################
+    ## Initialization
+    ####################################
+
+    ## EAttributes
+
+    class EAttributeInit extends ENamedElement
+        value => EAttributeValue
+
+        checkUsedTypes (package -> EPackage)
+
+    class EAttributeValue extends Input::ParserNode
+        # Reference to the EAttribute to be initialized
+        attribute -> EAttribute
+
+        expression => EAttributeExpression
+
+    class EAttributeExpression extends Input::ParserNode is abstract
+        kind : AttributeExpressionKind
+
+        checkUsedTypes (package -> EPackage) is abstract
+
+    enum AttributeExpressionKind
+        "literal" as "literal"
+        "typeexp" as "typeexp"
+        "datatype" as "datatype"
+        "list" as "list"
+
+    class EAttributeSingleValue extends EAttributeExpression
+
+    class ELiteralValue extends EAttributeSingleValue
+        kind = literal
+
+        value : EString
+
+        checkUsedTypes (package -> EPackage)
+
+    class ETypeExpressionValue extends EAttributeSingleValue
+        kind = typeexp
+
+        type => ETypeReference
+        usedField : FieldName = type
+
+        checkUsedTypes (package -> EPackage)
+
+    enum FieldName
+        "type" as "type"
+        "id" as "id"
+
+    class EDataTypeValue extends EAttributeSingleValue
+        kind = datatype
+
+        attributeInits => EAttributeInit * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class EAttributeListValue extends EAttributeExpression
+        kind = list
+
+        values => EAttributeSingleValue +
+
+        checkUsedTypes (package -> EPackage)
+
+    ## EReferences
+
+    class EReferenceInit extends ENamedElement
+        value => EReferenceValue
+
+        checkUsedTypes (package -> EPackage)
+
+    class EReferenceValue extends Input::ParserNode
+        # Reference to the EReference to be initialized
+        reference -> EReference
+
+        expression => EReferenceExpression
+
+    class EReferenceExpression extends Input::ParserNode is abstract
+        kind : ReferenceExpressionKind
+
+        checkUsedTypes (package -> EPackage) is abstract
+
+    enum ReferenceExpressionKind
+        "object" as "object"
+        "list" as "list"
+
+    class EObjectValue extends EReferenceExpression
+        kind = object
+
+        # Object class
+        type => ETypeReference
+
+        attributeInits => EAttributeInit * is map indexedBy name
+        referenceInits => EReferenceInit * is map indexedBy name
+
+        checkUsedTypes (package -> EPackage)
+
+    class EReferenceListValue extends EReferenceExpression
+        kind = list
+
+        values => EObjectValue +
+
+        checkUsedTypes (package -> EPackage)
+
+    ####################################
+    ## Other
+    ####################################
+
+    # Type references
+
+    class ETypeReference extends EElementReference
+        classifier -> EClassifier ?
+
+    class EElementReference extends ENamedElement
+        packageAlias : EString
+
+    # Typed element
+
+    class ETypedElement extends EModelElement is abstract
+        type => ETypeReference
+        cardinality => ElementCardinality
+
+        cardinality <- SingleCardinality {}
+
+    class ElementCardinality extends Input::ParserNode is abstract
+        kind : CardinalityKind
+
+    class SingleCardinality extends ElementCardinality
+        kind = Single
+        required : EBoolean = true
+            with eData::prefix = "is"
+
+    class ArrayCardinality extends ElementCardinality
+        kind = Array
+        min : EInt = 0
+        max : EInt = 0
+
+    class MapCardinality extends ElementCardinality
+        kind = Map
+        usedIndex : EString = "eId"
+
+    # Root elements
+
+    class EModelElement extends ENamedElement is abstract
+        annotations => EAnnotation * is map indexedBy name
+
+    class ENamedElement extends Input::ParserNode is abstract
+        name : EString
+
+    # EAnnotations
+
+    class EAnnotation extends ENamedElement
+        details => EDetail * is map indexedBy key
+
+    class EDetail extends Input::ParserNode
+        key : EString
+        value : EString
+
+    ####################################
+    ## Enumerations
+    ####################################
+
+    enum ExtensionConstraint
+        "none" as "none"
+        "abstract" as "abstract"
+        "final" as "final"
+
+    enum Permission
+        ReadWrite as "read-write"
+        ReadOnly as "read-only"
+        WriteOnly as "write-only"
+
+    enum ReferenceRelationship
+        "normal" as "normal"
+        "containment" as "containment"
+        "owner" as "owner"
+
+    enum ReferenceResolution
+        "immediate" as "immediate"
+        "volatile" as "volatile"
+        "lazy" as "lazy"
+
+    enum CardinalityKind
+        Single as "single"
+        Array as "array"
+        Map as "map"
+
+    enum ParameterDirection
+        "in" as "in"
+        "inout" as "inout"
+        "out" as "out"
+
+    enum Visibility
+        internal as "internal"
+        public as "public"
+        protected as "protected"
+        private as "private"
+
+    enum DataKind
+        none as "none"
+        # EBasicType, EEnumType or EDataType
+        value as "value"
+        # EClassType
+        reference as "reference"
+
+    enum NativeKind
+        "normal" as "normal"
+        "aliased" as "aliased"
+        "reference" as "reference"
