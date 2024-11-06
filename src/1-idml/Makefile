@@ -39,14 +39,14 @@ default: php
 .PHONY : php install-php clean-php clean-target-php all-php
 
 PHP-OUT = php
-PHP-TARGET = ../
+PHP-TARGET = ../Model
 
-php:
+php: clean-php
 	@echo "\n### Generating PHP code ...\n"
 	@${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
-	@test -d ${PHP-OUT} || (echo "\n### Error: no code be copied!\n" && exit 1)
+	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
 	@cp -vb $$(find ${PHP-OUT}/src/ -name "*.php") ${PHP-TARGET}/
 
@@ -58,7 +58,7 @@ clean-target-php:
 	@echo "\n### Cleaning previous PHP code ...\n"
 	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | grep -v "1-idml" | xargs rm -f
 
-all-php: clean-php php clean-target-php install-php
+all-php: php clean-target-php install-php
 
 ########################################
 # DOC

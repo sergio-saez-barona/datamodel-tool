@@ -12,7 +12,7 @@ GRAMMAR_FILE = idml.ebnf
 PARSER_NS = 'ItiCps\Idmt\Input'
 MODEL_NS = 'ItiCps\Idmt\Model'
 
-IGRAMMAR_OPTS = --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
+IGRAMMAR_OPTS = -k 5 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
 
 #
 # RULES
@@ -26,11 +26,11 @@ default: php
 
 .PHONY : php install-php clean-php all-php
 
-PHP-OUT = code
+PHP-OUT = php
 PHP-TARGET = ../Input
 
 php:
-	${IGRAMMAR_TOOL} code --lang php ${IGRAMMAR_OPTS} -o ${PHP-OUT} ${GRAMMAR_FILE}
+	${IGRAMMAR_TOOL} generate --lang php ${IGRAMMAR_OPTS} -o ${PHP-OUT} ${GRAMMAR_FILE}
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)

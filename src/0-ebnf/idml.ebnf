@@ -88,7 +88,7 @@ class_type_member_init<&e_class_type> ::=
 --
 
 structural_element_options<&e_structural_element> ::=
-    transient= transient_kind [ derived= is_derived ] [ permission_kind= permission_spec ] |
+    transient= is_transient [ derived= is_derived ] [ permission_kind= permission_spec ] |
     derived= is_derived [ permission_kind= permission_spec ] .
 
 --
@@ -175,8 +175,11 @@ returned_type<&e_operation> ::=
     return_kind= data_kind element_type .
 
 operation_flags<&e_operation> ::=
-    "is" [ visibility= visibility_kind ] ( extension_constraint= extension_constraint [ static= is_static ] |
-                                           static= is_static [ extension_constraint= extension_constraint ] ) .
+    "is" [ visibility= visibility_kind ] ( extension_options [ static= is_static ] |
+                                           static= is_static [ extension_options ] ) .
+
+extension_options<&e_operation> ::=
+     final= is_final | abstract= is_abstract .
 
 -------------------------------
 -- Interface Spec

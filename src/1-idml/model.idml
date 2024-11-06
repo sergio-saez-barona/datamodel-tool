@@ -38,7 +38,7 @@ package Model
     # EClassifier
 
     class EClassifier extends EModelElement is abstract
-        kind : Kind
+        kind : ClassifierKind
         transferability : TransferabilityKind = Serializable
 
         transient : EBoolean is derived, readonly
@@ -48,7 +48,7 @@ package Model
 
         checkUsedTypes (package -> EPackage) is abstract
 
-    enum Kind
+    enum ClassifierKind
         "none" as "none"
         "ClassType" as "Class Type"
         "InterfaceType" as "Interface Type"
