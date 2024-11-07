@@ -2,25 +2,27 @@
 
 namespace ItiCps\Idmt\Providers;
 
+use ItiCps\Idmt\Contracts\ModelInterface;
+use ItiCps\Idmt\Model\ESpecification;
 
 class ModelSpec implements ModelInterface
 {
-    private ExtensionSpec $spec;
+    private ESpecification $spec;
 
     /**
-     * @param ExtensionSpec $spec
+     * @param ESpecification $spec
      */
-    public function __construct(ExtensionSpec $spec)
+    public function __construct(ESpecification $spec)
     {
         $this->spec = $spec;
     }
 
-    public function getSpec(): ExtensionSpec
+    public function getSpec(): ESpecification
     {
         return $this->spec;
     }
 
-    public function getRootModel(string $moduleName): ExtensionSpec
+    public function getRootModel(string $moduleName): ESpecification
     {
         $model = $this->spec;
 

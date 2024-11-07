@@ -13,7 +13,7 @@
  *     EDataTypeValue EClass implementation code
  */
 
-namespace Model;
+namespace ItiCps\Idmt\Model;
 
 use ItiCps\Support\Facades\Log;
 

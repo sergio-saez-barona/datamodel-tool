@@ -12,7 +12,7 @@ GRAMMAR_FILE = idml.ebnf
 PARSER_NS = 'ItiCps\Idmt\Input'
 MODEL_NS = 'ItiCps\Idmt\Model'
 
-IGRAMMAR_OPTS = -k 5 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
+IGRAMMAR_OPTS = -k 10 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
 
 #
 # RULES
@@ -29,7 +29,7 @@ default: php
 PHP-OUT = php
 PHP-TARGET = ../Input
 
-php:
+php: clean-php
 	${IGRAMMAR_TOOL} generate --lang php ${IGRAMMAR_OPTS} -o ${PHP-OUT} ${GRAMMAR_FILE}
 
 install-php:
@@ -42,7 +42,7 @@ clean-php:
 	@rm -rf ${PHP-OUT} || true
 
 
-all-php: clean php install
+all-php: php install-php
 
 ########################################
 # COMMON

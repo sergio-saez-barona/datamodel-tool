@@ -2,7 +2,7 @@
 
 namespace ItiCps\Idmt\Providers;
 
-use ItiCps\Idmt\Model\ExtensionSpec;
+use ItiCps\Idmt\Model\ESpecification;
 use ItiCps\Idmt\Model\ExternalReference;
 use ItiCps\Idmt\Model\ImportSpec;
 use ItiCps\Idmt\Model\MemberType;
@@ -67,7 +67,7 @@ class DependencyManager implements DependenciesInterface
      */
     public function addExternalType(ExternalReference $externalReference): void
     {
-        /** @var ExtensionSpec $spec */
+        /** @var ESpecification $spec */
         $spec = Model::getSpec();
 
         $packageName = $externalReference->getPackageName();

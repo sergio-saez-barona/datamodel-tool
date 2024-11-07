@@ -3,10 +3,10 @@
 
 namespace ItiCps\Idmt\Traits;
 
-use ItiCps\Idmt\Model\ExtensionSpec;
+use ItiCps\Idmt\Model\ESpecification;
 
 trait ModelReferencesTrait
 {
-    abstract protected function getExtensionSpec() : ?ExtensionSpec;
+    abstract protected function getESpecification() : ?ESpecification;
 
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Idmt\Support\Facades;
+namespace ItiCps\Idmt\Facades;
 
 use ItiCps\Idmt\Model\ExternalReference;
 use ItiCps\Idmt\Model\MemberType;

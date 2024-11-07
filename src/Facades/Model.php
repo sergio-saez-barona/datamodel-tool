@@ -1,15 +1,15 @@
 <?php
 
-namespace ItiCps\Idmt\Support\Facades;
+namespace ItiCps\Idmt\Facades;
 
-use ItiCps\Idmt\Model\ExtensionSpec;
+use ItiCps\Idmt\Model\ESpecification;
 use ItiCps\Idmt\Contracts\ModelInterface;
 use ItiCps\Support\Facades\Facade;
 
 /**
  * Class Model
- * @method static getSpec() : ExtensionSpec
- * @method static getRootModel(string $moduleName): ExtensionSpec
+ * @method static getSpec() : ESpecification
+ * @method static getRootModel(string $moduleName): ESpecification
  */
 class Model extends Facade
 {

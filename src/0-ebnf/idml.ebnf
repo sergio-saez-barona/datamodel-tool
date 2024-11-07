@@ -284,10 +284,10 @@ index_value<&e_enum_literal> ::=
 --
 
 attribute_init<e_attribute_init> ::=
-    name= IDENT '=' value= attribute_value .
+    name= IDENT value= attribute_value .
 
 attribute_value<e_attribute_value> ::=
-    expression= attribute_expression .
+    '=' expression= attribute_expression .
 
 attribute_expression<!e_attribute_expression> ::=
     e_attribute_expression= literal_value |
@@ -300,10 +300,10 @@ attribute_expression<!e_attribute_expression> ::=
 --
 
 reference_init<e_reference_init> ::=
-    name= IDENT '<-' value= reference_value .
+    name= IDENT value= reference_value .
 
 reference_value<e_reference_value> ::=
-    expression= reference_expression .
+    '<-' expression= reference_expression .
 
 reference_expression<!e_reference_expression> ::=
     e_reference_expression= object_value |

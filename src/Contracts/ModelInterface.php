@@ -2,12 +2,12 @@
 
 namespace ItiCps\Idmt\Contracts;
 
-use ItiCps\Idmt\Model\ExtensionSpec;
+use ItiCps\Idmt\Model\ESpecification;
 
 interface ModelInterface
 {
-    public function getSpec() : ExtensionSpec;
+    public function getSpec() : ESpecification;
 
-    public function getRootModel(string $moduleName): ExtensionSpec;
+    public function getRootModel(string $moduleName): ESpecification;
 
 }

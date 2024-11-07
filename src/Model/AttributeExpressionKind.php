@@ -13,7 +13,7 @@
  *     AttributeExpressionKind EEnum implementation code
  */
 
-namespace Model;
+namespace ItiCps\Idmt\Model;
 
 
 /**

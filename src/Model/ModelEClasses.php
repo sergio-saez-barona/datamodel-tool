@@ -13,7 +13,7 @@
  *     EClasses implementation code
  */
 
-namespace Model;
+namespace ItiCps\Idmt\Model;
 
 
 /* Forward declarations */
