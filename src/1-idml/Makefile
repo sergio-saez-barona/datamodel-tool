@@ -48,7 +48,8 @@ php: clean-php
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@cp -vb $$(find ${PHP-OUT}/src/ -name "*.php") ${PHP-TARGET}/
+	@${ROOTDIR}/scripts/install_php.sh ${PHP-OUT} ${PHP-TARGET}
+#	@cp -vb $$(find ${PHP-OUT}/src/ -name "*.php") ${PHP-TARGET}/
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true

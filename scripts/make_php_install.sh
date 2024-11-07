@@ -59,7 +59,3 @@ generateCode src/0-ebnf php
 message "MODEL"
 
 generateCode src/1-idml php
-
-message "EXTERNAL"
-
-generateCode external/DataModel/1-idml php

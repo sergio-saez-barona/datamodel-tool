@@ -16,7 +16,7 @@ class ModelFactory extends \ItiCps\Input\Parser\ModelFactoryBase
     private array $classes = [
         ModelObject::ESpecification => \ItiCps\Idmt\Model\ESpecification::class,
         ModelObject::ImportSpec => \ItiCps\Idmt\Model\ImportSpec::class,
-        ModelObject::ESpecification => \ItiCps\Idmt\Model\ESpecification::class,
+        ModelObject::ExtensionSpec => \ItiCps\Idmt\Model\ExtensionSpec::class,
         ModelObject::EPackage => \ItiCps\Idmt\Model\EPackage::class,
         ModelObject::EClassType => \ItiCps\Idmt\Model\EClassType::class,
         ModelObject::EStructuralElement => \ItiCps\Idmt\Model\EStructuralElement::class,

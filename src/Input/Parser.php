@@ -46,7 +46,7 @@ use ItiCps\Idmt\Model\ETypeExpressionValue;
 use ItiCps\Idmt\Model\ETypeReference;
 use ItiCps\Idmt\Model\ETypedElement;
 use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ESpecification;
+use ItiCps\Idmt\Model\ExtensionSpec;
 use ItiCps\Idmt\Model\FieldName;
 use ItiCps\Idmt\Model\ImportSpec;
 use ItiCps\Idmt\Model\MapCardinality;
@@ -66,7 +66,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /**** PARSER MEMBERS **********************/
 
-    protected ?ESpecification $parseModel = null;
+    protected ?ESpecification $eSpecification = null;
     private ?ModelFactory $factory =  null;
 
     /**** MAIN RULE ***************************/
@@ -75,21 +75,21 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
-        $this->parseModel = $this->parseIdmlSpec();
+        $this->eSpecification = $this->parseIdmlSpec();
 
         $stream->expect(Token::EOF);
     }
 
     /**** ACCESS METHODS **********************/
 
-    public function getParseModel(): ?ESpecification
+    public function getESpecification(): ?ESpecification
     {
-        return $this->parseModel;
+        return $this->eSpecification;
     }
 
-    protected function setParseModel(ESpecification $_parseModel): void
+    protected function setESpecification(ESpecification $_eSpecification): void
     {
-        $this->parseModel = $_parseModel;
+        $this->eSpecification = $_eSpecification;
     }
 
     public function getModelFactory(): ModelFactory
@@ -117,7 +117,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eSpecification = $this->createObject(ModelObject::ESpecification);
-        $this->setParseModel($_eSpecification);
+        $this->setESpecification($_eSpecification);
 
         $this->beginRule(Rules::IDML_SPEC, $_eSpecification, "ESpecification", true);
 
@@ -132,7 +132,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                         $_eSpecification->addToImports($_import);
                         break;
                     case Keywords::K_EXTENSION:
-                        $_extension = $this->parseESpecification();
+                        $_extension = $this->parseExtensionSpec();
                         if (!is_null($_eSpecification->findInExtensions($_extension->getName()))) {
                             $this->uniquenessError($_extension, "extensions", $_extension->getName());
                         }
@@ -189,13 +189,13 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
      * extension_spec ::=
      *     "extension" url=STRING "as" name=IDENT ';' .
      */
-    private function parseESpecification(): ESpecification
+    private function parseExtensionSpec(): ExtensionSpec
     {
         $stream = $this->getStream();
 
-        $_extensionSpec = $this->createObject(ModelObject::ESpecification);
+        $_extensionSpec = $this->createObject(ModelObject::ExtensionSpec);
 
-        $this->beginRule(Rules::EXTENSION_SPEC, $_extensionSpec, "ESpecification", true);
+        $this->beginRule(Rules::EXTENSION_SPEC, $_extensionSpec, "ExtensionSpec", true);
 
         $stream->expect(Token::IDENT, Keywords::K_EXTENSION);
 
@@ -209,7 +209,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $stream->expect(Token::SYMBOL, ';');
 
-        $this->endRule(Rules::EXTENSION_SPEC, $_extensionSpec, "ESpecification", true);
+        $this->endRule(Rules::EXTENSION_SPEC, $_extensionSpec, "ExtensionSpec", true);
 
         return $_extensionSpec;
     }

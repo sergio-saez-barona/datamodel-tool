@@ -14,7 +14,7 @@ class Rules
 {
     const IDML_SPEC = 'IdmlSpec';
     const IMPORT_SPEC = 'ImportSpec';
-    const EXTENSION_SPEC = 'ESpecification';
+    const EXTENSION_SPEC = 'ExtensionSpec';
     const PACKAGE_SPEC = 'PackageSpec';
     const PACKAGE_DEF = 'PackageDef';
     const PACKAGE_NS = 'PackageNs';

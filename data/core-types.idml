@@ -1,0 +1,146 @@
+package ECore {
+
+    type EBoolean {
+        in "c++" as "bool" = false;
+        in "java" as "boolean" = false;
+        in "php" as "bool" = false;
+        in "plantuml" as "EBoolean" = false;
+        in "python" as "bool" = false;
+        in "ts" as "boolean" = false;
+    }
+
+    type EByte {
+        in "c++" as "std::int8_t" = 0;
+        in "java" as "byte" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EByte" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EUByte {
+        in "c++" as "std::uint8_t" = 0;
+        in "java" as "byte" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EUByte" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EShort {
+        in "c++" as "std::int16_t" = 0;
+        in "java" as "short" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EShort" = 0;
+        in "python" as "" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EUShort {
+        in "c++" as "std::uint16_t" = 0;
+        in "java" as "short" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EUShort" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EInt {
+        in "c++" as "std::int32_t" = 0;
+        in "java" as "int" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EInt" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EUInt {
+        in "c++" as "std::uint32_t" = 0;
+        in "java" as "int" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EUInt" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type ELong {
+        in "c++" as "std::int64_t" = 0;
+        in "java" as "long" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "ELong" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EULong {
+        in "c++" as "std::uint64_t" = 0;
+        in "java" as "long" = 0;
+        in "php" as "int" = 0;
+        in "plantuml" as "EULong" = 0;
+        in "python" as "int" = 0;
+        in "ts" as "number" = 0;
+    }
+
+    type EFloat {
+        in "c++" as "float" = 0;.0;
+        in "java" as "float" = 0;.0;
+        in "php" as "float" = 0;.0;
+        in "plantuml" as "EFloat" = 0;.0;
+        in "python" as "float" = 0;.0;
+        in "ts" as "number" = 0;.0;
+    }
+
+    type EDouble {
+        in "c++" as "double" = 0;.0;
+        in "java" as "double" = 0;.0;
+        in "php" as "float" = 0;.0;
+        in "plantuml" as "EDouble" = 0;.0;
+        in "python" as "float" = 0;.0;
+        in "ts" as "number" = 0;.0;
+    }
+
+    type EString {
+        in "c++" as "std::string" = "" is reference;
+        in "java" as "String" = "";
+        in "php" as "string" = "";
+        in "plantuml" as "EString" = "";
+        in "python" as "string" = "";
+        in "ts" as "string" = "";
+    }
+
+    type EJSONInput {
+        in "c++" as "ecore::JSONInput" is reference requires "ECoreJSONReader.hpp";
+        in "java" as "String";
+        in "php" as "string";
+        in "plantuml" as "EJSONInput";
+        in "python" as "string";
+        in "ts" as "string";
+    }
+
+    type EOfstream {
+        in "c++" as "std::ofstream" is reference requires "fstream";
+        in "java" as "String";
+        in "php" as "string";
+        in "plantuml" as "EOfstream";
+        in "python" as "string";
+        in "ts" as "string";
+    }
+
+    class EClass is transient  {
+        eId : EString;
+        eType : EString
+        eContainer -> EClass ? is transient;
+        eResource -> EResource is transient;
+    }
+
+    class EResourceSet is transient {
+        eResources => resourceSet : EResource [];
+    }
+
+    class EResource is transient {
+        URI : EString
+        contents => eResource : EClass [];
+        resourceSet -> eResources : EResourceSet;
+    }
+
+}

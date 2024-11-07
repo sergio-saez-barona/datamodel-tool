@@ -15,7 +15,7 @@ class ModelObject
 
     const ESpecification = 'ESpecification';
     const ImportSpec = 'ImportSpec';
-    const ESpecification = 'ESpecification';
+    const ExtensionSpec = 'ExtensionSpec';
     const EPackage = 'EPackage';
     const EClassType = 'EClassType';
     const EStructuralElement = 'EStructuralElement';

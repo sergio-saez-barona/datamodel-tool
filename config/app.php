@@ -76,7 +76,9 @@ return [
     'classes' => [
         \ItiCps\Idmt\Contracts\ModelInterface::class => \ItiCps\Idmt\Providers\ModelSpec::class,
         \ItiCps\Idmt\Contracts\DependenciesInterface::class => \ItiCps\Idmt\Providers\DependencyManager::class,
-        // \ItiCps\Idmt\Contracts\ParserInterface::class =>
+        \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
+
+        "lang.php" => \ItiCps\Idmt\Output\Php\PhpGenerator::class,
     ],
 
     /**

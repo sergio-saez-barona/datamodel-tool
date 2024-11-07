@@ -2,14 +2,13 @@
 
 namespace App\Commands;
 
-use ItiCps\Idmt\Input\StereotypesParser;
-use ItiCps\Idmt\Providers\ModelSpec;
 use App\Console;
+use ItiCps\Console\Command;
 use ItiCps\Console\InputDirectory;
 use ItiCps\Console\InputFile;
-use ItiCps\Console\Command;
 use ItiCps\Console\Terminal;
-use ItiCps\Support\Facades\Config;
+use ItiCps\Idmt\Contracts\ParserInterface;
+use ItiCps\Idmt\Providers\ModelSpec;
 use ItiCps\Support\Facades\Log;
 
 abstract class BaseCommand extends Command
@@ -37,6 +36,7 @@ abstract class BaseCommand extends Command
         Terminal::println("\nParsing data model from '{$filename}' ...", Terminal::Blue);
 
         /* Parse IDML file */
+        /** @var ParserInterface $parser */
         $parser = app()->resolve("parser");
         $model = null;
         try {

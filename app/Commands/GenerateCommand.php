@@ -4,7 +4,7 @@ namespace App\Commands;
 
 use ItiCps\Idmt\Output\CodeGenerator;
 use ItiCps\Idmt\Providers\ModelSpec;
-use ItiCps\Idmt\Support\Facades\Model;
+use ItiCps\Idmt\Facades\Model;
 use Exception;
 use ItiCps\Code\Core\Directory;
 use ItiCps\Code\Facades\Code;
@@ -69,22 +69,20 @@ class GenerateCommand extends BaseCommand
         $root = $this->root;
 
         // Actual Code class
-        $codeGeneratorClassName = Config::load("languages")[$lang];
 
         /** @var CodeGenerator $codeGenerator */
-        $codeGenerator = new $codeGeneratorClassName($root);
-        app()->instance("{$lang}-generator", $codeGenerator);
+        $codeGenerator = app()->resolve("lang.{$lang}");
+        $codeGenerator->setRootDirectory($root);
 
         foreach ($this->getActualArguments() as $inputFile) {
-
             $baseName = basename($inputFile);
 
             if (Cache::isset($baseName)) {
-                Terminal::println("\nUsing the cached Stereotypes spec for '{$baseName}'", Terminal::Blue);
+                Terminal::println("\nUsing the cached IDML spec for '{$baseName}'", Terminal::Blue);
                 /** @var ModelSpec $model */
                 $model = Cache::get($baseName);
                 Model::swap($model);
-                Log::info("Package '{$model->getSpec()->getPackage()->getPackagePath()}' has been loaded from cache");
+                Log::info("Package '{$model->getSpec()->getPackage()->getName()}' has been loaded from cache");
             } else {
                 $model = $this->parseInputFile($inputFile, true);
                 if (is_null($model)) {

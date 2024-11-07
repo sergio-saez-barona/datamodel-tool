@@ -1,5 +1,5 @@
 -- Main rule
-idml_spec<$parse_model e_specification> ::=
+idml_spec<$e_specification e_specification> ::=
     { import=?alias+ import_spec |
       extension=?name+ extension_spec }*
     package=package_spec .
