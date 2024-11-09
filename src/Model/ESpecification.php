@@ -22,6 +22,8 @@ use ItiCps\Support\Facades\Log;
  */
 class ESpecification extends \ItiCps\Input\Parser\ParserNode
 {
+    use ESpecificationOperations;
+
 
     /* References */
 
@@ -40,6 +42,16 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      * @var EPackage[] $loadedPackages_
      */
     private array $loadedPackages_ = [];
+    /**
+     * List of references #importedTypes_ of type #EClassifier (cardinality 0..*)
+     * @var EClassifier[] $importedTypes_
+     */
+    private array $importedTypes_ = [];
+    /**
+     * List of references #usedTypes_ of type #ETypeReference (cardinality 0..*)
+     * @var ETypeReference[] $usedTypes_
+     */
+    private array $usedTypes_ = [];
     /**
      * Reference #package_ of type #EPackage (cardinality 1)
      * @var EPackage|null $package_
@@ -86,11 +98,18 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
         }
 
         if (!empty($this->loadedPackages_)) {
-            foreach ($this->loadedPackages_ as $elemEPackage) {
-                $elemEPackage->cleanup();
-            }
 
             $this->loadedPackages_ = [];
+        }
+
+        if (!empty($this->importedTypes_)) {
+
+            $this->importedTypes_ = [];
+        }
+
+        if (!empty($this->usedTypes_)) {
+
+            $this->usedTypes_ = [];
         }
 
         if ($this->package_) {
@@ -247,6 +266,80 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
             unset($this->loadedPackages_[$ePackage->getName()]);
         } else {
             unset($this->loadedPackages_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #importedTypes_
+     * @return EClassifier[]
+     */
+    function getImportedTypes(): array
+    {
+        return $this->importedTypes_;
+    }
+
+    /**
+     * It returns a given reference of type #EClassifier contained in #importedTypes_, null otherwise
+     * @return EClassifier|null
+     */
+    function findInImportedTypes(string $eClassifierName): ?EClassifier
+    {
+        if (array_key_exists($eClassifierName, $this->importedTypes_)) {
+            return $this->importedTypes_[$eClassifierName];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #EClassifier to the map contained in #importedTypes_
+     */
+    function addToImportedTypes(EClassifier $eClassifier, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->importedTypes_[$eClassifier->getName()] = $eClassifier;
+        } else {
+            $this->importedTypes_[$key] = $eClassifier;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #importedTypes_
+     */
+    function removeFromImportedTypes(EClassifier $eClassifier, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->importedTypes_[$eClassifier->getName()]);
+        } else {
+            unset($this->importedTypes_[$key]);
+        }
+    }
+
+    /**
+     * It returns the list of references contained in #usedTypes_
+     * @return ETypeReference[]
+     */
+    function getUsedTypes(): array
+    {
+        return $this->usedTypes_;
+    }
+
+    /**
+     * It adds a new reference to the list contained in #usedTypes_
+     */
+    function addToUsedTypes(ETypeReference $eTypeReference): void
+    {
+        $this->usedTypes_[] = $eTypeReference;
+    }
+
+    /**
+     * It removes an existing reference from the list contained in #usedTypes_
+     */
+    function removeFromUsedTypes(ETypeReference $eTypeReference): void
+    {
+        $key = array_search($eTypeReference, $this->usedTypes_);
+        if ($key !== false) {
+            unset($this->usedTypes_[$key]);
         }
     }
 

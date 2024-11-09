@@ -23,11 +23,12 @@ trait EOperationOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    function checkUsedTypes(EPackage $package): void
+    function semanticCheck(): void
     {
-        /* To be implemented */
+        Log::info("Operation '{$this->getName()}' ({$this->getType()->getFullName()})");
+
     }
 
 

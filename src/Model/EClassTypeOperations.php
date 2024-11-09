@@ -23,13 +23,119 @@ trait EClassTypeOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation isSerializable
+     * @return bool
      */
-    function checkUsedTypes(EPackage $package): void
+    public function isSerializable(): bool
     {
-        /* To be implemented */
+        if (!is_null($this->getSuperType())) {
+            return $this->getSuperType()->getClassifier()->isSerializable();
+        }
+
+        return ($this->getName() == "EClass");
     }
 
+    /**
+     * Operation getParentClass
+     * @return EClassType|null
+     */
+    function getParentClass(): ?EClassType
+    {
+        if (!is_null($this->getSuperType())) {
+            return $this->getSuperType()->getClassifier();
+        }
+
+        return null;
+    }
+
+    /**
+     * Operation instanceOf
+     * @param EClassType $parent
+     * @return bool
+     */
+    function instanceOf(EClassType $parent): bool
+    {
+        if ($this->getFullName() == $parent->getFullName()) return true;
+
+        if (!is_null($this->getParentClass())) {
+            return $this->getParentClass()->instanceOf($parent);
+        }
+
+        return false;
+    }
+
+    /**
+     * Operation findAttribute
+     * @param string $name
+     * @return EAttribute|null
+     */
+    function findAttribute(string $name): ?EAttribute
+    {
+        $eAttribute = $this->findInAttributes($name);
+        if (is_null($eAttribute) && !is_null($this->getParentClass())) {
+            return $this->getParentClass()->findAttribute($name);
+        }
+
+        return $eAttribute;
+    }
+
+
+    /**
+     * Operation findReference
+     * @param string $name
+     * @return EReference|null
+     */
+    function findReference(string $name): ?EReference
+    {
+        $eReference = $this->findInReferences($name);
+        if (is_null($eReference) && !is_null($this->getParentClass())) {
+            return $this->getParentClass()->findReference($name);
+        }
+
+        return $eReference;
+    }
+
+    /**
+     * Operation semanticCheck
+     */
+    function semanticCheck(): void
+    {
+        Log::info("Class '{$this->getName()}'");
+        Log::incTab();
+
+        $superType = $this->getSuperType();
+        if (!is_null($superType)) {
+            $superType->checkClassifierKind(ClassifierKind::ClassType);
+        }
+
+        if (!empty($this->getInterfaces())) {
+            foreach ($this->getInterfaces() as $interface) {
+                $interface->checkClassifierKind(ClassifierKind::InterfaceType);
+            }
+        }
+
+        foreach ($this->getAttributes() as $attribute) {
+            $attribute->semanticCheck();
+        }
+
+        foreach ($this->getReferences() as $reference) {
+            $reference->semanticCheck();
+        }
+
+        foreach ($this->getOperations() as $operation) {
+            $operation->semanticCheck();
+        }
+
+        foreach ($this->getAttributeInits() as $attributeInit) {
+            $attributeInit->semanticCheck();
+        }
+
+        foreach ($this->getReferenceInits() as $referenceInit) {
+            $referenceInit->semanticCheck();
+        }
+
+        Log::decTab();
+    }
 
 }
 

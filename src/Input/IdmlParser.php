@@ -2,9 +2,14 @@
 
 namespace ItiCps\Idmt\Input;
 
+use ItiCps\Console\Terminal;
 use ItiCps\Idmt\Contracts\ModelInterface;
 use ItiCps\Idmt\Facades\Model;
+use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\ESpecification;
+use ItiCps\Idmt\Model\ETypeReference;
+use ItiCps\Idmt\Model\ExtensionSpec;
 use ItiCps\Idmt\Model\ImportSpec;
 use ItiCps\Idmt\Providers\ModelSpec;
 use ItiCps\Idmt\Traits\ModelReferencesTrait;
@@ -14,6 +19,7 @@ use ItiCps\Input\Parser\ParserNode;
 use ItiCps\Input\Parser\ScannerBase;
 use ItiCps\Input\Parser\TokenBase;
 use ItiCps\Support\Facades\Cache;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
@@ -36,10 +42,9 @@ class IdmlParser extends Parser
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
      */
     private array $specContext = [
-        "filename", "stream", "model", "packageSpec",
-        "imports", "fileImports", "ruleStack"
+        "filename", "stream", "model",
+        "eSpecification", "fileImports", "ruleStack"
     ];
-
 
     protected function init(): void
     {
@@ -63,6 +68,11 @@ class IdmlParser extends Parser
         }
 
         return $this->scanner;
+    }
+
+    public function getModel(): ?ModelSpec
+    {
+        return $this->model;
     }
 
     /****************************************************************************
@@ -102,12 +112,64 @@ class IdmlParser extends Parser
      * RULES
      ****************************************************************************/
 
-    protected function beginRuleESpecification(ESpecification $specification): void
+    protected function beginRuleIdmlSpec(ESpecification $specification): void
     {
         // Register model spec to be used by Model facade
         $this->model = new ModelSpec($specification);
         app()->instance(ModelInterface::class, $this->model);
         Model::swap($this->model);
+
+        if (!in_array($specification->getTokenFilename(), Config::get("idml.imports"))) {
+            // Import standard packages
+            foreach (Config::get("idml.imports") as $alias => $filename) {
+                $import = ImportSpec::create();
+                $import->setAlias($alias);
+                $import->setFilename($filename);
+                $import->setTokenFilename($specification->getTokenFilename());
+                $import->setTokenLine(0);
+                $specification->addToImports($import);
+
+                // Load standard file
+                $this->checkImportSpec($import);
+                // Import standard types into the current specification scope
+                $specification->importTypesFrom($specification, $alias);
+            }
+
+            // Add standard extensions
+            foreach (Config::get("idml.extensions") as $name => $url) {
+                $extension = ExtensionSpec::create();
+                $extension->setName($name);
+                $extension->setUrl($url);
+                $extension->setTokenFilename($specification->getTokenFilename());
+                $extension->setTokenLine(0);
+                $specification->addToExtensions($extension);
+            }
+        }
+    }
+
+    protected function beginRulePackageDef(EPackage $package): void
+    {
+        // Just to be usable during the parsing process
+        $this->getESpecification()->setPackage($package);
+
+        $import = $this->getESpecification()->findInImports($package->getName());
+        $this->checkEntity("package", $package, $package->getName(), $import, "imported file");
+    }
+
+    protected function endRuleClassTypeDef(EClassType $classType): void
+    {
+        $importedType = $this->getESpecification()->findInImportedTypes($classType->getName());
+        $this->checkEntity("class", $classType, $classType->getName(), $importedType, "imported type");
+
+        if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
+            // Non transient class always extend EClass type
+            $typeReference = ETypeReference::create();
+            $typeReference->setName("EClass");
+            $typeReference->setPackageAlias("ECore");
+            $classType->setSuperType($typeReference);
+
+            $this->getESpecification()->addToUsedTypes($typeReference);
+        }
     }
 
     /****************************************************************************
@@ -119,18 +181,20 @@ class IdmlParser extends Parser
         $filename = $importSpec->getFilename();
         $packageName = $importSpec->getAlias();
 
-        if (!isset($this->includes[$filename])) {
-            // This file has not been included jet ...
+        if (!isset($this->imports[$filename])) {
+            // This file has not been imported jet ...
             // ... but it can be already loaded from another file
             if (Cache::isset($filename)) {
                 // Retrieve the model
                 /** @var ModelSpec $model */
                 $model = Cache::get($filename);
-                $extensionSpec = $model->getSpec();
+                $specification = $model->getSpec();
 
-                Log::info($importSpec->getLocationString(false) . ": Loading '{$filename}' as '{$packageName}' from model cache!");
+                Log::info($importSpec->getLocationString(false) .
+                    ": Loading '{$filename}' as '{$packageName}' from model cache!");
             } else {
-                Log::info($importSpec->getLocationString(false) . ": Loading '{$filename}' as '{$packageName}'...");
+                Log::info($importSpec->getLocationString(false) .
+                    ": Loading '{$filename}' as '{$packageName}' ...");
                 Log::incTab(LogLevel::INFO);
 
                 // Save context
@@ -138,7 +202,7 @@ class IdmlParser extends Parser
 
                 // Parse new file
                 $this->parseFile($filename);
-                $extensionSpec = $this->getESpecification();
+                $specification = $this->getESpecification();
 
                 // Store the model
                 Cache::set($filename, $this->model);
@@ -148,31 +212,84 @@ class IdmlParser extends Parser
                 Model::swap($this->model);
 
                 Log::decTab(LogLevel::INFO);
-                Log::info($importSpec->getLocationString(false) . ":  ... File '{$filename}' has been successfully loaded!");
+//                Log::info($importSpec->getLocationString(false) .
+//                    ":  ... File '{$filename}' has been successfully loaded!");
             }
 
-            // Mark as included and store the extensionSpec
-            $this->includes[$filename] = $extensionSpec;
-            $packageSpec = $extensionSpec->getPackage();
+            // Mark as imported and store the ESpecification
+            $this->imports[$filename] = $specification;
+            $package = $specification->getPackage();
 
-            // Add the included package as loaded indexed by the alias
-            $this->getESpecification()->addToLoadedPackages($packageSpec, $packageName);
-            $this->fileIncludes[$filename] = $packageName;
-
-        } elseif (isset($this->fileIncludes[$filename])) {
-            $this->semanticError($importSpec, "File '{$filename}' has already been included as '{$this->fileIncludes[$filename]}'");
-        } elseif (!is_null($this->includes[$filename])) {
-            Log::info($importSpec->getLocationString(false) . ": Loading '{$filename}' as '{$packageName}' from a previously included package!");
+        } elseif (isset($this->fileImports[$filename])) {
+            $this->semanticError($importSpec,
+                "File '{$filename}' has already been included as '{$this->fileImports[$filename]}'");
+        } elseif (is_null($this->imports[$filename])) {
+            $this->semanticError($importSpec,
+                "File '{$filename}' has been included recursively.");
+        } else {
+            Log::info($importSpec->getLocationString(false) .
+                ": Loading '{$filename}' as '{$packageName}' from a previously imported package!");
 
             // Retrieve the package from the previously included file
-            $packageSpec = $this->includes[$filename]->getPackage();
-
-            // Add the included package as loaded
-            $this->getESpecification()->addToLoadedPackages($packageSpec);
-            $this->fileIncludes[$filename] = $packageName;
-        } else {
-            $this->semanticError($importSpec, "File '{$filename}' has been included recursively.");
+            $package = $this->imports[$filename]->getPackage();
         }
+
+        // Add the included package as loaded indexed by the alias
+        $this->getESpecification()->addToLoadedPackages($package, $packageName);
+        $this->fileImports[$filename] = $packageName;
+    }
+
+    protected function checkETypeReference(ETypeReference $typeReference): void
+    {
+        $specification = $this->getESpecification();
+
+        // Check if the proper import exists
+        $packageAlias = $typeReference->getPackageAlias();
+        if (empty($packageAlias)) {
+            $importedType = $specification->findInImportedTypes($typeReference->getName());
+            if (!is_null($importedType)) {
+                $typeReference->setPackageAlias($importedType->getPackage()->getName());
+                $typeReference->setClassifier($importedType);
+                // This reference is already resolved by an imported type
+                return;
+            }
+
+            // If it is not an imported type, then it should be defined in the current package
+            $typeReference->setPackageAlias($specification->getPackage()->getName());
+        } elseif (is_null($specification->findInImports($packageAlias))) {
+            $this->semanticError($typeReference,
+                "Package '{$packageAlias}' has not been imported!");
+        }
+
+        // This type reference has to be resolved when the package is fully loaded
+        // Log::info("Type reference '{$typeReference->getFullName()}' added");
+        $specification->addToUsedTypes($typeReference);
+    }
+
+    protected function checkESpecification(ESpecification $specification): void
+    {
+        // Resolve type references
+        $i_count = 0;
+        foreach ($specification->getUsedTypes() as $typeReference) {
+            $packageAlias = $typeReference->getPackageAlias();
+            if ($specification->getPackage()->getName() === $packageAlias) {
+                $package = $specification->getPackage();
+            } else {
+                $package = $specification->findInLoadedPackages($packageAlias);
+            }
+
+            $classifier = $package->findInTypes($typeReference->getName());
+            if (is_null($classifier)) {
+                $this->semanticError($typeReference,
+                    "Type '{$typeReference->getName()}' not found in '$packageAlias'");
+            }
+
+            $i_count++;
+            // Log::info("{$i_count}: Type reference '{$typeReference->getFullName()}' -> '{$classifier->getFullName()}'");
+            $typeReference->setClassifier($classifier);
+        }
+
+        $specification->getPackage()->semanticCheck();
     }
 
     /****************************************************************************
@@ -200,5 +317,13 @@ class IdmlParser extends Parser
         }
     }
 
+    public static function error(ParserNode $obj, string $message, bool $stop = true): void
+    {
+        $location = $obj->getLocationString(true, Terminal::Red);
+        Log::error("{$location}: Semantic error. $message.");
+        if ($stop) {
+            die("\nParsing of '{$obj->getTokenFilename()}' stopped.\n");
+        }
+    }
 
 }

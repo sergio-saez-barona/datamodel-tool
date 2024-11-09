@@ -66,10 +66,7 @@ normal_class_options<&e_class_type> ::=
       singleton= is_singleton ) .
 
 transient_class_options<&e_class_type> ::=
-    transferability_kind= transient_kind [ normal_class_options ] .
-
-transient_kind<int|transferability_kind> ::=
-    transient= "transient" .
+    transient= is_transient [ normal_class_options ] .
 
 class_type_element<&e_class_type> ::=
     ( class_type_member_decl | class_type_member_init ) ';' .
@@ -145,7 +142,7 @@ reference_resolution_kind<int|reference_resolution=immediate> ::=
     lazy= "lazy" .
 
 refinement_spec<&e_reference> ::=
-    refinement= is_refinement refinement_target= IDENT .
+    refinement= is_refinement refined_reference= IDENT .
 
 --
 -- Operation Spec
@@ -316,7 +313,7 @@ reference_expression<!e_reference_expression> ::=
 -- Attributes
 
 literal_value<e_literal_value> ::=
-    value= INTEGER | value= STRING | value= IDENT .
+    value= INTEGER | value= DECIMAL | value= STRING | value= IDENT .
 
 type_expression_value<e_type_expression_value> ::=
     '@' type= type_reference used_field= type_field .
@@ -369,7 +366,7 @@ single_spec<single_cardinality> ::=
     required= is_required .
 
 -- required = true is the default value of single cardinality
-is_required<bool> ::=
+is_required<bool=true> ::=
     false= '?' .
 
 multiple_spec<!element_cardinality> ::=
@@ -390,7 +387,7 @@ map_spec<map_cardinality> ::=
 -------------------------------
 
 element_type<&e_typed_element> ::=
-    type=type_reference [ cardinality= cardinality_spec ] .
+    type= type_reference [ cardinality= cardinality_spec ] .
 
 type_reference<e_type_reference> ::=
     element_reference .
@@ -404,32 +401,23 @@ visibility_kind<int|visibility> ::=
     protected= "protected" |
     private= "private" .
 
-is_abstract<bool> ::=
-    true= "abstract" .
+is_abstract<bool=true> ::= "abstract" .
 
-is_final<bool> ::=
-    true= "final" .
+is_final<bool=true> ::= "final" .
 
-is_transient<bool> ::=
-    true= "transient" .
+is_transient<bool=true> ::= "transient" .
 
-is_singleton<bool> ::=
-    true= "singleton" .
+is_singleton<bool=true> ::= "singleton" .
 
-is_derived<bool> ::=
-    true= "derived" .
+is_derived<bool=true> ::= "derived" .
 
-is_refinement<bool> ::=
-    true= "refines" .
+is_refinement<bool=true> ::= "refines" .
 
-is_alias<bool> ::=
-    true= "alias" .
+is_alias<bool=true> ::= "alias" .
 
-is_static<bool> ::=
-    true= "static" .
+is_static<bool=true> ::= "static" .
 
-is_virtual<bool> ::=
-    true= "virtual" .
+is_virtual<bool=true> ::= "virtual" .
 
 permission_spec<int|permission> ::=
     read_only= "readonly" |

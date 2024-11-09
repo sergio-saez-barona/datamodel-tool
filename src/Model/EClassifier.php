@@ -33,10 +33,10 @@ abstract class EClassifier extends EModelElement
      */
     private int $kind_ = ClassifierKind::None;
     /**
-     * Attribute #transferability_ (cardinality 1)
-     * @var int $transferability_
+     * Attribute #transient_ (cardinality 1)
+     * @var bool $transient_
      */
-    private int $transferability_ = TransferabilityKind::Serializable;
+    private bool $transient_ = false;
 
     /* References */
 
@@ -48,9 +48,9 @@ abstract class EClassifier extends EModelElement
     /* operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    abstract function checkUsedTypes(EPackage $package): void;
+    abstract function semanticCheck(): void;
 
 
     /* -- Methods -- */
@@ -102,20 +102,20 @@ abstract class EClassifier extends EModelElement
     }
 
     /**
-     * Returns attribute #transferability_
-     * @return int
+     * Returns attribute #transient_
+     * @return bool
      */
-    public function getTransferability(): int
+    public function isTransient(): bool
     {
-        return $this->transferability_;
+        return $this->transient_;
     }
 
     /**
-     * Sets attribute #transferability_
+     * Sets attribute #transient_
      */
-    public function setTransferability($valTransferability): void
+    public function setTransient($valTransient): void
     {
-        $this->transferability_ = $valTransferability;
+        $this->transient_ = $valTransient;
     }
 
     /* Reference management methods */

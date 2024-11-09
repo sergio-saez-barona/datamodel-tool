@@ -82,21 +82,21 @@ package ECore {
     }
 
     type EFloat {
-        in "c++" as "float" = 0;.0;
-        in "java" as "float" = 0;.0;
-        in "php" as "float" = 0;.0;
-        in "plantuml" as "EFloat" = 0;.0;
-        in "python" as "float" = 0;.0;
-        in "ts" as "number" = 0;.0;
+        in "c++" as "float" = 0.0;
+        in "java" as "float" = 0.0;
+        in "php" as "float" = 0.0;
+        in "plantuml" as "EFloat" = 0.0;
+        in "python" as "float" = 0.0;
+        in "ts" as "number" = 0.0;
     }
 
     type EDouble {
-        in "c++" as "double" = 0;.0;
-        in "java" as "double" = 0;.0;
-        in "php" as "float" = 0;.0;
-        in "plantuml" as "EDouble" = 0;.0;
-        in "python" as "float" = 0;.0;
-        in "ts" as "number" = 0;.0;
+        in "c++" as "double" = 0.0;
+        in "java" as "double" = 0.0;
+        in "php" as "float" = 0.0;
+        in "plantuml" as "EDouble" = 0.0;
+        in "python" as "float" = 0.0;
+        in "ts" as "number" = 0.0;
     }
 
     type EString {
@@ -128,7 +128,7 @@ package ECore {
 
     class EClass is transient  {
         eId : EString;
-        eType : EString
+        eType : EString;
         eContainer -> EClass ? is transient;
         eResource -> EResource is transient;
     }
@@ -138,7 +138,7 @@ package ECore {
     }
 
     class EResource is transient {
-        URI : EString
+        URI : EString;
         contents => eResource : EClass [];
         resourceSet -> eResources : EResourceSet;
     }

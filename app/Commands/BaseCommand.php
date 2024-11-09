@@ -9,6 +9,7 @@ use ItiCps\Console\InputFile;
 use ItiCps\Console\Terminal;
 use ItiCps\Idmt\Contracts\ParserInterface;
 use ItiCps\Idmt\Providers\ModelSpec;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 
 abstract class BaseCommand extends Command
@@ -75,6 +76,8 @@ abstract class BaseCommand extends Command
                 set_include_path(get_include_path() . PATH_SEPARATOR . $directory);
             }
         }
+
+        Config::load("idml");
 
     }
 }

@@ -2,11 +2,9 @@
 
 namespace ItiCps\Idmt\Output;
 
+use ItiCps\Contracts\Config;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Traits\OutputDirectoryTrait;
-use ItiCps\Code\Core\Directory;
-use ItiCps\Contracts\Config;
-use ItiCps\Utilities\Str;
 
 abstract class CodeGenerator
 {
@@ -20,33 +18,14 @@ abstract class CodeGenerator
         \ItiCps\Support\Facades\Config::load("code");
     }
 
-    /**
-     * IdmlCode constructor.
-     */
-    public function setRootDirectory(Directory $rootDir, string $subDir = ""): void
+    protected function preparePackageDirectory(EPackage $package, bool $hierarchical = true): void
     {
-        $this->initOutputDirectory($rootDir, $subDir);
-    }
-
-    protected function prepareOutputDirectory(EPackage $packageSpec): void
-    {
-        // Add hierarchical directories
-        $path = $packageSpec->getParents();
-        $path[] = $packageSpec->getName();
+        $path = ($hierarchical) ? $package->getParents() : [];
+        $path[] = $package->getName();
 
         $this->addOutputPath($path);
     }
 
-    protected function addOutputPath(array $path): void
-    {
-        $this->resetOutputDir();
-        foreach ($path as $dirname) {
-            $dirname = $this->convertDirectoryName($dirname);
-            $this->addOutputDirectory($dirname);
-        }
-    }
-
-    abstract protected function convertDirectoryName(string $dirname): string;
     abstract public function run(Config $config);
 
 }

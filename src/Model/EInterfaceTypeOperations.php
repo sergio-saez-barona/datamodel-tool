@@ -23,9 +23,9 @@ trait EInterfaceTypeOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    function checkUsedTypes(EPackage $package): void
+    function semanticCheck(): void
     {
         /* To be implemented */
     }

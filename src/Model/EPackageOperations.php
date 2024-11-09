@@ -44,13 +44,18 @@ trait EPackageOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    function checkUsedTypes(): void
+    function semanticCheck(): void
     {
-        /* To be implemented */
-    }
+        Log::info("Checking package '{$this->getFullName()}'... ");
 
+        Log::incTab();
+        foreach ($this->getTypes() as $type) {
+            $type->semanticCheck();
+        }
+        Log::decTab();
+    }
 
 }
 

@@ -22,19 +22,24 @@ trait EClassifierOperations
     /* Derived methods */
 
     /**
-     * Returns attribute #transient
-     * @return bool
+     * Returns attribute #fullName
+     * @return string
      */
-    public function isTransient(): bool
+    public function getFullName(): string
     {
-        $transient = 0;
-        /* To be implemented */
-        return $transient;
+        return $this->getPackage()->getFullName() . "::" . $this->getName();
     }
 
-
-
     /* Operations */
+
+    /**
+     * Operation isSerializable
+     * @return bool
+     */
+    function isSerializable(): bool
+    {
+        return !$this->isTransient();
+    }
 
 }
 

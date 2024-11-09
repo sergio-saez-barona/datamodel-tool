@@ -23,10 +23,12 @@ trait EEnumTypeOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    function checkUsedTypes(EPackage $package): void
+    function semanticCheck(): void
     {
+        Log::info("Enum '{$this->getName()}'");
+
         /* To be implemented */
     }
 

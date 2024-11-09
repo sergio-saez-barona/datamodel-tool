@@ -1,0 +1,41 @@
+
+package Basic.Example {
+
+    class Foo is transient {
+        primero : EBoolean;
+        segundo : EFloat;
+
+        cuatro : EFloat alias self.segundo;
+
+        self -> Foo;
+    }
+
+    class Bar extends Foo {
+        padre -> hijos : Baz;
+        abuelo -> nietos : Qux;
+    }
+
+    class Baz extends Foo {
+        yo -> Baz refines self;
+        hijos => padre : Bar [];
+    }
+
+    class Qux extends Baz {
+        nietos ->> abuelo : Bar;
+        myself -> Qux refines yo;
+    }
+
+    datatype Estructura {
+        uno : EUInt;
+        dos : EString;
+        tres : EBoolean;
+
+        cuatro : Enumerado;
+    }
+
+    enum Enumerado {
+        uno,
+        dos as "2",
+        tres as "tres" = 3,
+    }
+}

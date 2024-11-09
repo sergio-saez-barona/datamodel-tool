@@ -50,10 +50,10 @@ class EReference extends EStructuralElement
      */
     private bool $refinement_ = false;
     /**
-     * Attribute #refinementTarget_ (cardinality 0,1)
-     * @var string $refinementTarget_
+     * Attribute #refinedReference_ (cardinality 0,1)
+     * @var string $refinedReference_
      */
-    private string $refinementTarget_ = "";
+    private string $refinedReference_ = "";
 
     /* References */
 
@@ -174,23 +174,32 @@ class EReference extends EStructuralElement
     }
 
     /**
-     * Returns attribute #refinementTarget_
+     * Returns attribute #refinedReference_
      * @return string
      */
-    public function getRefinementTarget(): string
+    public function getRefinedReference(): string
     {
-        return $this->refinementTarget_;
+        return $this->refinedReference_;
     }
 
     /**
-     * Sets attribute #refinementTarget_
+     * Sets attribute #refinedReference_
      */
-    public function setRefinementTarget($valRefinementTarget): void
+    public function setRefinedReference($valRefinedReference): void
     {
-        $this->refinementTarget_ = $valRefinementTarget;
+        $this->refinedReference_ = $valRefinedReference;
     }
 
     /* Reference management methods */
+
+    /**
+     * It returns the reference #containerClass_
+     * @return EClassType|null
+     */
+    function getContainerClass(): ?EClassType
+    {
+        return ($this->getContainer() instanceof EClassType) ? $this->getContainer() : null;
+    }
 
     /**
      * It returns the reference #initValue_

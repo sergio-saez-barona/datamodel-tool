@@ -72,7 +72,7 @@ class GenerateCommand extends BaseCommand
 
         /** @var CodeGenerator $codeGenerator */
         $codeGenerator = app()->resolve("lang.{$lang}");
-        $codeGenerator->setRootDirectory($root);
+        $codeGenerator->initOutputDirectory($root);
 
         foreach ($this->getActualArguments() as $inputFile) {
             $baseName = basename($inputFile);

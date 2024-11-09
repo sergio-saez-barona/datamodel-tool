@@ -10,9 +10,14 @@ package ItiCps.Idmt.Model
         extensions => ExtensionSpec * is map indexedBy name
 
         # indexed with the alias of the import
-        loadedPackages => EPackage * is map indexedBy name
+        loadedPackages -> EPackage * is map indexedBy name
+
+        importedTypes -> EClassifier * is map indexedBy name
+        usedTypes -> ETypeReference *
 
         package => EPackage
+
+        importTypesFrom (packageAlias : EString)
 
     class ImportSpec extends Input::ParserNode
         alias : EString
@@ -33,32 +38,31 @@ package ItiCps.Idmt.Model
 
         types => package : EClassifier * is map indexedBy name
 
-        checkUsedTypes ()
+        semanticCheck ()
 
     # EClassifier
 
     class EClassifier extends EModelElement is abstract
         kind : ClassifierKind
-        transferability : TransferabilityKind = Serializable
 
-        transient : EBoolean is derived, readonly
+        transient : EBoolean
             with eData::prefix = "is"
+
+        fullName : EString is readonly, derived
 
         package -> types : EPackage
 
-        checkUsedTypes (package -> EPackage) is abstract
+        isSerializable () : EBoolean
+
+        semanticCheck () is abstract
 
     enum ClassifierKind
         "none" as "none"
-        "ClassType" as "Class Type"
-        "InterfaceType" as "Interface Type"
-        "DataType" as "Data Type"
-        "EnumType" as "Enum Type"
-        "BasicType" as "Basic Type"
-
-    enum TransferabilityKind
-        Transient as "transient"
-        Serializable as "serializable"
+        "ClassType" as "class"
+        "InterfaceType" as "interface"
+        "DataType" as "datatype"
+        "EnumType" as "enum"
+        "BasicType" as "basic"
 
     ####################################
     ## Types
@@ -87,7 +91,14 @@ package ItiCps.Idmt.Model
         attributeInits => EAttributeInit * is map indexedBy name
         referenceInits => EReferenceInit * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        isSerializable () : EBoolean
+        getParentClass () -> EClassType ?
+        instanceOf (parent : EClassType) : EBoolean
+
+        findAttribute (name : EString) -> EAttribute ?
+        findReference (name : EString) -> EReference ?
+
+        semanticCheck ()
 
     class EMemberElement extends ETypedElement is abstract
         visibility : Visibility = public
@@ -111,7 +122,7 @@ package ItiCps.Idmt.Model
 
         initValue => attribute : EAttributeValue ?
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EReference extends EStructuralElement
         # Options
@@ -123,11 +134,14 @@ package ItiCps.Idmt.Model
 
         refinement : EBoolean
             with eData::prefix = "is"
-        refinementTarget : EString ?
+        refinedReference : EString ?
+
+        containerClass -> EClassType is readonly alias container
+        typeClass -> EClassType is readonly, derived
 
         initValue => reference : EReferenceValue ?
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EOperation extends EMemberElement
         # Options
@@ -142,7 +156,7 @@ package ItiCps.Idmt.Model
 
         parameters => operation : EParameter * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EParameter extends ETypedElement
         operation -> parameters : EOperation
@@ -150,7 +164,7 @@ package ItiCps.Idmt.Model
         direction : ParameterDirection = in
         dataKind : DataKind
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     ## EInterfaceType
     class EInterfaceType extends EClassifier
@@ -165,7 +179,7 @@ package ItiCps.Idmt.Model
         # Elements
         operations => container : EOperation * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     ## EDataType
     class EDataType extends EClassifier
@@ -175,7 +189,7 @@ package ItiCps.Idmt.Model
         attributes => container : EAttribute * is map indexedBy name
         operations => container : EOperation * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     ## EBasicType
     class EBasicType extends EClassifier
@@ -183,7 +197,7 @@ package ItiCps.Idmt.Model
 
         representations => ENativeRepresentation * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class ENativeRepresentation extends EModelElement
         # lang = name
@@ -203,7 +217,7 @@ package ItiCps.Idmt.Model
         # Elements
         literals => EEnumLiteral * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EEnumLiteral extends ENamedElement
         label : EString
@@ -218,7 +232,7 @@ package ItiCps.Idmt.Model
     class EAttributeInit extends ENamedElement
         value => EAttributeValue
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EAttributeValue extends Input::ParserNode
         # Reference to the EAttribute to be initialized
@@ -229,7 +243,7 @@ package ItiCps.Idmt.Model
     class EAttributeExpression extends Input::ParserNode is abstract
         kind : AttributeExpressionKind
 
-        checkUsedTypes (package -> EPackage) is abstract
+        semanticCheck () is abstract
 
     enum AttributeExpressionKind
         "literal" as "literal"
@@ -244,7 +258,7 @@ package ItiCps.Idmt.Model
 
         value : EString
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class ETypeExpressionValue extends EAttributeSingleValue
         kind = typeexp
@@ -252,7 +266,7 @@ package ItiCps.Idmt.Model
         type => ETypeReference
         usedField : FieldName = type
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     enum FieldName
         "type" as "type"
@@ -263,21 +277,21 @@ package ItiCps.Idmt.Model
 
         attributeInits => EAttributeInit * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EAttributeListValue extends EAttributeExpression
         kind = list
 
         values => EAttributeSingleValue +
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     ## EReferences
 
     class EReferenceInit extends ENamedElement
         value => EReferenceValue
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EReferenceValue extends Input::ParserNode
         # Reference to the EReference to be initialized
@@ -288,7 +302,7 @@ package ItiCps.Idmt.Model
     class EReferenceExpression extends Input::ParserNode is abstract
         kind : ReferenceExpressionKind
 
-        checkUsedTypes (package -> EPackage) is abstract
+        semanticCheck () is abstract
 
     enum ReferenceExpressionKind
         "object" as "object"
@@ -303,14 +317,14 @@ package ItiCps.Idmt.Model
         attributeInits => EAttributeInit * is map indexedBy name
         referenceInits => EReferenceInit * is map indexedBy name
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     class EReferenceListValue extends EReferenceExpression
         kind = list
 
         values => EObjectValue +
 
-        checkUsedTypes (package -> EPackage)
+        semanticCheck ()
 
     ####################################
     ## Other
@@ -320,6 +334,10 @@ package ItiCps.Idmt.Model
 
     class ETypeReference extends EElementReference
         classifier -> EClassifier ?
+
+        fullName : EString is readonly, derived
+
+        checkClassifierKind (kind : ClassifierKind)
 
     class EElementReference extends ENamedElement
         packageAlias : EString

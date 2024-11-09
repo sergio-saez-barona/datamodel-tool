@@ -29,7 +29,6 @@ class Rules
     const ANY_CLASS_FLAGS = 'AnyClassFlags';
     const NORMAL_CLASS_OPTIONS = 'NormalClassOptions';
     const TRANSIENT_CLASS_OPTIONS = 'TransientClassOptions';
-    const TRANSIENT_KIND = 'TransientKind';
     const CLASS_TYPE_ELEMENT = 'ClassTypeElement';
     const CLASS_TYPE_MEMBER_DECL = 'ClassTypeMemberDecl';
     const CLASS_TYPE_MEMBER_INIT = 'ClassTypeMemberInit';

@@ -33,20 +33,20 @@ class ClassifierKind
 
     public const convertClassifierKindFromString = [
         "none" => self::None,
-        "Class Type" => self::ClassType,
-        "Interface Type" => self::InterfaceType,
-        "Data Type" => self::DataType,
-        "Enum Type" => self::EnumType,
-        "Basic Type" => self::BasicType
+        "class" => self::ClassType,
+        "interface" => self::InterfaceType,
+        "datatype" => self::DataType,
+        "enum" => self::EnumType,
+        "basic" => self::BasicType
     ];
 
     public const convertClassifierKindToString = [
         self::None => "none",
-        self::ClassType => "Class Type",
-        self::InterfaceType => "Interface Type",
-        self::DataType => "Data Type",
-        self::EnumType => "Enum Type",
-        self::BasicType => "Basic Type"
+        self::ClassType => "class",
+        self::InterfaceType => "interface",
+        self::DataType => "datatype",
+        self::EnumType => "enum",
+        self::BasicType => "basic"
     ];
 }
 

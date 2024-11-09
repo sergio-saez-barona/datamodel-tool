@@ -24,6 +24,11 @@ use ItiCps\Support\Facades\Log;
  */
 class ETypeReference extends EElementReference
 {
+    use ETypeReferenceOperations;
+
+
+    /* Attributes */
+
 
     /* References */
 
@@ -71,6 +76,8 @@ class ETypeReference extends EElementReference
         $elemETypeReference = new ETypeReference();
         return $elemETypeReference;
     }
+
+    /* Access methods */
 
     /* Reference management methods */
 

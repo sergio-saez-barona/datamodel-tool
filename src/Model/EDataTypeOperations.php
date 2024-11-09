@@ -23,11 +23,22 @@ trait EDataTypeOperations
     /* Operations */
 
     /**
-     * Operation checkUsedTypes
+     * Operation semanticCheck
      */
-    function checkUsedTypes(EPackage $package): void
+    function semanticCheck(): void
     {
-        /* To be implemented */
+        Log::info("DataType '{$this->getName()}'");
+        Log::incTab();
+
+        foreach ($this->getAttributes() as $attribute) {
+            $attribute->semanticCheck();
+        }
+
+        foreach ($this->getOperations() as $operation) {
+            $operation->semanticCheck();
+        }
+
+        Log::decTab();
     }
 
 

@@ -6,31 +6,40 @@ use ItiCps\Code\Core\Directory;
 
 trait OutputDirectoryTrait
 {
-    protected Directory $rootDir;
-    protected Directory $outputDir;
+    private Directory $rootDir;
+    private Directory $outputDir;
+
+    protected function getRootDir(): Directory
+    {
+        return $this->rootDir;
+    }
+
+    protected function getOutputDir(): Directory
+    {
+        return $this->outputDir;
+    }
 
     /**
      * @param Directory $rootDir
      * @param string $subDir
      * @return void
      */
-    public function initOutputDirectory(Directory $rootDir, string $subDir= ""): void
+    protected function initOutputDirectory(Directory $rootDir, string $subDir = ""): void
     {
         $this->rootDir = (!empty($subDir)) ? $rootDir->addDirectory($subDir) : $rootDir;
         $this->resetOutputDir();
     }
 
-    public function getRootDir(): Directory
+    protected function addOutputPath(array $path): void
     {
-        return $this->rootDir;
+        $this->resetOutputDir();
+        foreach ($path as $dirname) {
+            $dirname = $this->convertDirectoryName($dirname);
+            $this->addOutputDirectory($dirname);
+        }
     }
 
-    public function getOutputDir(): Directory
-    {
-        return $this->outputDir;
-    }
-
-    public function addOutputDirectory(string $subDir): void
+    protected function addOutputDirectory(string $subDir): void
     {
         /** @var Directory|null $place */
         $place = $this->outputDir->getPlace($subDir, true);
@@ -41,9 +50,11 @@ trait OutputDirectoryTrait
         }
     }
 
-    public function resetOutputDir(): void
+    protected function resetOutputDir(): void
     {
         $this->outputDir = $this->rootDir;
     }
+
+    abstract protected function convertDirectoryName(string $dirname): string;
 
 }

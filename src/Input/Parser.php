@@ -56,7 +56,6 @@ use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\ReferenceResolution;
 use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TransferabilityKind;
 use ItiCps\Idmt\Model\Visibility;
 
 abstract class Parser extends \ItiCps\Input\Parser\ParserBase
@@ -605,7 +604,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * transient_class_options ::=
-     *     transferability_kind=transient_kind [ normal_class_options ] .
+     *     transient=is_transient [ normal_class_options ] .
      */
     private function parseTransientClassOptions(EClassType $_eClassType): void
     {
@@ -613,33 +612,14 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $this->beginRule(Rules::TRANSIENT_CLASS_OPTIONS, $_eClassType, "EClassType", false);
 
-        $_transferabilityKind = $this->parseTransientKind();
-        $_eClassType->setTransferabilityKind($_transferabilityKind);
+        $_transient = $this->parseIsTransient();
+        $_eClassType->setTransient($_transient);
 
         if ($stream->test(Token::IDENT, [Keywords::K_FINAL, Keywords::K_ABSTRACT, Keywords::K_SINGLETON])) {
             $this->parseNormalClassOptions($_eClassType);
         }
 
         $this->endRule(Rules::TRANSIENT_CLASS_OPTIONS, $_eClassType, "EClassType", false);
-    }
-
-    /*
-     * @rule:
-     * transient_kind ::=
-     *     "transient" .
-     */
-    private function parseTransientKind(): int
-    {
-        $stream = $this->getStream();
-
-        $this->beginRule(Rules::TRANSIENT_KIND, null, "int", false);
-
-        $stream->expect(Token::IDENT, Keywords::K_TRANSIENT);
-        $_transientKind = TransferabilityKind::Transient;
-
-        $this->endRule(Rules::TRANSIENT_KIND, null, "int", false);
-
-        return (int)$_transientKind;
     }
 
     /*
@@ -1279,7 +1259,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * refinement_spec ::=
-     *     refinement=is_refinement refinement_target=IDENT .
+     *     refinement=is_refinement refined_reference=IDENT .
      */
     private function parseRefinementSpec(EReference $_eReference): void
     {
@@ -1290,8 +1270,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $_refinement = $this->parseIsRefinement();
         $_eReference->setRefinement($_refinement);
 
-        $_refinementTarget = $stream->expect(Token::IDENT)->value;
-        $_eReference->setRefinementTarget($_refinementTarget);
+        $_refinedReference = $stream->expect(Token::IDENT)->value;
+        $_eReference->setRefinedReference($_refinedReference);
 
         $this->endRule(Rules::REFINEMENT_SPEC, $_eReference, "EReference", false);
     }
@@ -2286,6 +2266,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         switch ($stream->current()->type) {
             case Token::INTEGER:
+            case Token::DECIMAL:
             case Token::STRING:
             case Token::IDENT:
                 $_eAttributeExpression = $this->parseLiteralValue();
@@ -2302,11 +2283,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                         $_eAttributeExpression = $this->parseAttributeListValue();
                         break;
                     default:
-                        $stream->unexpectedToken($stream->current(), "'INTEGER' | 'STRING' | 'IDENT' | '@' | '{' | '['");
+                        $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@' | '{' | '['");
                 }
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'STRING' | 'IDENT' | '@' | '{' | '['");
+                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@' | '{' | '['");
         }
 
         $this->endRule(Rules::ATTRIBUTE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
@@ -2399,6 +2380,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
      * @rule:
      * literal_value ::=
      *     value=INTEGER
+     *     | value=DECIMAL
      *     | value=STRING
      *     | value=IDENT .
      */
@@ -2415,6 +2397,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                 $_value = $stream->expect(Token::INTEGER)->value;
                 $_eLiteralValue->setValue($_value);
                 break;
+            case Token::DECIMAL:
+                $_value = $stream->expect(Token::DECIMAL)->value;
+                $_eLiteralValue->setValue($_value);
+                break;
             case Token::STRING:
                 $_value = $stream->expect(Token::STRING)->value;
                 $_eLiteralValue->setValue($_value);
@@ -2424,7 +2410,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                 $_eLiteralValue->setValue($_value);
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'STRING' | 'IDENT'");
+                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT'");
         }
 
         $this->endRule(Rules::LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", true);
@@ -2552,6 +2538,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         if ($stream->test(Token::SYMBOL, '[')) {
             switch ($stream->look(1)->type) {
                 case Token::INTEGER:
+                case Token::DECIMAL:
                 case Token::STRING:
                 case Token::IDENT:
                     $stream->expect(Token::SYMBOL, '[');
@@ -2584,11 +2571,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
                         $stream->expect(Token::SYMBOL, ']');
                     } else {
-                        $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'STRING' | 'IDENT' | '{'");
+                        $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '{'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'STRING' | 'IDENT' | '{'");
+                    $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '{'");
             }
         } else {
             $stream->unexpectedToken($stream->current(), "'['");
@@ -2903,6 +2890,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isRequired = true;
+
         $this->beginRule(Rules::IS_REQUIRED, null, "bool", false);
 
         $stream->expect(Token::SYMBOL, '?');
@@ -3145,6 +3134,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isAbstract = true;
+
         $this->beginRule(Rules::IS_ABSTRACT, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_ABSTRACT);
@@ -3162,6 +3153,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     private function parseIsFinal(): bool
     {
         $stream = $this->getStream();
+
+        $_isFinal = true;
 
         $this->beginRule(Rules::IS_FINAL, null, "bool", false);
 
@@ -3181,6 +3174,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isTransient = true;
+
         $this->beginRule(Rules::IS_TRANSIENT, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_TRANSIENT);
@@ -3198,6 +3193,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     private function parseIsSingleton(): bool
     {
         $stream = $this->getStream();
+
+        $_isSingleton = true;
 
         $this->beginRule(Rules::IS_SINGLETON, null, "bool", false);
 
@@ -3217,6 +3214,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isDerived = true;
+
         $this->beginRule(Rules::IS_DERIVED, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_DERIVED);
@@ -3234,6 +3233,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     private function parseIsRefinement(): bool
     {
         $stream = $this->getStream();
+
+        $_isRefinement = true;
 
         $this->beginRule(Rules::IS_REFINEMENT, null, "bool", false);
 
@@ -3253,6 +3254,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isAlias = true;
+
         $this->beginRule(Rules::IS_ALIAS, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_ALIAS);
@@ -3271,6 +3274,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
+        $_isStatic = true;
+
         $this->beginRule(Rules::IS_STATIC, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_STATIC);
@@ -3288,6 +3293,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     private function parseIsVirtual(): bool
     {
         $stream = $this->getStream();
+
+        $_isVirtual = true;
 
         $this->beginRule(Rules::IS_VIRTUAL, null, "bool", false);
 
