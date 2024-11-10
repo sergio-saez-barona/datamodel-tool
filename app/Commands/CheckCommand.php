@@ -47,15 +47,15 @@ class CheckCommand extends BaseCommand
             $baseName = basename($inputFile);
 
             if (Cache::isset($baseName)) {
-                Terminal::println("\nData model specification from '{$baseName}' has already been checked", Terminal::Blue);
+                Terminal::println("\nIDML specification from '{$baseName}' has already been checked", Terminal::Blue);
             } else {
-                $model = $this->parseInputFile($inputFile, true);
+                $specification = $this->parseInputFile($inputFile, true);
 
-                if (is_null($model)) {
+                if (is_null($specification)) {
                     Log::critical("Parse of file '$inputFile' has failed!");
                 }
 
-                unset($model);
+                unset($specification);
             }
         }
     }

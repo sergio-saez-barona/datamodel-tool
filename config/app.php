@@ -27,6 +27,7 @@ return [
 
         // List authors
         'authors' => [
+            "Sergio Sáez <ssaez@iti.es> (First version)",
             "Cyber-Physical Real-Time Systems Group",
             "Research and Development Department",
             "Instituto Tecnológico de Informática"
@@ -74,10 +75,21 @@ return [
      */
 
     'classes' => [
+        // Required for Code facade
+        \ItiCps\Code\Contracts\CodeInterface::class => \ItiCps\Code\CodeManager::class,
+        // Required for CodeView facade
+        \ItiCps\Idmt\Contracts\CodeViewInterface::class => \ItiCps\Code\Core\View::class,
+        // Required for Cache facade
+        \ItiCps\Contracts\CacheInterface::class => \ItiCps\Support\Cache::class,
+
+        // Required for Model facade (app specific)
         \ItiCps\Idmt\Contracts\ModelInterface::class => \ItiCps\Idmt\Providers\ModelSpec::class,
+        // Required for Dependencies facade (app specific)
         \ItiCps\Idmt\Contracts\DependenciesInterface::class => \ItiCps\Idmt\Providers\DependencyManager::class,
+
         \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
 
+        // Code generators
         "lang.php" => \ItiCps\Idmt\Output\Php\PhpGenerator::class,
     ],
 
@@ -110,12 +122,8 @@ return [
      */
 
     'providers' => [
-        \ItiCps\Code\Contracts\CodeInterface::class => \ItiCps\Code\CodeManager::class,
-        \ItiCps\Contracts\CacheInterface::class => \ItiCps\Support\Cache::class,
-
         "code.c" => \ItiCps\Code\C\CLangSupport::class,
         "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
     ],
-
 
 ];

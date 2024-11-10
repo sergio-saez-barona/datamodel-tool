@@ -8,8 +8,9 @@ use ItiCps\Support\Facades\Facade;
 
 /**
  * Class Model
- * @method static getSpec() : ESpecification
- * @method static getRootModel(string $moduleName): ESpecification
+ * @method static ESpecification getSpec()
+ * @method static void setSpec(ESpecification $specification)
+ * @method static ESpecification getRootModel(string $moduleName)
  */
 class Model extends Facade
 {

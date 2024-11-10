@@ -8,6 +8,8 @@ interface ModelInterface
 {
     public function getSpec() : ESpecification;
 
+    public function setSpec(ESpecification $spec): void;
+
     public function getRootModel(string $moduleName): ESpecification;
 
 }

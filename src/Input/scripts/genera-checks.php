@@ -1,13 +1,25 @@
 #! /usr/bin/php
 <?php
 
-if (count($argv) == 1) {
-    die("\n\t" . basename($argv[0]) . " <lista-tipos>\n\n");
+$input_file = __DIR__ . '/../Parser.php';
+
+
+function has_createObject(string $input): bool
+{
+    return str_contains($input, 'createObject') && str_contains($input, '::');
 }
 
-$types_l = file($argv[1]);
+function extracts_object_id(string $input): string {
+    preg_match('/\(([^)]+)\)/', $input, $matches);
+    return explode('::', $matches[1])[1];
+}
 
-$ns = 'ItiCps\Idmt\Model\Analysis';
+$types_l = file($input_file, FILE_IGNORE_NEW_LINES);
+
+$types_l = array_filter($types_l, "has_createObject");
+$types_l = array_map("extracts_object_id", $types_l);
+
+$ns = 'ItiCps\Idmt\Model';
 
 foreach ($types_l as $type) {
     $type = trim($type);
@@ -18,8 +30,8 @@ echo "\n";
 
 foreach ($types_l as $type) {
     $type = trim($type);
-    echo "protected function check{$type}($type \$object)\n";
-    echo "{\n";
-
+    $varname = lcfirst($type);
+    echo "protected function check{$type}($type \${$varname}): void\n";
+    echo "{\n\n";
     echo "}\n\n";
 }

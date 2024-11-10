@@ -8,6 +8,8 @@ use ItiCps\Console\InputDirectory;
 use ItiCps\Console\InputFile;
 use ItiCps\Console\Terminal;
 use ItiCps\Idmt\Contracts\ParserInterface;
+use ItiCps\Idmt\Facades\Model;
+use ItiCps\Idmt\Model\ESpecification;
 use ItiCps\Idmt\Providers\ModelSpec;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
@@ -32,17 +34,17 @@ abstract class BaseCommand extends Command
      * @param bool $exitOnError
      * @return ModelSpec|null
      */
-    protected function parseInputFile($filename, bool $exitOnError = true): ?ModelSpec
+    protected function parseInputFile($filename, bool $exitOnError = true): ?ESpecification
     {
         Terminal::println("\nParsing data model from '{$filename}' ...", Terminal::Blue);
 
         /* Parse IDML file */
         /** @var ParserInterface $parser */
         $parser = app()->resolve("parser");
-        $model = null;
+        $specification = null;
         try {
             $parser->parseFile($filename, $this->config->get("debug", false));
-            $model = $parser->getModel();
+            $specification = Model::getSpec();
 
             Terminal::println("File '$filename' successfully parsed.", Terminal::Green);
         } catch (\Exception $e) {
@@ -54,12 +56,12 @@ abstract class BaseCommand extends Command
                 Terminal::println("");
                 Log::critical("Unrecoverable errors encountered while parsing file '$filename'");
             } else {
-                $model = null;
+                $specification = null;
             }
         }
         Terminal::println("");
 
-        return $model;
+        return $specification;
     }
 
     public function execute(): void

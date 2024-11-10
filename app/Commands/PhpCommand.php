@@ -36,5 +36,4 @@ class PhpCommand extends GenerateCommand
         $this->dumpOutput();
     }
 
-
 }

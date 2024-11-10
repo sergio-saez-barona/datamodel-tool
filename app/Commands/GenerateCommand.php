@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use ItiCps\Idmt\Model\ESpecification;
 use ItiCps\Idmt\Output\CodeGenerator;
 use ItiCps\Idmt\Providers\ModelSpec;
 use ItiCps\Idmt\Facades\Model;
@@ -79,16 +80,17 @@ class GenerateCommand extends BaseCommand
 
             if (Cache::isset($baseName)) {
                 Terminal::println("\nUsing the cached IDML spec for '{$baseName}'", Terminal::Blue);
-                /** @var ModelSpec $model */
-                $model = Cache::get($baseName);
-                Model::swap($model);
-                Log::info("Package '{$model->getSpec()->getPackage()->getName()}' has been loaded from cache");
+                /** @var ESpecification $specification */
+                $specification = Cache::get($baseName);
+                Model::setSpec($specification);
+
+                Log::info("Package '{$specification->getPackage()->getName()}' has been loaded from cache");
             } else {
-                $model = $this->parseInputFile($inputFile, true);
-                if (is_null($model)) {
+                $specification = $this->parseInputFile($inputFile, true);
+                if (is_null($specification)) {
                     Log::critical("Parse of file '$inputFile' has failed!");
                 }
-                Cache::set($baseName, $model);
+                Cache::set($baseName, $specification);
             }
 
             $codeGenerator->run($this->config);

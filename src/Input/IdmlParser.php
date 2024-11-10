@@ -3,15 +3,42 @@
 namespace ItiCps\Idmt\Input;
 
 use ItiCps\Console\Terminal;
-use ItiCps\Idmt\Contracts\ModelInterface;
 use ItiCps\Idmt\Facades\Model;
+use ItiCps\Idmt\Model\ArrayCardinality;
+use ItiCps\Idmt\Model\EAnnotation;
+use ItiCps\Idmt\Model\EAttribute;
+use ItiCps\Idmt\Model\EAttributeInit;
+use ItiCps\Idmt\Model\EAttributeListValue;
+use ItiCps\Idmt\Model\EAttributeValue;
+use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\EDataTypeValue;
+use ItiCps\Idmt\Model\EDetail;
+use ItiCps\Idmt\Model\EElementReference;
+use ItiCps\Idmt\Model\EEnumLiteral;
+use ItiCps\Idmt\Model\EEnumType;
+use ItiCps\Idmt\Model\EInterfaceType;
+use ItiCps\Idmt\Model\ELiteralValue;
+use ItiCps\Idmt\Model\EModelElement;
+use ItiCps\Idmt\Model\ENativeRepresentation;
+use ItiCps\Idmt\Model\EObjectValue;
+use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\EPackage;
+use ItiCps\Idmt\Model\EParameter;
+use ItiCps\Idmt\Model\EReference;
+use ItiCps\Idmt\Model\EReferenceInit;
+use ItiCps\Idmt\Model\EReferenceListValue;
+use ItiCps\Idmt\Model\EReferenceValue;
 use ItiCps\Idmt\Model\ESpecification;
+use ItiCps\Idmt\Model\EStructuralElement;
+use ItiCps\Idmt\Model\ETypedElement;
+use ItiCps\Idmt\Model\ETypeExpressionValue;
 use ItiCps\Idmt\Model\ETypeReference;
 use ItiCps\Idmt\Model\ExtensionSpec;
 use ItiCps\Idmt\Model\ImportSpec;
-use ItiCps\Idmt\Providers\ModelSpec;
+use ItiCps\Idmt\Model\MapCardinality;
+use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Traits\ModelReferencesTrait;
 use ItiCps\Input\Parser\ContextTrait;
 use ItiCps\Input\Parser\ModelCheckTrait;
@@ -29,8 +56,6 @@ class IdmlParser extends Parser
     use ModelCheckTrait;
     use ModelReferencesTrait;
 
-    private ?ModelSpec $model = null;
-
     /** @var ?ESpecification[] $imports */
     protected array $imports = [];
     /** @var string[] $fileImports */
@@ -42,8 +67,8 @@ class IdmlParser extends Parser
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
      */
     private array $specContext = [
-        "filename", "stream", "model",
-        "eSpecification", "fileImports", "ruleStack"
+        "filename", "stream", "fileImports", "ruleStack",
+        "eSpecification"
     ];
 
     protected function init(): void
@@ -68,11 +93,6 @@ class IdmlParser extends Parser
         }
 
         return $this->scanner;
-    }
-
-    public function getModel(): ?ModelSpec
-    {
-        return $this->model;
     }
 
     /****************************************************************************
@@ -114,10 +134,8 @@ class IdmlParser extends Parser
 
     protected function beginRuleIdmlSpec(ESpecification $specification): void
     {
-        // Register model spec to be used by Model facade
-        $this->model = new ModelSpec($specification);
-        app()->instance(ModelInterface::class, $this->model);
-        Model::swap($this->model);
+        // Update the specification into Model facade
+        Model::setSpec($specification);
 
         if (!in_array($specification->getTokenFilename(), Config::get("idml.imports"))) {
             // Import standard packages
@@ -176,6 +194,32 @@ class IdmlParser extends Parser
      * TYPES
      ****************************************************************************/
 
+    protected function checkESpecification(ESpecification $specification): void
+    {
+        // Resolve type references
+        $i_count = 0;
+        foreach ($specification->getUsedTypes() as $typeReference) {
+            $packageAlias = $typeReference->getPackageAlias();
+            if ($specification->getPackage()->getName() === $packageAlias) {
+                $package = $specification->getPackage();
+            } else {
+                $package = $specification->findInLoadedPackages($packageAlias);
+            }
+
+            $classifier = $package->findInTypes($typeReference->getName());
+            if (is_null($classifier)) {
+                $this->semanticError($typeReference,
+                    "Type '{$typeReference->getName()}' not found in '$packageAlias'");
+            }
+
+            $i_count++;
+            // Log::info("{$i_count}: Type reference '{$typeReference->getFullName()}' -> '{$classifier->getFullName()}'");
+            $typeReference->setClassifier($classifier);
+        }
+
+        $specification->getPackage()->semanticCheck();
+    }
+
     protected function checkImportSpec(ImportSpec $importSpec): void
     {
         $filename = $importSpec->getFilename();
@@ -186,12 +230,10 @@ class IdmlParser extends Parser
             // ... but it can be already loaded from another file
             if (Cache::isset($filename)) {
                 // Retrieve the model
-                /** @var ModelSpec $model */
-                $model = Cache::get($filename);
-                $specification = $model->getSpec();
+                $specification = Cache::get($filename);
 
                 Log::info($importSpec->getLocationString(false) .
-                    ": Loading '{$filename}' as '{$packageName}' from model cache!");
+                    ": Loading '{$filename}' as '{$packageName}' from cache!");
             } else {
                 Log::info($importSpec->getLocationString(false) .
                     ": Loading '{$filename}' as '{$packageName}' ...");
@@ -205,15 +247,13 @@ class IdmlParser extends Parser
                 $specification = $this->getESpecification();
 
                 // Store the model
-                Cache::set($filename, $this->model);
+                Cache::set($filename, $specification);
 
                 // Restore context
                 $this->restoreSet(...$this->specContext);
-                Model::swap($this->model);
+                Model::setSpec($this->getESpecification());
 
                 Log::decTab(LogLevel::INFO);
-//                Log::info($importSpec->getLocationString(false) .
-//                    ":  ... File '{$filename}' has been successfully loaded!");
             }
 
             // Mark as imported and store the ESpecification
@@ -237,6 +277,161 @@ class IdmlParser extends Parser
         // Add the included package as loaded indexed by the alias
         $this->getESpecification()->addToLoadedPackages($package, $packageName);
         $this->fileImports[$filename] = $packageName;
+    }
+
+    protected function checkExtensionSpec(ExtensionSpec $extensionSpec): void
+    {
+
+    }
+
+    protected function checkEPackage(EPackage $ePackage): void
+    {
+
+    }
+
+    protected function checkEClassType(EClassType $eClassType): void
+    {
+
+    }
+
+    protected function checkEStructuralElement(EStructuralElement $eStructuralElement): void
+    {
+
+    }
+
+    protected function checkEAttribute(EAttribute $eAttribute): void
+    {
+
+    }
+
+    protected function checkEReference(EReference $eReference): void
+    {
+
+    }
+
+    protected function checkEOperation(EOperation $eOperation): void
+    {
+
+    }
+
+    protected function checkEParameter(EParameter $eParameter): void
+    {
+
+    }
+
+    protected function checkEInterfaceType(EInterfaceType $eInterfaceType): void
+    {
+
+    }
+
+    protected function checkEDataType(EDataType $eDataType): void
+    {
+
+    }
+
+    protected function checkEBasicType(EBasicType $eBasicType): void
+    {
+
+    }
+
+    protected function checkENativeRepresentation(ENativeRepresentation $eNativeRepresentation): void
+    {
+
+    }
+
+    protected function checkEEnumType(EEnumType $eEnumType): void
+    {
+
+    }
+
+    protected function checkEEnumLiteral(EEnumLiteral $eEnumLiteral): void
+    {
+
+    }
+
+    protected function checkEAttributeInit(EAttributeInit $eAttributeInit): void
+    {
+
+    }
+
+    protected function checkEAttributeValue(EAttributeValue $eAttributeValue): void
+    {
+
+    }
+
+    protected function checkEReferenceInit(EReferenceInit $eReferenceInit): void
+    {
+
+    }
+
+    protected function checkEReferenceValue(EReferenceValue $eReferenceValue): void
+    {
+
+    }
+
+    protected function checkELiteralValue(ELiteralValue $eLiteralValue): void
+    {
+
+    }
+
+    protected function checkETypeExpressionValue(ETypeExpressionValue $eTypeExpressionValue): void
+    {
+
+    }
+
+    protected function checkEDataTypeValue(EDataTypeValue $eDataTypeValue): void
+    {
+
+    }
+
+    protected function checkEAttributeListValue(EAttributeListValue $eAttributeListValue): void
+    {
+
+    }
+
+    protected function checkEObjectValue(EObjectValue $eObjectValue): void
+    {
+
+    }
+
+    protected function checkEReferenceListValue(EReferenceListValue $eReferenceListValue): void
+    {
+
+    }
+
+    protected function checkEModelElement(EModelElement $eModelElement): void
+    {
+
+    }
+
+    protected function checkEAnnotation(EAnnotation $eAnnotation): void
+    {
+
+    }
+
+    protected function checkEDetail(EDetail $eDetail): void
+    {
+
+    }
+
+    protected function checkSingleCardinality(SingleCardinality $singleCardinality): void
+    {
+
+    }
+
+    protected function checkArrayCardinality(ArrayCardinality $arrayCardinality): void
+    {
+
+    }
+
+    protected function checkMapCardinality(MapCardinality $mapCardinality): void
+    {
+
+    }
+
+    protected function checkETypedElement(ETypedElement $eTypedElement): void
+    {
+
     }
 
     protected function checkETypeReference(ETypeReference $typeReference): void
@@ -266,32 +461,10 @@ class IdmlParser extends Parser
         $specification->addToUsedTypes($typeReference);
     }
 
-    protected function checkESpecification(ESpecification $specification): void
+    protected function checkEElementReference(EElementReference $eElementReference): void
     {
-        // Resolve type references
-        $i_count = 0;
-        foreach ($specification->getUsedTypes() as $typeReference) {
-            $packageAlias = $typeReference->getPackageAlias();
-            if ($specification->getPackage()->getName() === $packageAlias) {
-                $package = $specification->getPackage();
-            } else {
-                $package = $specification->findInLoadedPackages($packageAlias);
-            }
 
-            $classifier = $package->findInTypes($typeReference->getName());
-            if (is_null($classifier)) {
-                $this->semanticError($typeReference,
-                    "Type '{$typeReference->getName()}' not found in '$packageAlias'");
-            }
-
-            $i_count++;
-            // Log::info("{$i_count}: Type reference '{$typeReference->getFullName()}' -> '{$classifier->getFullName()}'");
-            $typeReference->setClassifier($classifier);
-        }
-
-        $specification->getPackage()->semanticCheck();
     }
-
     /****************************************************************************
      * HELPER METHODS
      ****************************************************************************/
