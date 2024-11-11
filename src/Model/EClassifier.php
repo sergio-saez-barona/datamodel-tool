@@ -37,6 +37,11 @@ abstract class EClassifier extends EModelElement
      * @var bool $transient_
      */
     private bool $transient_ = false;
+    /**
+     * Attribute #userCode_ (cardinality 1)
+     * @var bool $userCode_
+     */
+    private bool $userCode_ = false;
 
     /* References */
 
@@ -116,6 +121,23 @@ abstract class EClassifier extends EModelElement
     public function setTransient($valTransient): void
     {
         $this->transient_ = $valTransient;
+    }
+
+    /**
+     * Returns attribute #userCode_
+     * @return bool
+     */
+    public function hasUserCode(): bool
+    {
+        return $this->userCode_;
+    }
+
+    /**
+     * Sets attribute #userCode_
+     */
+    public function setUserCode($valUserCode): void
+    {
+        $this->userCode_ = $valUserCode;
     }
 
     /* Reference management methods */

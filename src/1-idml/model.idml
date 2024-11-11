@@ -48,6 +48,10 @@ package ItiCps.Idmt.Model
         transient : EBoolean
             with eData::prefix = "is"
 
+        # Indicates if there are operations or derived code
+        userCode : EBoolean
+            with eData::prefix = "has"
+
         fullName : EString is readonly, derived
 
         package -> types : EPackage
@@ -372,6 +376,8 @@ package ItiCps.Idmt.Model
     class EModelElement extends ENamedElement is abstract
         annotations => EAnnotation * is map indexedBy name
 
+        findValue (detail : EString, key : EString) : EString ?
+
     class ENamedElement extends Input::ParserNode is abstract
         name : EString
 
@@ -412,6 +418,11 @@ package ItiCps.Idmt.Model
         Single as "single"
         Array as "array"
         Map as "map"
+
+    enum TypeUsage
+        "member" as "member"
+        "parameter" as "parameter"
+        "return" as "return"
 
     enum ParameterDirection
         "in" as "in"

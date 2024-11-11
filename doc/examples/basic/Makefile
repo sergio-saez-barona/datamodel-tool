@@ -10,23 +10,21 @@ SETTINGS = ${INCLUDES} -o ${OUTDIR}
 
 INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 
-IDML-FLAGS = --subpackage --generate-container
-
 # TOOLS
 
 IDMT = ${ROOTDIR}/bin/iti-datamodel-tool
-
 FILES = example.idml
 
 # RULES
 
 .PHONY : default check clean distclean all
-.PHONY : idml test-idml cpp ts
+.PHONY : php
+.PHONY : clean-code
 
 default: check # idml
 
-idml:
-	@${IDMT} idml ${SETTINGS} ${IDML-FLAGS} ${FILES}
+php: clean
+	@${IDMT} php ${SETTINGS} ${FILES}
 
 check:
 	@${IDMT} check ${INCLUDES} ${FILES}

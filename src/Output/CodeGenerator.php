@@ -26,6 +26,6 @@ abstract class CodeGenerator
         $this->addOutputPath($path);
     }
 
-    abstract public function run(Config $config);
+    abstract public function run(Config $config): void;
 
 }

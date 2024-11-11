@@ -2,16 +2,14 @@
 
 namespace App\Commands;
 
-use ItiCps\Idmt\Model\ESpecification;
-use ItiCps\Idmt\Output\CodeGenerator;
-use ItiCps\Idmt\Providers\ModelSpec;
-use ItiCps\Idmt\Facades\Model;
 use Exception;
 use ItiCps\Code\Core\Directory;
 use ItiCps\Code\Facades\Code;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Terminal;
+use ItiCps\Idmt\Facades\Model;
+use ItiCps\Idmt\Model\ESpecification;
 use ItiCps\Support\Facades\Cache;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
@@ -70,10 +68,11 @@ class GenerateCommand extends BaseCommand
         $root = $this->root;
 
         // Actual Code class
-
-        /** @var CodeGenerator $codeGenerator */
         $codeGenerator = app()->resolve("lang.{$lang}");
-        $codeGenerator->initOutputDirectory($root);
+        $codeGenerator->initOutputDirectory($root, $lang);
+
+        $modelFactory = app("parser")->getModelFactory();
+        app()->resolve("factory.{$lang}")->updateFactory($modelFactory);
 
         foreach ($this->getActualArguments() as $inputFile) {
             $baseName = basename($inputFile);

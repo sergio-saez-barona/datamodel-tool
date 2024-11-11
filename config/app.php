@@ -59,6 +59,7 @@ return [
      */
 
     'singletons' => [
+        \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
     ],
 
     /**
@@ -87,10 +88,9 @@ return [
         // Required for Dependencies facade (app specific)
         \ItiCps\Idmt\Contracts\DependenciesInterface::class => \ItiCps\Idmt\Providers\DependencyManager::class,
 
-        \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
-
         // Code generators
         "lang.php" => \ItiCps\Idmt\Output\Php\PhpGenerator::class,
+        "factory.php" => \ItiCps\Idmt\Code\Php\PhpCodeFactory::class,
     ],
 
     /**

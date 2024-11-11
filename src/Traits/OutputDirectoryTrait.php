@@ -24,7 +24,7 @@ trait OutputDirectoryTrait
      * @param string $subDir
      * @return void
      */
-    protected function initOutputDirectory(Directory $rootDir, string $subDir = ""): void
+    public function initOutputDirectory(Directory $rootDir, string $subDir = ""): void
     {
         $this->rootDir = (!empty($subDir)) ? $rootDir->addDirectory($subDir) : $rootDir;
         $this->resetOutputDir();

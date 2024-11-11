@@ -4,7 +4,8 @@ namespace ItiCps\Idmt\Contracts;
 
 use ItiCps\Code\Core\View;
 
-interface CodeClassInterface
+interface CodeEntityInterface
 {
     public function generateCode(): void;
+
 }

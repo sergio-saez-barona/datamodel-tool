@@ -11,7 +11,7 @@ use ItiCps\Console\Terminal;
 
 class Console extends \ItiCps\Console\Console
 {
-    public function showLogo()
+    public function showLogo(): void
     {
         Terminal::color(Terminal::Blue);
         echo <<<EOT

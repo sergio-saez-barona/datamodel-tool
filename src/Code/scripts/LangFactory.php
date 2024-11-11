@@ -5,14 +5,14 @@ namespace ItiCps\Idmt\Code\LANG;
 use ItiCps\Idmt\Input\ModelFactory;
 use ItiCps\Idmt\Input\ModelObject;
 
-class FACTORY_CLASS extends ModelFactory
+class FACTORY_CLASS
 {
-    private array $classes = [
+    private static array $classes = [
         // LIST
     ];
 
-    public function __construct()
+    public static function updateFactory(ModelFactory $modelFactory): void
     {
-        parent::__construct($this->classes);
+        $modelFactory->updateFactory(self::$classes);
     }
 }

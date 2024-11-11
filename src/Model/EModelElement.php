@@ -22,6 +22,8 @@ use ItiCps\Support\Facades\Log;
  */
 abstract class EModelElement extends ENamedElement
 {
+    use EModelElementOperations;
+
 
     /* References */
 

@@ -1,0 +1,10 @@
+package:
+    file: PhpFile
+        + .addUse for imports
+    class: PhpClass
+        members
+        methods
+    template: PhpFile ?
+    trait: PhpTrait
+        + .addUse for imports
+        methods

@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\EAttributeInit;
 use ItiCps\Idmt\Model\EAttributeListValue;
 use ItiCps\Idmt\Model\EAttributeValue;
 use ItiCps\Idmt\Model\EBasicType;
+use ItiCps\Idmt\Model\EClassifier;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EDataTypeValue;
@@ -62,6 +63,8 @@ class IdmlParser extends Parser
     protected array $fileImports = [];
 
     private string $lastDocString = "";
+
+    private EClassifier $currentClassifier;
 
     /**
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
@@ -172,6 +175,26 @@ class IdmlParser extends Parser
 
         $import = $this->getESpecification()->findInImports($package->getName());
         $this->checkEntity("package", $package, $package->getName(), $import, "imported file");
+    }
+
+    protected function beginRuleClassTypeSpec(EClassType $classType): void
+    {
+        $this->currentClassifier = $classType;
+    }
+
+    protected function beginRuleDataTypeSpec(EDataType $dataType): void
+    {
+        $this->currentClassifier = $dataType;
+    }
+
+    protected function beginRuleBasicTypeSpec(EBasicType $basicType): void
+    {
+        $this->currentClassifier = $basicType;
+    }
+
+    protected function beginRuleEnumTypeSpec(EEnumType $enumType): void
+    {
+        $this->currentClassifier = $enumType;
     }
 
     protected function endRuleClassTypeDef(EClassType $classType): void
@@ -301,17 +324,21 @@ class IdmlParser extends Parser
 
     protected function checkEAttribute(EAttribute $eAttribute): void
     {
-
+        if ($eAttribute->isDerived() && !$eAttribute->isAlias()) {
+            $this->currentClassifier->setUserCode(true);
+        }
     }
 
     protected function checkEReference(EReference $eReference): void
     {
-
+        if ($eReference->isDerived() && !$eReference->isRefinement()) {
+            $this->currentClassifier->setUserCode(true);
+        }
     }
 
     protected function checkEOperation(EOperation $eOperation): void
     {
-
+        $this->currentClassifier->setUserCode(true);
     }
 
     protected function checkEParameter(EParameter $eParameter): void

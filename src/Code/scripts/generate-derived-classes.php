@@ -24,7 +24,7 @@ foreach ($types_l as $src_class) {
         "SRC_CLASS" => $src_class,
     ];
 
-    $list[] = "ModelObject::{$src_class} => ItiCps\\Idmt\\Code\\$LANG\\{$dst_class}::class";
+    $list[] = "ModelObject::{$src_class} => \\ItiCps\\Idmt\\Code\\$LANG\\{$dst_class}::class";
 
     $str = str_replace(array_keys($replacements), array_values($replacements), $template);
 

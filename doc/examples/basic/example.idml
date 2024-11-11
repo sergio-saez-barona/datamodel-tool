@@ -1,7 +1,9 @@
 
+import "otro.idml" as Otro;
+
 package Basic.Example {
 
-    class Foo is transient {
+    class Foo extends Otro::Base is abstract {
         primero : EBoolean;
         segundo : EFloat;
 
@@ -13,6 +15,9 @@ package Basic.Example {
     class Bar extends Foo {
         padre -> hijos : Baz;
         abuelo -> nietos : Qux;
+
+        huerfano : EBoolean is derived readonly
+            with eData::prefix = "es";
     }
 
     class Baz extends Foo {
