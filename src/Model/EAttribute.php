@@ -149,6 +149,24 @@ class EAttribute extends EStructuralElement
     /* Reference management methods */
 
     /**
+     * It returns the reference #containerClass_
+     * @return EClassType|null
+     */
+    function getContainerClass(): ?EClassType
+    {
+        return ($this->getContainer() instanceof EClassType) ? $this->getContainer() : null;
+    }
+
+    /**
+     * It returns the reference #containerDataType_
+     * @return EDataType|null
+     */
+    function getContainerDataType(): ?EDataType
+    {
+        return ($this->getContainer() instanceof EDataType) ? $this->getContainer() : null;
+    }
+
+    /**
      * It returns the reference #initValue_
      * @return EAttributeValue|null
      */

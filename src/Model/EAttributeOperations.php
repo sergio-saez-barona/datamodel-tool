@@ -57,6 +57,11 @@ trait EAttributeOperations
                         IdmlParser::error($this,
                             "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getFullName()}'");
                     }
+                    if ($aliasedField->getCardinality()->getKind() != CardinalityKind::Single) {
+                        IdmlParser::error($this,
+                            "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' requires a single cardinality"
+                            );
+                    }
                 } else {
                     Log::critical("Reference '{$referenceType->getName()}.{$reference->getName()}' has a classifier that is not a class type");
                 }
@@ -65,5 +70,23 @@ trait EAttributeOperations
             }
         }
     }
+
+    /**
+     * @return EReference|null
+     */
+    public function findAliasedReference(): ?EReference
+    {
+        return $this->getContainerClass()->findReference($this->getAliasMember());
+    }
+
+    /**
+     * @param EReference|null $aliasedReference
+     * @return EAttribute|null
+     */
+    public function findAliasedAttribute(?EReference $aliasedReference): ?EAttribute
+    {
+        return $aliasedReference->getTypeClass()->findAttribute($this->getAliasField());
+    }
+
 }
 

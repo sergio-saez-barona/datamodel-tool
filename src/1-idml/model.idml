@@ -124,7 +124,13 @@ package ItiCps.Idmt.Model
         aliasMember : EString ?
         aliasField : EString ?
 
+        containerClass -> EClassType is readonly alias container
+        containerDataType -> EDataType is readonly alias container
+
         initValue => attribute : EAttributeValue ?
+
+        findAliasedReference () -> EReference ?
+        findAliasedAttribute (aliasedReference -> EReference) -> EAttribute ?
 
         semanticCheck ()
 
@@ -376,7 +382,7 @@ package ItiCps.Idmt.Model
     class EModelElement extends ENamedElement is abstract
         annotations => EAnnotation * is map indexedBy name
 
-        findValue (detail : EString, key : EString) : EString ?
+        findAnnotationValue (detail : EString, key : EString) : EString ?
 
     class ENamedElement extends Input::ParserNode is abstract
         name : EString

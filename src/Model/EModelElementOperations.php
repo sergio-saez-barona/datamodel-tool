@@ -28,7 +28,7 @@ trait EModelElementOperations
      * @param string $key
      * @return string|null
      */
-    function findValue(string $detail, string $key): ?string
+    function findAnnotationValue(string $detail, string $key): ?string
     {
         return $this->findInAnnotations($detail)?->findInDetails($key)?->getValue();
     }

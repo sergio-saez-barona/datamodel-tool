@@ -4,7 +4,7 @@ import "otro.idml" as Otro;
 package Basic.Example {
 
     class Foo extends Otro::Base is abstract {
-        primero : EBoolean;
+        primero : EBoolean [];
         segundo : EFloat;
 
         cuatro : EFloat alias self.segundo;

@@ -7,7 +7,9 @@ use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
+use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
 class PhpClassType extends EClassType implements CodeClassifierInterface
@@ -81,9 +83,24 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         CodeView::link($traitCode, "trait");
     }
 
-    public function getTypeString(int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
+    public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
     {
-        $typeStr = $this->getName();
+        // Basic usage. Class Types are represented as objects, as expected
+        $typeStr = PhpHelper::getClassName($this);
+
+        // Cardinality modifications
+        if ($cardinality instanceof SingleCardinality) {
+            $typeStr = (!$cardinality->isRequired()) ? "?{$typeStr}" : $typeStr;
+
+            // In PHP objects does not require reference modifier when used as parameters
+        } else { // array or map
+            $typeStr = "array";
+
+            // Array used as Parameter
+            if ($use == TypeUsage::Parameter && $direction != ParameterDirection::In) {
+                $typeStr .= " &";
+            }
+        }
 
         return $typeStr;
     }
