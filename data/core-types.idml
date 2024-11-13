@@ -82,21 +82,21 @@ package ECore {
     }
 
     type EFloat {
-        in "c++" as "float" = 0.0;
-        in "java" as "float" = 0.0;
-        in "php" as "float" = 0.0;
-        in "plantuml" as "EFloat" = 0.0;
-        in "python" as "float" = 0.0;
-        in "ts" as "number" = 0.0;
+        in "c++" as "float" = "0.0";
+        in "java" as "float" = "0.0";
+        in "php" as "float" = "0.0";
+        in "plantuml" as "EFloat" = "0.0";
+        in "python" as "float" = "0.0";
+        in "ts" as "number" = "0.0";
     }
 
     type EDouble {
-        in "c++" as "double" = 0.0;
-        in "java" as "double" = 0.0;
-        in "php" as "float" = 0.0;
-        in "plantuml" as "EDouble" = 0.0;
-        in "python" as "float" = 0.0;
-        in "ts" as "number" = 0.0;
+        in "c++" as "double" = "0.0";
+        in "java" as "double" = "0.0";
+        in "php" as "float" = "0.0";
+        in "plantuml" as "EDouble" = "0.0";
+        in "python" as "float" = "0.0";
+        in "ts" as "number" = "0.0";
     }
 
     type EString {

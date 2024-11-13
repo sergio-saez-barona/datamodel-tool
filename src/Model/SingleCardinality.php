@@ -24,6 +24,8 @@ use ItiCps\Support\Facades\Log;
  */
 class SingleCardinality extends ElementCardinality
 {
+    use SingleCardinalityOperations;
+
 
     /* Attributes */
 

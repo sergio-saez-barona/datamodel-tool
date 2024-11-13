@@ -6,6 +6,7 @@ use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
+use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
@@ -103,6 +104,15 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         }
 
         return $typeStr;
+    }
+
+    function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
+            return "[]";
+        } else {
+            return "null";
+        }
     }
 
 }

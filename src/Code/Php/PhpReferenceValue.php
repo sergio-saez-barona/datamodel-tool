@@ -18,9 +18,9 @@ class PhpReferenceValue extends EReferenceValue implements CodeEntityInterface
     }
 
     /**
-     * It returns the string for an inline initialization of an attribute
+     * It returns the string for an inline initialization of a reference
      */
-    public function getValueString(): string
+    public function getValue(): string
     {
         return "";
     }

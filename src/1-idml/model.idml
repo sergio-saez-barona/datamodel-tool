@@ -44,6 +44,7 @@ package ItiCps.Idmt.Model
 
     class EClassifier extends EModelElement is abstract
         kind : ClassifierKind
+        package -> types : EPackage
 
         transient : EBoolean
             with eData::prefix = "is"
@@ -53,10 +54,8 @@ package ItiCps.Idmt.Model
             with eData::prefix = "has"
 
         fullName : EString is readonly, derived
-
-        package -> types : EPackage
-
         isSerializable () : EBoolean
+        getDefaultValue(cardinality -> ElementCardinality) : EString
 
         semanticCheck () is abstract
 
@@ -237,6 +236,10 @@ package ItiCps.Idmt.Model
     ## Initialization
     ####################################
 
+    class EElementInitValue extends Input::ParserNode is abstract
+
+        getValue () : EString
+
     ## EAttributes
 
     class EAttributeInit extends ENamedElement
@@ -244,7 +247,7 @@ package ItiCps.Idmt.Model
 
         semanticCheck ()
 
-    class EAttributeValue extends Input::ParserNode
+    class EAttributeValue extends EElementInitValue
         # Reference to the EAttribute to be initialized
         attribute -> EAttribute
 
@@ -303,7 +306,7 @@ package ItiCps.Idmt.Model
 
         semanticCheck ()
 
-    class EReferenceValue extends Input::ParserNode
+    class EReferenceValue extends EElementInitValue
         # Reference to the EReference to be initialized
         reference -> EReference
 
@@ -367,6 +370,8 @@ package ItiCps.Idmt.Model
         kind = Single
         required : EBoolean = true
             with eData::prefix = "is"
+
+        createOptional () -> SingleCardinality is static
 
     class ArrayCardinality extends ElementCardinality
         kind = Array

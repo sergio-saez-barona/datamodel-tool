@@ -3,6 +3,7 @@
 namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
@@ -39,6 +40,15 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
         }
 
         return $typeStr;
+    }
+
+    function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        if ($cardinality->getKind() == CardinalityKind::Array) {
+            return "[]";
+        } else {
+            return "0";
+        }
     }
 
 }

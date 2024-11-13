@@ -22,7 +22,7 @@ use ItiCps\Support\Facades\Log;
  * 
  * No info has been provided for this class.
  */
-class EReferenceValue extends \ItiCps\Input\Parser\ParserNode
+class EReferenceValue extends EElementInitValue
 {
 
     /* References */

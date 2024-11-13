@@ -18,9 +18,7 @@ namespace ItiCps\Idmt\Model;
 use ItiCps\Support\Facades\Log;
 
 /**
- * (EClass 'EAttributeInit').
- * 
- * Initialization EAttributes
+ * EAttributes (EClass 'EAttributeInit').
  */
 class EAttributeInit extends ENamedElement
 {

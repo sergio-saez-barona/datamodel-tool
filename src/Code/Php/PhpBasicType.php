@@ -3,6 +3,8 @@
 namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Model\ArrayCardinality;
+use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
@@ -47,5 +49,27 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
 
         return $typeStr;
     }
+
+    public function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        if ($cardinality->getKind() == CardinalityKind::Array) {
+            return "[]";
+        }
+
+        $native = $this->findInRepresentations("php");
+        if (is_null($native)) {
+            Log::warning("No PHP support for basic type '{$this->getName()}' (default 'null')");
+            return "null";
+        }
+
+        $defaultValue = $native->getDefaultValue()?->getValue() ?? "null";
+
+        if ($native->getNativeType() == "string") {
+            $defaultValue = "'{$defaultValue}'";
+        }
+
+        return $defaultValue;
+    }
+
 
 }

@@ -3,6 +3,7 @@
 namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
@@ -41,6 +42,15 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
         }
 
         return $typeStr;
+    }
+
+    function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
+            return "[]";
+        } else {
+            return "null";
+        }
     }
 
 }

@@ -9,6 +9,8 @@ package Basic.Example {
 
         cuatro : EFloat alias self.segundo;
 
+        cinco : Estructura {dos};
+
         self -> Foo;
     }
 

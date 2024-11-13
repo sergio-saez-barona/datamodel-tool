@@ -41,5 +41,17 @@ trait EClassifierOperations
         return !$this->isTransient();
     }
 
+    /**
+     * Operation getDefaultValue
+     * @return string
+     */
+    function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        Log::backtrace();
+        Log::emergency("Unimplemented method " . __METHOD__ . " has been called!");
+
+        return "";
+    }
+
 }
 
