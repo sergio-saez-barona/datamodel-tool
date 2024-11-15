@@ -24,15 +24,18 @@ namespace ItiCps\Idmt\Model;
 class ReferenceExpressionKind
 {
 
-    const Object = 0;
-    const List = 1;
+    const Class = 0;
+    const Object = 1;
+    const List = 2;
 
     public const convertReferenceExpressionKindFromString = [
+        "class" => self::Class,
         "object" => self::Object,
         "list" => self::List
     ];
 
     public const convertReferenceExpressionKindToString = [
+        self::Class => "class",
         self::Object => "object",
         self::List => "list"
     ];

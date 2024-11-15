@@ -28,10 +28,15 @@ class EReferenceInit extends ENamedElement
     /* References */
 
     /**
-     * Reference #value_ of type #EReferenceValue (cardinality 1)
-     * @var EReferenceValue|null $value_
+     * Reference #reference_ of type #EReference (cardinality 1)
+     * @var EReference|null $reference_
      */
-    private ?EReferenceValue $value_ = null;
+    private ?EReference $reference_ = null;
+    /**
+     * Reference #expression_ of type #EReferenceExpression (cardinality 1)
+     * @var EReferenceExpression|null $expression_
+     */
+    private ?EReferenceExpression $expression_ = null;
 
     /* -- Methods -- */
 
@@ -56,9 +61,13 @@ class EReferenceInit extends ENamedElement
 
         /* Cleaning Up references */
 
-        if ($this->value_) {
-            $this->value_->cleanup();
-            $this->value_ = null;
+        if ($this->reference_) {
+            $this->reference_ = null;
+        }
+
+        if ($this->expression_) {
+            $this->expression_->cleanup();
+            $this->expression_ = null;
         }
 
     }
@@ -76,28 +85,53 @@ class EReferenceInit extends ENamedElement
     /* Reference management methods */
 
     /**
-     * It returns the reference #value_
-     * @return EReferenceValue|null
+     * It returns the reference #reference_
+     * @return EReference|null
      */
-    function getValue(): ?EReferenceValue
+    function getReference(): ?EReference
     {
-        return $this->value_;
+        return $this->reference_;
     }
 
     /**
-     * It sets a new value for reference #value_
+     * It sets a new value for reference #reference_
      */
-    function setValue(EReferenceValue $refValue): void
+    function setReference(EReference $refReference): void
     {
-        $this->value_ = $refValue;
+        $this->reference_ = $refReference;
     }
 
     /**
-     * It unsets the current value for reference #value_
+     * It unsets the current value for reference #reference_
      */
-    function unsetValue(): void
+    function unsetReference(): void
     {
-        $this->value_ = null;
+        $this->reference_ = null;
+    }
+
+    /**
+     * It returns the reference #expression_
+     * @return EReferenceExpression|null
+     */
+    function getExpression(): ?EReferenceExpression
+    {
+        return $this->expression_;
+    }
+
+    /**
+     * It sets a new value for reference #expression_
+     */
+    function setExpression(EReferenceExpression $refExpression): void
+    {
+        $this->expression_ = $refExpression;
+    }
+
+    /**
+     * It unsets the current value for reference #expression_
+     */
+    function unsetExpression(): void
+    {
+        $this->expression_ = null;
     }
 
 }

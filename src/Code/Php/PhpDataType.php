@@ -2,7 +2,10 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
+use ItiCps\Code\Php\PhpClass;
+use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
@@ -19,7 +22,51 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
+        $this->generateTypeCode();
 
+        if ($this->hasUserCode()) {
+            $this->generateUserCode();
+        }
+
+        foreach ($this->getAttributes() as $attribute) {
+            $attribute->generateCode();
+        }
+
+        foreach ($this->getOperations() as $operation) {
+            $operation->generateCode();
+        }
+
+    }
+
+    private function generateTypeCode(): void
+    {
+        $typeName = PhpHelper::getDataTypeName($this);
+        $namespace = PhpHelper::getNamespace($this->getPackage());
+
+        $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
+        CodeView::link($fileCode, "file");
+
+        /** @var PhpClass $classCode */
+        $classCode = $fileCode->addClass($typeName);
+        CodeView::link($classCode, "class");
+
+        // Include the operations trait if needed
+        if ($this->hasUserCode()) {
+            $classCode->addUse(PhpHelper::getTraitName($this));
+        }
+    }
+
+    private function generateUserCode(): void
+    {
+        $traitName = PhpHelper::getTraitName($this);
+        $namespace = PhpHelper::getNamespace($this->getPackage());
+
+        $fileCode = CodeView::at("root")->addFile($traitName, $namespace);
+        CodeView::link($fileCode, "template");
+
+        /** @var PhpTrait $traitCode */
+        $traitCode = $fileCode->addTrait($traitName);
+        CodeView::link($traitCode, "trait");
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string

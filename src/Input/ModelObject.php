@@ -31,12 +31,13 @@ class ModelObject
     const EEnumLiteral = 'EEnumLiteral';
     const EAttributeInit = 'EAttributeInit';
     const EAttributeValue = 'EAttributeValue';
-    const EReferenceInit = 'EReferenceInit';
-    const EReferenceValue = 'EReferenceValue';
     const ELiteralValue = 'ELiteralValue';
     const ETypeExpressionValue = 'ETypeExpressionValue';
     const EDataTypeValue = 'EDataTypeValue';
     const EAttributeListValue = 'EAttributeListValue';
+    const EReferenceInit = 'EReferenceInit';
+    const EReferenceValue = 'EReferenceValue';
+    const EClassValue = 'EClassValue';
     const EObjectValue = 'EObjectValue';
     const EReferenceListValue = 'EReferenceListValue';
     const EModelElement = 'EModelElement';

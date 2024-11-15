@@ -41,6 +41,5 @@ trait EDataTypeOperations
         Log::decTab();
     }
 
-
 }
 

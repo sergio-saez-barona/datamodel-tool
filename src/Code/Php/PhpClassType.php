@@ -43,14 +43,14 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
     private function generateTypeCode(): void
     {
-        $className = PhpHelper::getClassName($this);
+        $typeName = PhpHelper::getClassName($this);
         $namespace = PhpHelper::getNamespace($this->getPackage());
 
-        $fileCode = CodeView::at("root")->addFile($className, $namespace);
+        $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
         CodeView::link($fileCode, "file");
 
         /** @var PhpClass $classCode */
-        $classCode = $fileCode->addClass($className);
+        $classCode = $fileCode->addClass($typeName);
         CodeView::link($classCode, "class");
 
         // Inheritance
@@ -91,7 +91,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
         // Cardinality modifications
         if ($cardinality instanceof SingleCardinality) {
-            $typeStr = (!$cardinality->isRequired()) ? "?{$typeStr}" : $typeStr;
+            $typeStr = (!$cardinality->isRequired() or $use == TypeUsage::Member) ? "?{$typeStr}" : $typeStr;
 
             // In PHP objects does not require reference modifier when used as parameters
         } else { // array or map

@@ -31,7 +31,7 @@ class MapCardinality extends ElementCardinality
      * Attribute #usedIndex_ (cardinality 1)
      * @var string $usedIndex_
      */
-    private string $usedIndex_ = "eId";
+    private string $usedIndex_ = "";
 
 
     /* -- Methods -- */

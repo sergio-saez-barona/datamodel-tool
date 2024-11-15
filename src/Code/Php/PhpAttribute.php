@@ -3,25 +3,22 @@
 namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Code\Core\Node;
-use ItiCps\Code\Php\PhpMember;
-use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\ClassifierKind;
 use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\EDataType;
-use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
 
 class PhpAttribute extends EAttribute implements CodeEntityInterface
 {
+    use PhpStructuralElementTrait;
+
     public function __construct()
     {
         parent::__construct();
@@ -29,73 +26,24 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     public function generateCode(): void
     {
-        if (!$this->isDerived()) {
-            $this->generateMember();
+        if (!$this->isDerived() && !$this->isAlias()) {
+            $members = CodeView::at("class.members");
+
+            $this->generateMember($members);
         }
 
         if ($this->getVisibility() != Visibility::Internal) {
-            $this->generateMethods();
+            $methods = (!$this->isDerived() || $this->isAlias())
+                ? CodeView::at("class.methods") : CodeView::at("trait.methods");
+
+            $this->generateAccessMethods($methods);
         }
-    }
-
-    private function generateMethods(): void
-    {
-        $methods = (!$this->isDerived() || $this->isAlias())
-            ? CodeView::at("class.methods") : CodeView::at("trait.methods");
-
-        if ($this->getPermissionKind() != Permission::WriteOnly) {
-            $this->generateGetterCode($methods);
-
-            if ($this->getCardinality()->getKind() == CardinalityKind::Map) {
-                $this->generateFindCode($methods);
-            }
-        }
-
-        if ($this->getPermissionKind() != Permission::ReadOnly) {
-            if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
-                $this->generateSetterCode($methods);
-                $this->generateUnsetCode($methods);
-            } else {
-                $this->generateAddCode($methods);
-                $this->generateRemoveCode($methods);
-            }
-        }
-    }
-
-    private function generateMember(): void
-    {
-        $members = CodeView::at("class.members");
-
-        // Name
-        $memberName = PhpHelper::getMemberName($this);
-
-        // Type
-        /** @var CodeClassifierInterface $classifier */
-        $classifier = $this->getType()->getClassifier();
-        $memberType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Member);
-
-        // Default value
-        $defaultValue = $this->getInitValue()?->getValue() ?? $this->getType()->getClassifier()->getDefaultValue($this->getCardinality());
-
-        /** @var PhpMember $attribute */
-        $member = $members->addMember($memberName, $memberType, $defaultValue);
-        $member->setVisibility("private");
-    }
-
-    /**
-     * @return string
-     */
-    public function getGetterName(): string
-    {
-        $prefix = ($value = $this->findAnnotationValue("eData", "prefix")) ? $value : "get";
-
-        return $prefix . ucfirst($this->getName());
     }
 
     private function generateGetterCode(Node $containerCode): void
     {
-        $prefix = ($value = $this->findAnnotationValue("eData", "prefix")) ? $value : "get";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "get";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
         // Return type
         $this->setReturnType($this->getCardinality(), $methodCode);
@@ -104,8 +52,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
-            $methodCode->addSentence("return \$this->{$memberName}->{$methodName}()");
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
+            $methodCode->addSentence("return \$this->{$memberMethod}()->{$methodName}()");
         } elseif ($this->isDerived()) {
             // Code template
             $methodCode->addCommentLine("// TODO");
@@ -120,24 +68,23 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateSetterCode(Node $containerCode): void
     {
-        $prefix = "set";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "set";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
-        $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
 
         // Parameter
         $paramName = lcfirst($this->getName());
         /** @var CodeClassifierInterface $attributeType */
-        $paramType = $attributeType->getTypeString($attributeCardinality, TypeUsage::Parameter, ParameterDirection::In);
+        $paramType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
         $methodCode->addParameter($paramName, $paramType);
 
         // Code
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
-            $methodCode->addSentence("\$this->{$memberName}->{$methodName}(\$$paramName)");
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
+            $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$$paramName)");
         } elseif ($this->isDerived()) {
             // Code template
             $methodCode->addCommentLine("// TODO");
@@ -150,8 +97,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateUnsetCode(Node $containerCode): void
     {
-        $prefix = "unset";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "unset";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
         $attributeType = $this->getType()->getClassifier();
 
@@ -159,8 +106,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
-            $methodCode->addSentence("\$this->{$memberName}->{$methodName}()");
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
+            $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}()");
         } elseif ($this->isDerived()) {
             // Code template
             $methodCode->addCommentLine("// TODO");
@@ -175,8 +122,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateFindCode(Node $containerCode): void
     {
-        $prefix = "findIn";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "find";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
@@ -186,15 +133,19 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
         // Parameter
         /** @var MapCardinality $attributeCardinality */
-        $paramName = lcfirst($attributeType->getName()) . ucfirst($attributeCardinality->getUsedIndex());
+        if ($attributeType->getKind() == ClassifierKind::DataType) {
+            $paramName = lcfirst($attributeType->getName()) . ucfirst($attributeCardinality->getUsedIndex());
+        } else {
+            $paramName = "_key";
+        }
         $methodCode->addParameter($paramName, "string");
 
         // Code
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
-            $methodCode->addSentence("return \$this->{$memberName}->{$methodName}($paramName)");
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
+            $methodCode->addSentence("return \$this->{$memberMethod}()->{$methodName}($paramName)");
         } elseif ($this->isDerived()) {
             // Code template
             $methodCode->addCommentLine("// TODO");
@@ -211,8 +162,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateAddCode(Node $containerCode): void
     {
-        $prefix = "addTo";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "add";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
@@ -220,30 +171,34 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         // Parameters
 
         // New element
-        if ($attributeType->getKind() != ClassifierKind::BasicType) {
+        if ($attributeType->getKind() == ClassifierKind::BasicType) {
             $paramName = "value";
         } else {
             $paramName = lcfirst($this->getType()->getName());
         }
+
         $inputType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
         $methodCode->addParameter($paramName, $inputType);
 
         // Key parameter
-        if ($attributeCardinality->getKind() == CardinalityKind::Map) {
-            $keyName = "key";
-            $defaultValue = ($attributeType->getKind() == ClassifierKind::DataType) ? "\"\"" : null;
-            $methodCode->addParameter($keyName, "string", $defaultValue);
+        if ($attributeCardinality instanceof MapCardinality) {
+            $keyName = "_key";
+            if (!empty($attributeCardinality->getUsedIndex())) {
+                $methodCode->addParameter($keyName, "string", "", true);
+            } else {
+                $methodCode->addParameter($keyName, "string");
+            }
         }
 
         // Code
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
             if ($attributeCardinality->getKind() == CardinalityKind::Map) {
-                $methodCode->addSentence("\$this->{$memberName}->{$methodName}($paramName, $keyName)");
+                $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$$paramName, \$$keyName)");
             } else {
-                $methodCode->addSentence("\$this->{$memberName}->{$methodName}($paramName)");
+                $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$$paramName)");
             }
         } elseif ($this->isDerived()) {
             // Code template
@@ -255,7 +210,7 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
                 if ($attributeType->getKind() == ClassifierKind::DataType) {
                     $methodName = $this->getIndexMethodName();
                     $ifCode = $methodCode->addIf("\$$keyName === ''");
-                    $ifCode->addSentence("\$this->{$memberName}[\$$paramName->{$methodName}()] = $paramName");
+                    $ifCode->addSentence("\$this->{$memberName}[\$$paramName->{$methodName}()] = \$$paramName");
                     $ifCode->at("else")->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
                 } else {
                     $methodCode->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
@@ -268,8 +223,8 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateRemoveCode(Node $containerCode): void
     {
-        $prefix = "removeFrom";
-        $methodCode = $this->createAccessMethod($prefix, $containerCode);
+        $operation = "remove";
+        $methodCode = $this->createAccessMethod($operation, $containerCode);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
@@ -282,22 +237,26 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         } else {
             $paramName = lcfirst($this->getType()->getName());
         }
+
         $inputType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
         $methodCode->addParameter($paramName, $inputType);
 
         // Key parameter
-        if ($attributeCardinality->getKind() == CardinalityKind::Map) {
-            $keyName = "key";
-            $defaultValue = ($attributeType->getKind() == ClassifierKind::DataType) ? "\"\"" : null;
-            $methodCode->addParameter($keyName, "string", $defaultValue);
+        if ($attributeCardinality instanceof MapCardinality) {
+            $keyName = "_key";
+            if (!empty($attributeCardinality->getUsedIndex())) {
+                $methodCode->addParameter($keyName, "string", "", true);
+            } else {
+                $methodCode->addParameter($keyName, "string");
+            }
         }
 
         // Code
         $memberName = PhpHelper::getMemberName($this);
         if ($this->isAlias()) {
             // Aliased attribute access
-            list($memberName, $methodName) = $this->getAliasedAttributeInfo($prefix);
-            $methodCode->addSentence("\$this->{$memberName}->{$methodName}($paramName, $keyName)");
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
+            $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$$paramName, \$$keyName)");
         } elseif ($this->isDerived()) {
             // Code template
             $methodCode->addCommentLine("// TODO");
@@ -314,9 +273,9 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
                     $methodCode->addSentence("unset(\$this->{$memberName}[\$$keyName])");
                 }
             } else {
-                $methodCode->addSentence("\$key = array_search(\$$paramName, \$this->{$memberName})");
-                $ifCode = $methodCode->addIf("\$key !== false");
-                $ifCode->addSentence("unset(\$this->{$memberName}[\$key])");
+                $methodCode->addSentence("\$_key = array_search(\$$paramName, \$this->{$memberName})");
+                $ifCode = $methodCode->addIf("\$_key !== false");
+                $ifCode->addSentence("unset(\$this->{$memberName}[\$_key])");
             }
         }
     }
@@ -326,57 +285,18 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
     //***************************************************************
 
     /**
-     * @return string
-     */
-    private function getIndexMethodName(): string
-    {
-        /** @var EDataType $indexClassifier */
-        $indexClassifier = $this->getType()->getClassifier();
-        $indexAttribute = $indexClassifier->findInAttributes($this->getCardinality()->getUsedIndex());
-
-        $prefix = ($value = $indexAttribute->findAnnotationValue("eData", "prefix")) ? $value : "get";
-
-        return $prefix . ucfirst($indexAttribute->getName());
-    }
-
-    /**
-     * @param string $prefix
-     * @param Node $containerCode
-     * @return PhpMethod
-     */
-    private function createAccessMethod(string $prefix, Node $containerCode): PhpMethod
-    {
-        $methodName = $prefix . ucfirst($this->getName());
-        $methodCode = $containerCode->addMethod($methodName);
-        $methodCode->setVisibility(PhpHelper::getVisibility($this));
-
-        return $methodCode;
-    }
-
-    /**
-     * @param ElementCardinality $returnCardinality
-     * @param PhpMethod $methodCode
-     * @return void
-     */
-    private function setReturnType(ElementCardinality $returnCardinality, PhpMethod $methodCode): void
-    {
-        /** @var CodeClassifierInterface $classifier */
-        $classifier = $this->getType()->getClassifier();
-        $returnType = $classifier->getTypeString($returnCardinality, TypeUsage::Return);
-        $methodCode->setReturn($returnType);
-    }
-
-    /**
-     * @param string $prefix
+     * @param string $operation
      * @return array
      */
-    private function getAliasedAttributeInfo(string $prefix): array
+    private function getAliasedAttributeInfo(string $operation): array
     {
         $aliasedReference = $this->findAliasedReference();
-        $memberName = PhpHelper::getMemberName($aliasedReference);
+        $memberMethod = PhpHelper::getMethodName("get", $aliasedReference);
+
         $aliasedAttribute = $this->findAliasedAttribute($aliasedReference);
-        $methodName = $prefix . ucfirst($aliasedAttribute->getName());
-        return array($memberName, $methodName);
+        $methodName = PhpHelper::getMethodName($operation, $aliasedAttribute);
+
+        return array($memberMethod, $methodName);
     }
 
 }

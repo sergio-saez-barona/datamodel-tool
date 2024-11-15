@@ -150,6 +150,8 @@ package ItiCps.Idmt.Model
 
         initValue => reference : EReferenceValue ?
 
+        findRefinedReference () -> EReference ?
+
         semanticCheck ()
 
     class EOperation extends EMemberElement
@@ -243,7 +245,10 @@ package ItiCps.Idmt.Model
     ## EAttributes
 
     class EAttributeInit extends ENamedElement
-        value => EAttributeValue
+        # Reference to the EAttribute to be initialized
+        attribute -> EAttribute
+
+        expression => EAttributeExpression
 
         semanticCheck ()
 
@@ -266,6 +271,8 @@ package ItiCps.Idmt.Model
 
     class EAttributeSingleValue extends EAttributeExpression
 
+    # Basic type literals
+    #   It is appropriated for inline initialization
     class ELiteralValue extends EAttributeSingleValue
         kind = literal
 
@@ -273,6 +280,8 @@ package ItiCps.Idmt.Model
 
         semanticCheck ()
 
+    # EType string literal
+    #   It is appropriated for inline initialization
     class ETypeExpressionValue extends EAttributeSingleValue
         kind = typeexp
 
@@ -302,7 +311,10 @@ package ItiCps.Idmt.Model
     ## EReferences
 
     class EReferenceInit extends ENamedElement
-        value => EReferenceValue
+        # Reference to the EReference to be initialized
+        reference -> EReference
+
+        expression => EReferenceExpression
 
         semanticCheck ()
 
@@ -318,9 +330,21 @@ package ItiCps.Idmt.Model
         semanticCheck () is abstract
 
     enum ReferenceExpressionKind
+        "class" as "class"
         "object" as "object"
         "list" as "list"
 
+    # It represents a class instance without any particular initialization
+    #   It is appropriated for inline initialization
+    class EClassValue extends EReferenceExpression
+        kind = class
+
+        # Object class
+        type => ETypeReference
+
+        semanticCheck ()
+
+    # It represents a class instance where attributes and references can be initialized
     class EObjectValue extends EReferenceExpression
         kind = object
 
@@ -380,7 +404,7 @@ package ItiCps.Idmt.Model
 
     class MapCardinality extends ElementCardinality
         kind = Map
-        usedIndex : EString = "eId"
+        usedIndex : EString = ""
 
     # Root elements
 

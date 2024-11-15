@@ -4,37 +4,58 @@ import "otro.idml" as Otro;
 package Basic.Example {
 
     class Foo extends Otro::Base is abstract {
-        primero : EBoolean [];
-        segundo : EFloat;
+        booleanMember : EBoolean = true;
+        integerMember : EInt = 1;
+        realMember : EFloat = 3.14;
+        stringMember : EString = "Hello world!";
 
-        cuatro : EFloat alias self.segundo;
+        booleanArray : EBoolean [];
+        integerArray : EInt [];
+        realArray : EFloat [];
+        stringArray : EString [];
 
-        cinco : Estructura {dos};
-
-        self -> Foo;
+        booleanMap : EBoolean {};
+        integerMap : EInt {};
+        realMap : EFloat {};
+        stringMap : EString {};
     }
 
-    class Bar extends Foo {
-        padre -> hijos : Baz;
-        abuelo -> nietos : Qux;
+    class Baz {
+        simpleBazReference -> Bar;
+        ownerBazReference ->> parent : Bar;
+        containmentBazReference => container : Bar;
 
-        huerfano : EBoolean is derived readonly
-            with eData::prefix = "es";
+        simpleBazArray -> Bar [];
+        ownerBazArray ->> parentArray : Bar [];
+        containmentBazArray => containerArray : Bar [];
+
+        simpleBazMap -> Bar {aStringMember};
+        ownerBazMap ->> parentMap : Bar {aStringMember};
+        containmentBazMap => containerMap : Bar {index};
     }
 
-    class Baz extends Foo {
-        yo -> Baz refines self;
-        hijos => padre : Bar [];
-    }
+    class Bar {
+        aBooleanMember : EBoolean = true;
+        anIntegerMember : EInt = 1;
+        aRealMember : EFloat = 3.14;
+        aStringMember : EString = "Hello world!";
 
-    class Qux extends Baz {
-        nietos ->> abuelo : Bar;
-        myself -> Qux refines yo;
+        object -> Foo is derived readonly;
+        index : EString alias object.stringMember;
+
+        parent -> ownerBazReference : Baz;
+        container -> containmentBazReference : Baz;
+
+        parentArray -> ownerBazArray : Baz;
+        containerArray -> containmentBazArray : Baz;
+
+        parentMap -> ownerBazMap : Baz;
+        containerMap -> containmentBazMap : Baz;
     }
 
     datatype Estructura {
-        uno : EUInt;
-        dos : EString;
+        uno : EUInt = 1;
+        dos : EString = "hola";
         tres : EBoolean;
 
         cuatro : Enumerado;

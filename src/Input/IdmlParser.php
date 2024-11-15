@@ -39,6 +39,7 @@ use ItiCps\Idmt\Model\ETypeReference;
 use ItiCps\Idmt\Model\ExtensionSpec;
 use ItiCps\Idmt\Model\ImportSpec;
 use ItiCps\Idmt\Model\MapCardinality;
+use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Traits\ModelReferencesTrait;
 use ItiCps\Input\Parser\ContextTrait;
@@ -64,7 +65,8 @@ class IdmlParser extends Parser
 
     private string $lastDocString = "";
 
-    private EClassifier $currentClassifier;
+    private ?EClassifier $currentClassifier;
+    private ?EStructuralElement $currentMember;
 
     /**
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
@@ -182,6 +184,22 @@ class IdmlParser extends Parser
         $this->currentClassifier = $classType;
     }
 
+    protected function endRuleClassTypeDef(EClassType $classType): void
+    {
+        $importedType = $this->getESpecification()->findInImportedTypes($classType->getName());
+        $this->checkEntity("class", $classType, $classType->getName(), $importedType, "imported type");
+
+        if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
+            // Non transient class always extend EClass type
+            $typeReference = ETypeReference::create();
+            $typeReference->setName("EClass");
+            $typeReference->setPackageAlias("ECore");
+            $classType->setSuperType($typeReference);
+
+            $this->getESpecification()->addToUsedTypes($typeReference);
+        }
+    }
+
     protected function beginRuleDataTypeSpec(EDataType $dataType): void
     {
         $this->currentClassifier = $dataType;
@@ -197,20 +215,24 @@ class IdmlParser extends Parser
         $this->currentClassifier = $enumType;
     }
 
-    protected function endRuleClassTypeDef(EClassType $classType): void
+    protected function beginRuleAttributeSpec(EAttribute $attribute): void
     {
-        $importedType = $this->getESpecification()->findInImportedTypes($classType->getName());
-        $this->checkEntity("class", $classType, $classType->getName(), $importedType, "imported type");
+        $this->currentMember = $attribute;
+    }
 
-        if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
-            // Non transient class always extend EClass type
-            $typeReference = ETypeReference::create();
-            $typeReference->setName("EClass");
-            $typeReference->setPackageAlias("ECore");
-            $classType->setSuperType($typeReference);
+    protected function endRuleAttributeSpec(EAttribute $attribute): void
+    {
+        $this->currentMember = null;
+    }
 
-            $this->getESpecification()->addToUsedTypes($typeReference);
-        }
+    protected function beginRuleReferenceSpec(EReference $reference): void
+    {
+        $this->currentMember = $reference;
+    }
+
+    protected function endRuleReferenceSpec(EReference $reference): void
+    {
+        $this->currentMember = null;
     }
 
     /****************************************************************************
@@ -324,15 +346,28 @@ class IdmlParser extends Parser
 
     protected function checkEAttribute(EAttribute $eAttribute): void
     {
-        if ($eAttribute->isDerived() && !$eAttribute->isAlias()) {
+        if ($eAttribute->isDerived()) {
             $this->currentClassifier->setUserCode(true);
+            if ($eAttribute->isAlias()) {
+                $this->semanticError($eAttribute,
+                    "Derived attribute '{$eAttribute->getName()}' cannot be an alias");
+            }
         }
     }
 
     protected function checkEReference(EReference $eReference): void
     {
-        if ($eReference->isDerived() && !$eReference->isRefinement()) {
+        if ($eReference->isDerived()) {
             $this->currentClassifier->setUserCode(true);
+            if ($eReference->isRefinement()) {
+                $this->semanticError($eReference,
+                    "Derived reference '{$eReference->getName()}' cannot refine another reference");
+            }
+        }
+
+        if ($eReference->getRelationKind() == ReferenceRelationship::Containment && $eReference->isRefinement()) {
+            $this->semanticError($eReference,
+                "Containment reference '{$eReference->getName()}' cannot refine another reference");
         }
     }
 
@@ -453,7 +488,15 @@ class IdmlParser extends Parser
 
     protected function checkMapCardinality(MapCardinality $mapCardinality): void
     {
+        $usedIndex = $mapCardinality->getUsedIndex();
 
+        if (!empty($usedIndex)) {
+            /* Current member is only set in references and attributes */
+            if (is_null($this->currentMember)) {
+                $this->semanticError($mapCardinality,
+                    "Map index specification is not allowed outside attribute or reference definition");
+            }
+        }
     }
 
     protected function checkETypedElement(ETypedElement $eTypedElement): void

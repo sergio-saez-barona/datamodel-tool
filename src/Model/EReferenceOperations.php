@@ -34,6 +34,14 @@ trait EReferenceOperations
     /* Operations */
 
     /**
+     * @return EReference|null
+     */
+    public function findRefinedReference(): ?EReference
+    {
+        return $this->getContainerClass()->findReference($this->getRefinedReference());
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(): void
@@ -43,7 +51,9 @@ trait EReferenceOperations
         $this->getType()->checkClassifierKind(ClassifierKind::ClassType);
 
         $container = $this->getContainerClass();
+        $referenceType = $this->getTypeClass();
 
+        /* Check reference or attribute overwriting */
         if (!is_null($parentClass = $container->getParentClass())) {
             if ($parentClass->findAttribute($this->getName())) {
                 IdmlParser::error($this, "Reference '{$this->getName()}' is trying to overwrite an inherited attribute");
@@ -53,47 +63,93 @@ trait EReferenceOperations
             }
         }
 
+        /* Check refined reference */
         if ($this->isRefinement()) {
             $reference = $container->findReference($this->getRefinedReference());
             if (is_null($reference)) {
                 IdmlParser::error($this,
                     "Reference '{$this->getRefinedReference()}' not found in class '{$container->getName()}'");
             }
-            if (!$this->getTypeClass()->instanceOf($reference->getTypeClass())) {
+            if (!$referenceType->instanceOf($reference->getTypeClass())) {
                 IdmlParser::error($this, "Refinement type '{$this->getType()->getFullName()}' is not derived from '{$reference->getType()->getFullName()}'");
             }
         }
 
+        /* Check target coherency */
         if (!empty($target = $this->getTarget())) {
-            $counterpart = $this->getTypeClass()->findReference($target);
+            $counterpart = $referenceType->findReference($target);
             if (is_null($counterpart)) {
                 IdmlParser::error($this, "Reference '{$target}' not found in class '{$this->getType()->getFullName()}'");
             }
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Normal:
+                    /* Check if the other side has a containment or owner kind  */
+                    if ($counterpart->getRelationKind() == ReferenceRelationship::Normal) {
+                        IdmlParser::error($this,
+                            "Target reference '{$target}' has an incorrect relationship (->).\n" .
+                            "   Defined in " .
+                            $counterpart->getLocationString(false));
+                    }
+
+                    /* Check target name on main relationship side */
                     if (empty($counterpart->getTarget())) {
                         IdmlParser::error($this,
-                            "Reference '{$target}' has no target");
+                            "Target reference '{$target}' has no target in " .
+                            $counterpart->getLocationString(false));
                     }
-                    if (empty($counterpart->getTarget()) || $counterpart->getTarget() != $this->getName()) {
+
+                    /* Check name coherence in bidirectional relationship */
+                    if ($counterpart->getTarget() != $this->getName()) {
                         IdmlParser::error($this,
-                            "Reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
+                            "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
                             "\n   Reference '{$this->getName()}' is expected as target in " .
                             $counterpart->getLocationString(false));
                     }
                     break;
                 case ReferenceRelationship::Containment:
+                    /* Check name coherence in bidirectional relationship */
+                    if (!empty($counterpart->getTarget()) && $counterpart->getTarget() != $this->getName()) {
+                        IdmlParser::error($this,
+                            "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
+                            "\n   Reference '{$this->getName()}' is expected as target in " .
+                            $counterpart->getLocationString(false));
+                    }
+
+                    /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
                         IdmlParser::error($this,
                             "Incorrect containment relationship '{$this->getName()} => {$this->getType()->getFullName()}'.\n" .
                             "   Type '{$counterpart->getType()->getFullName()}' is not an instance of '{$this->getType()->getFullName()}' in " . $counterpart->getLocationString(false));
                     }
+
+                    /* Check target cardinality */
+                    if ($counterpart->getCardinality()->getKind() != CardinalityKind::Single) {
+                        IdmlParser::error($this,
+                            "Incorrect target cardinality in reference '{$this->getName()}'.\n".
+                            "   Target reference '$target' defined in " . $counterpart->getLocationString(false));
+                    }
                     break;
                 case ReferenceRelationship::Owner:
+                    /* Check name coherence in bidirectional relationship */
+                    if (!empty($counterpart->getTarget()) && $counterpart->getTarget() != $this->getName()) {
+                        IdmlParser::error($this,
+                            "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
+                            "\n   Reference '{$this->getName()}' is expected as target in " .
+                            $counterpart->getLocationString(false));
+                    }
+
+                    /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
                         IdmlParser::error($this,
                             "Incorrect owner relationship '{$this->getName()} ->> {$this->getType()->getFullName()}'.\n" .
                             "   Type '{$counterpart->getType()->getFullName()}' is not an instance of '{$this->getType()->getFullName()}' in " . $counterpart->getLocationString(false));
+                    }
+
+                    /* Check target cardinality */
+                    if ($counterpart->getCardinality()->getKind() != CardinalityKind::Single) {
+                        IdmlParser::error($this,
+                            "Incorrect target cardinality in reference '{$this->getName()}'.\n".
+                            "   Target reference '$target' defined in " . $counterpart->getLocationString(false));
                     }
                     break;
             }
@@ -101,6 +157,26 @@ trait EReferenceOperations
             IdmlParser::error($this,
                 "Owner relationship '{$this->getName()} ->> {$this->getType()->getFullName()}' requires a target reference");
         }
+
+        /* Check map index */
+        $cardinality = $this->getCardinality();
+
+        if ($cardinality instanceof MapCardinality) {
+            if (!empty($usedIndex = $cardinality->getUsedIndex())) {
+                $attribute = $referenceType->findAttribute($usedIndex);
+                if (is_null($attribute)) {
+                    IdmlParser::error($cardinality,
+                        "Map index '{$usedIndex}' not found in '{$this->getType()->getFullName()}'");
+                } elseif ($attribute->getType()->getFullName() !== "ECore::EString") {
+                    IdmlParser::error($cardinality,
+                        "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getFullName()} != EString)");
+                }
+            } elseif ($referenceType->isSerializable()) {
+                /* Default index for serializable classes */
+                $cardinality->setUsedIndex("eId");
+            }
+        }
+
     }
 
 }

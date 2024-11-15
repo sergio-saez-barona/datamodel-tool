@@ -56,19 +56,20 @@ class ModelEClasses
     const EReferenceInit = 27;
     const EReferenceValue = 28;
     const EReferenceExpression = 29;
-    const EObjectValue = 30;
-    const EReferenceListValue = 31;
-    const ETypeReference = 32;
-    const EElementReference = 33;
-    const ETypedElement = 34;
-    const ElementCardinality = 35;
-    const SingleCardinality = 36;
-    const ArrayCardinality = 37;
-    const MapCardinality = 38;
-    const EModelElement = 39;
-    const ENamedElement = 40;
-    const EAnnotation = 41;
-    const EDetail = 42;
+    const EClassValue = 30;
+    const EObjectValue = 31;
+    const EReferenceListValue = 32;
+    const ETypeReference = 33;
+    const EElementReference = 34;
+    const ETypedElement = 35;
+    const ElementCardinality = 36;
+    const SingleCardinality = 37;
+    const ArrayCardinality = 38;
+    const MapCardinality = 39;
+    const EModelElement = 40;
+    const ENamedElement = 41;
+    const EAnnotation = 42;
+    const EDetail = 43;
 
     /* Helper static variables */
     public const convertStringToModelEClasses = [
@@ -102,6 +103,7 @@ class ModelEClasses
         "EReferenceInit" => self::EReferenceInit,
         "EReferenceValue" => self::EReferenceValue,
         "EReferenceExpression" => self::EReferenceExpression,
+        "EClassValue" => self::EClassValue,
         "EObjectValue" => self::EObjectValue,
         "EReferenceListValue" => self::EReferenceListValue,
         "ETypeReference" => self::ETypeReference,

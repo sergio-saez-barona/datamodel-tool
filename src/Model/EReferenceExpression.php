@@ -31,7 +31,7 @@ abstract class EReferenceExpression extends \ItiCps\Input\Parser\ParserNode
      * Attribute #kind_ (cardinality 1)
      * @var int $kind_
      */
-    private int $kind_ = ReferenceExpressionKind::Object;
+    private int $kind_ = ReferenceExpressionKind::Class;
 
     /* operations */
 

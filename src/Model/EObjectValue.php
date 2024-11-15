@@ -18,9 +18,7 @@ namespace ItiCps\Idmt\Model;
 use ItiCps\Support\Facades\Log;
 
 /**
- * EObjectValue (EClass 'EObjectValue').
- * 
- * No info has been provided for this class.
+ * It represents a class instance where attributes and references can be initialized (EClass 'EObjectValue').
  */
 class EObjectValue extends EReferenceExpression
 {

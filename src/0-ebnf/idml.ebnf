@@ -95,7 +95,7 @@ attribute_spec<e_attribute> ::=
     attribute_def annotations_list .
 
 attribute_def<&e_attribute> ::=
-    attribute_element [ init_value= attribute_value | attribute_options ] .
+    attribute_element [ init_value= attribute_inline_value | attribute_options ] .
 
 attribute_element<&e_attribute> ::=
     name= IDENT ':' element_type .
@@ -118,7 +118,7 @@ reference_spec<e_reference> ::=
     reference_def annotations_list .
 
 reference_def<&e_reference> ::=
-    reference_element [ init_value= reference_value | reference_options ] .
+    reference_element [ init_value= reference_inline_value | reference_options ] .
 
 reference_element<&e_reference> ::=
     name= IDENT relation_kind= relation_kind [ reference_target ] element_type .
@@ -281,10 +281,10 @@ index_value<&e_enum_literal> ::=
 --
 
 attribute_init<e_attribute_init> ::=
-    name= IDENT value= attribute_value .
+    name= IDENT '=' expression= attribute_expression .
 
-attribute_value<e_attribute_value> ::=
-    '=' expression= attribute_expression .
+attribute_inline_value<e_attribute_value> ::=
+    '=' expression= attribute_inline_expression .
 
 attribute_expression<!e_attribute_expression> ::=
     e_attribute_expression= literal_value |
@@ -292,25 +292,11 @@ attribute_expression<!e_attribute_expression> ::=
     e_attribute_expression= data_type_value |
     e_attribute_expression= attribute_list_value  .
 
---
--- Reference Init
---
+attribute_inline_expression<!e_attribute_expression> ::=
+    e_attribute_expression= literal_value |
+    e_attribute_expression= type_expression_value .
 
-reference_init<e_reference_init> ::=
-    name= IDENT value= reference_value .
-
-reference_value<e_reference_value> ::=
-    '<-' expression= reference_expression .
-
-reference_expression<!e_reference_expression> ::=
-    e_reference_expression= object_value |
-    e_reference_expression= reference_list_value .
-
---
--- Initialization values
---
-
--- Attributes
+-- Attributes values
 
 literal_value<e_literal_value> ::=
     value= INTEGER | value= DECIMAL | value= STRING | value= IDENT .
@@ -328,10 +314,30 @@ attribute_list_value<e_attribute_list_value> ::=
     '[' value=+ literal_value { ',' value=+ literal_value }* ']' |
     '[' value=+ data_type_value { ',' value=+ data_type_value }* ']' .
 
--- References
+--
+-- Reference Init
+--
+
+reference_init<e_reference_init> ::=
+    name= IDENT '<-' expression= reference_expression .
+
+reference_inline_value<e_reference_value> ::=
+    '<-' expression= inline_reference_expression .
+
+reference_expression<!e_reference_expression> ::=
+    e_reference_expression= object_value |
+    e_reference_expression= reference_list_value .
+
+inline_reference_expression<!e_reference_expression> ::=
+    e_reference_expression= class_value .
+
+-- Reference values
+
+class_value<e_class_value> ::=
+    type= type_reference .
 
 object_value<e_object_value> ::=
-    type= type_reference [ '{' object_init { ',' object_init }* '}' ] .
+    type= type_reference '{' object_init { ',' object_init }* '}' .
 
 object_init<&e_object_value> ::=
     attribute_init=?name+ attribute_init |
@@ -363,11 +369,10 @@ cardinality_spec<!element_cardinality> ::=
     element_cardinality= multiple_spec .
 
 single_spec<single_cardinality> ::=
-    required= is_required .
-
+    [ required= is_required ].
 -- required = true is the default value of single cardinality
-is_required<bool=true> ::=
-    false= '?' .
+
+is_required<bool=false> ::= '?'.
 
 multiple_spec<!element_cardinality> ::=
     element_cardinality= array_spec |

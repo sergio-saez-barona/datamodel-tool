@@ -24,54 +24,6 @@ trait EAttributeOperations
     /* Operations */
 
     /**
-     * Operation semanticCheck
-     */
-    function semanticCheck(): void
-    {
-        Log::info("Attribute '{$this->getName()}' ({$this->getType()->getFullName()})");
-
-        if (!in_array($this->getType()->getClassifier()->getKind(),
-            [ClassifierKind::DataType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
-            $actualKindName = ClassifierKind::convertClassifierKindToString[$this->getType()->getClassifier()->getKind()];
-            IdmlParser::error($this,
-                "Unexpected type '{$this->getType()->getFullName()}' ({$actualKindName}). " .
-                "Kind '$actualKindName' is not valid for an attribute");
-        }
-
-        if ($this->isAlias()) {
-            $container = $this->getContainer();
-            if ($container instanceof EClassType) {
-                $reference = $container->findReference($this->getAliasMember());
-                if (is_null($reference)) {
-                    IdmlParser::error($this,
-                        "Reference '{$this->getAliasMember()}' not found in '{$container->getName()}'");
-                }
-                $referenceType = $reference->getType()->getClassifier();
-                if ($referenceType instanceof EClassType) {
-                    $aliasedField = $referenceType->findAttribute($this->getAliasField());
-                    if (is_null($aliasedField)) {
-                        IdmlParser::error($this,
-                            "Reference '{$this->getAliasMember()}' has no field '{$this->getAliasField()}'");
-                    }
-                    if ($this->getType()->getFullName() !== $aliasedField->getType()->getFullName()) {
-                        IdmlParser::error($this,
-                            "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getFullName()}'");
-                    }
-                    if ($aliasedField->getCardinality()->getKind() != CardinalityKind::Single) {
-                        IdmlParser::error($this,
-                            "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' requires a single cardinality"
-                            );
-                    }
-                } else {
-                    Log::critical("Reference '{$referenceType->getName()}.{$reference->getName()}' has a classifier that is not a class type");
-                }
-            } else {
-                IdmlParser::error($this, "Attribute alias are only allowed in class types");
-            }
-        }
-    }
-
-    /**
      * @return EReference|null
      */
     public function findAliasedReference(): ?EReference
@@ -86,6 +38,82 @@ trait EAttributeOperations
     public function findAliasedAttribute(?EReference $aliasedReference): ?EAttribute
     {
         return $aliasedReference->getTypeClass()->findAttribute($this->getAliasField());
+    }
+
+    /**
+     * Operation semanticCheck
+     */
+    function semanticCheck(): void
+    {
+        Log::info("Attribute '{$this->getName()}' ({$this->getType()->getFullName()})");
+
+        $attributeType = $this->getType()->getClassifier();
+
+        /* Check valid classifiers for an attribute */
+        if (!in_array($attributeType->getKind(),
+            [ClassifierKind::DataType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
+            $actualKindName = ClassifierKind::convertClassifierKindToString[$attributeType->getKind()];
+            IdmlParser::error($this->getType(),
+                "Unexpected type '{$this->getType()->getFullName()}' ({$actualKindName}). " .
+                "Kind '$actualKindName' is not valid for an attribute");
+        }
+
+        /* Check aliased attribute */
+        if ($this->isAlias()) {
+            $container = $this->getContainer();
+            if ($container instanceof EClassType) {
+                $reference = $container->findReference($this->getAliasMember());
+                if (is_null($reference)) {
+                    IdmlParser::error($this,
+                        "Reference '{$this->getAliasMember()}' not found in '{$container->getName()}'");
+                }
+                $referenceType = $reference->getTypeClass();
+
+                $aliasedField = $referenceType->findAttribute($this->getAliasField());
+                if (is_null($aliasedField)) {
+                    IdmlParser::error($this,
+                        "Reference '{$this->getAliasMember()}' has no field '{$this->getAliasField()}'");
+                }
+                if ($attributeType->getFullName() !== $aliasedField->getType()->getClassifier()->getFullName()) {
+                    IdmlParser::error($this,
+                        "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getFullName()}'");
+                }
+                if ($aliasedField->getCardinality()->getKind() != CardinalityKind::Single) {
+                    IdmlParser::error($this,
+                        "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' requires a single cardinality"
+                    );
+                }
+            } else {
+                IdmlParser::error($this, "Attribute alias are only allowed in class types");
+            }
+        }
+
+        /* Check map cardinality index */
+        $cardinality = $this->getCardinality();
+
+        if ($cardinality instanceof MapCardinality && !empty($usedIndex = $cardinality->getUsedIndex())) {
+            switch ($attributeType->getKind()) {
+                case ClassifierKind::DataType:
+                    /** @var EDataType $attributeType */
+                    $attribute = $attributeType->findInAttributes($usedIndex);
+                    break;
+                case ClassifierKind::ClassType:
+                    /** @var EClassType $attributeType */
+                    $attribute = $attributeType->findAttribute($usedIndex);
+                    break;
+                default:
+                    IdmlParser::error($cardinality,
+                        "Map index '$usedIndex' not supported in '{$this->getType()->getFullName()}'");
+            }
+
+            if (is_null($attribute)) {
+                IdmlParser::error($cardinality,
+                    "Map index '{$usedIndex}' not found in '{$this->getType()->getFullName()}'");
+            } elseif ($attribute->getType()->getFullName() !== "ECore::EString") {
+                IdmlParser::error($cardinality,
+                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getFullName()} != EString)");
+            }
+        }
     }
 
 }

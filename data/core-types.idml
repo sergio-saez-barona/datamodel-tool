@@ -100,12 +100,12 @@ package ECore {
     }
 
     type EString {
-        in "c++" as "std::string" = "" is reference;
-        in "java" as "String" = "";
-        in "php" as "string" = "";
-        in "plantuml" as "EString" = "";
-        in "python" as "string" = "";
-        in "ts" as "string" = "";
+        in "c++" as "std::string" = "''" is reference;
+        in "java" as "String" = "''";
+        in "php" as "string" = "''";
+        in "plantuml" as "EString" = "''";
+        in "python" as "string" = "''";
+        in "ts" as "string" = "''";
     }
 
     type EJSONInput {

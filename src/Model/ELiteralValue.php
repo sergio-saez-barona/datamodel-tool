@@ -18,9 +18,9 @@ namespace ItiCps\Idmt\Model;
 use ItiCps\Support\Facades\Log;
 
 /**
- * ELiteralValue (EClass 'ELiteralValue').
+ * Basic type literals (EClass 'ELiteralValue').
  * 
- * No info has been provided for this class.
+ * It is appropriated for inline initialization
  */
 class ELiteralValue extends EAttributeSingleValue
 {

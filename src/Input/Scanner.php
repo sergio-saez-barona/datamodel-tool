@@ -12,7 +12,7 @@ namespace ItiCps\Idmt\Input;
 
 abstract class Scanner extends \ItiCps\Input\Parser\ScannerBase
 {
-    protected array $symbols = [';', '{', '}', '.', ',', ':', '->', '=>', '->>', '(', ')', '=', '<-', '@', '[', ']', '::', '?', '..'];
+    protected array $symbols = [';', '{', '}', '.', ',', ':', '->', '=>', '->>', '(', ')', '=', '@', '[', ']', '<-', '::', '?', '..'];
 
     public function __construct()
     {

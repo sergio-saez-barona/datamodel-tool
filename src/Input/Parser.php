@@ -20,6 +20,7 @@ use ItiCps\Idmt\Model\EAttributeListValue;
 use ItiCps\Idmt\Model\EAttributeValue;
 use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\EClassValue;
 use ItiCps\Idmt\Model\EClassifier;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EDataTypeValue;
@@ -829,7 +830,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * attribute_def ::=
-     *     attribute_element [ init_value=attribute_value
+     *     attribute_element [ init_value=attribute_inline_value
      *                         | attribute_options ] .
      */
     private function parseAttributeDef(EAttribute $_eAttribute): void
@@ -845,7 +846,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '=')) {
-                        $_initValue = $this->parseAttributeValue();
+                        $_initValue = $this->parseAttributeInlineValue();
                         $_eAttribute->setInitValue($_initValue);
                     } else {
                         $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
@@ -1015,7 +1016,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * reference_def ::=
-     *     reference_element [ init_value=reference_value
+     *     reference_element [ init_value=reference_inline_value
      *                         | reference_options ] .
      */
     private function parseReferenceDef(EReference $_eReference): void
@@ -1031,7 +1032,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '<-')) {
-                        $_initValue = $this->parseReferenceValue();
+                        $_initValue = $this->parseReferenceInlineValue();
                         $_eReference->setInitValue($_initValue);
                     } else {
                         $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
@@ -2204,7 +2205,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * attribute_init ::=
-     *     name=IDENT value=attribute_value .
+     *     name=IDENT '=' expression=attribute_expression .
      */
     private function parseAttributeInit(): EAttributeInit
     {
@@ -2217,8 +2218,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $_name = $stream->expect(Token::IDENT)->value;
         $_eAttributeInit->setName($_name);
 
-        $_value = $this->parseAttributeValue();
-        $_eAttributeInit->setValue($_value);
+        $stream->expect(Token::SYMBOL, '=');
+
+        $_expression = $this->parseAttributeExpression();
+        $_eAttributeInit->setExpression($_expression);
 
         $this->endRule(Rules::ATTRIBUTE_INIT, $_eAttributeInit, "EAttributeInit", true);
 
@@ -2227,23 +2230,23 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /*
      * @rule:
-     * attribute_value ::=
-     *     '=' expression=attribute_expression .
+     * attribute_inline_value ::=
+     *     '=' expression=attribute_inline_expression .
      */
-    private function parseAttributeValue(): EAttributeValue
+    private function parseAttributeInlineValue(): EAttributeValue
     {
         $stream = $this->getStream();
 
         $_eAttributeValue = $this->createObject(ModelObject::EAttributeValue);
 
-        $this->beginRule(Rules::ATTRIBUTE_VALUE, $_eAttributeValue, "EAttributeValue", true);
+        $this->beginRule(Rules::ATTRIBUTE_INLINE_VALUE, $_eAttributeValue, "EAttributeValue", true);
 
         $stream->expect(Token::SYMBOL, '=');
 
-        $_expression = $this->parseAttributeExpression();
+        $_expression = $this->parseAttributeInlineExpression();
         $_eAttributeValue->setExpression($_expression);
 
-        $this->endRule(Rules::ATTRIBUTE_VALUE, $_eAttributeValue, "EAttributeValue", true);
+        $this->endRule(Rules::ATTRIBUTE_INLINE_VALUE, $_eAttributeValue, "EAttributeValue", true);
 
         return $_eAttributeValue;
     }
@@ -2297,83 +2300,39 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /*
      * @rule:
-     * reference_init ::=
-     *     name=IDENT value=reference_value .
+     * attribute_inline_expression ::=
+     *     e_attribute_expression=literal_value
+     *     | e_attribute_expression=type_expression_value .
      */
-    private function parseReferenceInit(): EReferenceInit
+    private function parseAttributeInlineExpression(): EAttributeExpression
     {
         $stream = $this->getStream();
 
-        $_eReferenceInit = $this->createObject(ModelObject::EReferenceInit);
+        $_eAttributeExpression = null;
 
-        $this->beginRule(Rules::REFERENCE_INIT, $_eReferenceInit, "EReferenceInit", true);
-
-        $_name = $stream->expect(Token::IDENT)->value;
-        $_eReferenceInit->setName($_name);
-
-        $_value = $this->parseReferenceValue();
-        $_eReferenceInit->setValue($_value);
-
-        $this->endRule(Rules::REFERENCE_INIT, $_eReferenceInit, "EReferenceInit", true);
-
-        return $_eReferenceInit;
-    }
-
-    /*
-     * @rule:
-     * reference_value ::=
-     *     '<-' expression=reference_expression .
-     */
-    private function parseReferenceValue(): EReferenceValue
-    {
-        $stream = $this->getStream();
-
-        $_eReferenceValue = $this->createObject(ModelObject::EReferenceValue);
-
-        $this->beginRule(Rules::REFERENCE_VALUE, $_eReferenceValue, "EReferenceValue", true);
-
-        $stream->expect(Token::SYMBOL, '<-');
-
-        $_expression = $this->parseReferenceExpression();
-        $_eReferenceValue->setExpression($_expression);
-
-        $this->endRule(Rules::REFERENCE_VALUE, $_eReferenceValue, "EReferenceValue", true);
-
-        return $_eReferenceValue;
-    }
-
-    /*
-     * @rule:
-     * reference_expression ::=
-     *     e_reference_expression=object_value
-     *     | e_reference_expression=reference_list_value .
-     */
-    private function parseReferenceExpression(): EReferenceExpression
-    {
-        $stream = $this->getStream();
-
-        $_eReferenceExpression = null;
-
-        $this->beginRule(Rules::REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+        $this->beginRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
 
         switch ($stream->current()->type) {
+            case Token::INTEGER:
+            case Token::DECIMAL:
+            case Token::STRING:
             case Token::IDENT:
-                $_eReferenceExpression = $this->parseObjectValue();
+                $_eAttributeExpression = $this->parseLiteralValue();
                 break;
             case Token::SYMBOL:
-                if ($stream->test(Token::SYMBOL, '[')) {
-                    $_eReferenceExpression = $this->parseReferenceListValue();
+                if ($stream->test(Token::SYMBOL, '@')) {
+                    $_eAttributeExpression = $this->parseTypeExpressionValue();
                 } else {
-                    $stream->unexpectedToken($stream->current(), "'IDENT' | '['");
+                    $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
                 }
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'IDENT' | '['");
+                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
         }
 
-        $this->endRule(Rules::REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+        $this->endRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
 
-        return $_eReferenceExpression;
+        return $_eAttributeExpression;
     }
 
     /*
@@ -2588,8 +2547,132 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /*
      * @rule:
+     * reference_init ::=
+     *     name=IDENT '<-' expression=reference_expression .
+     */
+    private function parseReferenceInit(): EReferenceInit
+    {
+        $stream = $this->getStream();
+
+        $_eReferenceInit = $this->createObject(ModelObject::EReferenceInit);
+
+        $this->beginRule(Rules::REFERENCE_INIT, $_eReferenceInit, "EReferenceInit", true);
+
+        $_name = $stream->expect(Token::IDENT)->value;
+        $_eReferenceInit->setName($_name);
+
+        $stream->expect(Token::SYMBOL, '<-');
+
+        $_expression = $this->parseReferenceExpression();
+        $_eReferenceInit->setExpression($_expression);
+
+        $this->endRule(Rules::REFERENCE_INIT, $_eReferenceInit, "EReferenceInit", true);
+
+        return $_eReferenceInit;
+    }
+
+    /*
+     * @rule:
+     * reference_inline_value ::=
+     *     '<-' expression=inline_reference_expression .
+     */
+    private function parseReferenceInlineValue(): EReferenceValue
+    {
+        $stream = $this->getStream();
+
+        $_eReferenceValue = $this->createObject(ModelObject::EReferenceValue);
+
+        $this->beginRule(Rules::REFERENCE_INLINE_VALUE, $_eReferenceValue, "EReferenceValue", true);
+
+        $stream->expect(Token::SYMBOL, '<-');
+
+        $_expression = $this->parseInlineReferenceExpression();
+        $_eReferenceValue->setExpression($_expression);
+
+        $this->endRule(Rules::REFERENCE_INLINE_VALUE, $_eReferenceValue, "EReferenceValue", true);
+
+        return $_eReferenceValue;
+    }
+
+    /*
+     * @rule:
+     * reference_expression ::=
+     *     e_reference_expression=object_value
+     *     | e_reference_expression=reference_list_value .
+     */
+    private function parseReferenceExpression(): EReferenceExpression
+    {
+        $stream = $this->getStream();
+
+        $_eReferenceExpression = null;
+
+        $this->beginRule(Rules::REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+
+        switch ($stream->current()->type) {
+            case Token::IDENT:
+                $_eReferenceExpression = $this->parseObjectValue();
+                break;
+            case Token::SYMBOL:
+                if ($stream->test(Token::SYMBOL, '[')) {
+                    $_eReferenceExpression = $this->parseReferenceListValue();
+                } else {
+                    $stream->unexpectedToken($stream->current(), "'IDENT' | '['");
+                }
+                break;
+            default:
+                $stream->unexpectedToken($stream->current(), "'IDENT' | '['");
+        }
+
+        $this->endRule(Rules::REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+
+        return $_eReferenceExpression;
+    }
+
+    /*
+     * @rule:
+     * inline_reference_expression ::=
+     *     e_reference_expression=class_value .
+     */
+    private function parseInlineReferenceExpression(): EReferenceExpression
+    {
+        $stream = $this->getStream();
+
+        $_eReferenceExpression = null;
+
+        $this->beginRule(Rules::INLINE_REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+
+        $_eReferenceExpression = $this->parseClassValue();
+
+        $this->endRule(Rules::INLINE_REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
+
+        return $_eReferenceExpression;
+    }
+
+    /*
+     * @rule:
+     * class_value ::=
+     *     type=type_reference .
+     */
+    private function parseClassValue(): EClassValue
+    {
+        $stream = $this->getStream();
+
+        $_eClassValue = $this->createObject(ModelObject::EClassValue);
+
+        $this->beginRule(Rules::CLASS_VALUE, $_eClassValue, "EClassValue", true);
+
+        $_type = $this->parseTypeReference();
+        $_eClassValue->setType($_type);
+
+        $this->endRule(Rules::CLASS_VALUE, $_eClassValue, "EClassValue", true);
+
+        return $_eClassValue;
+    }
+
+    /*
+     * @rule:
      * object_value ::=
-     *     type=type_reference [ '{' object_init { ',' object_init }* '}' ] .
+     *     type=type_reference '{' object_init { ',' object_init }* '}' .
      */
     private function parseObjectValue(): EObjectValue
     {
@@ -2602,19 +2685,17 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $_type = $this->parseTypeReference();
         $_eObjectValue->setType($_type);
 
-        if ($stream->test(Token::SYMBOL, '{')) {
-            $stream->expect(Token::SYMBOL, '{');
+        $stream->expect(Token::SYMBOL, '{');
+
+        $this->parseObjectInit($_eObjectValue);
+
+        while ($stream->test(Token::SYMBOL, ',')) {
+            $stream->expect(Token::SYMBOL, ',');
 
             $this->parseObjectInit($_eObjectValue);
-
-            while ($stream->test(Token::SYMBOL, ',')) {
-                $stream->expect(Token::SYMBOL, ',');
-
-                $this->parseObjectInit($_eObjectValue);
-            }
-
-            $stream->expect(Token::SYMBOL, '}');
         }
+
+        $stream->expect(Token::SYMBOL, '}');
 
         $this->endRule(Rules::OBJECT_VALUE, $_eObjectValue, "EObjectValue", true);
 
@@ -2839,20 +2920,18 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $this->beginRule(Rules::CARDINALITY_SPEC, $_elementCardinality, "ElementCardinality", false);
 
-        if ($stream->test(Token::SYMBOL)) {
-            switch ($stream->current()->value) {
-                case '?':
-                    $_elementCardinality = $this->parseSingleSpec();
-                    break;
-                case '[':
-                case '{':
-                    $_elementCardinality = $this->parseMultipleSpec();
-                    break;
-                default:
-                    $stream->unexpectedToken($stream->current(), "'?' | '[' | '{'");
+        if ($stream->test(Token::SYMBOL, ['?', '[', '{'])) {
+            if ($stream->test(Token::SYMBOL)) {
+                switch ($stream->current()->value) {
+                    case '?':
+                        $_elementCardinality = $this->parseSingleSpec();
+                        break;
+                    case '[':
+                    case '{':
+                        $_elementCardinality = $this->parseMultipleSpec();
+                        break;
+                }
             }
-        } else {
-            $stream->unexpectedToken($stream->current(), "'?' | '[' | '{'");
         }
 
         $this->endRule(Rules::CARDINALITY_SPEC, $_elementCardinality, "ElementCardinality", false);
@@ -2863,7 +2942,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * single_spec ::=
-     *     required=is_required .
+     *     [ required=is_required ] .
      */
     private function parseSingleSpec(): SingleCardinality
     {
@@ -2873,8 +2952,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $this->beginRule(Rules::SINGLE_SPEC, $_singleCardinality, "SingleCardinality", true);
 
-        $_required = $this->parseIsRequired();
-        $_singleCardinality->setRequired($_required);
+        if ($stream->test(Token::SYMBOL, '?')) {
+            $_required = $this->parseIsRequired();
+            $_singleCardinality->setRequired($_required);
+        }
 
         $this->endRule(Rules::SINGLE_SPEC, $_singleCardinality, "SingleCardinality", true);
 
@@ -2890,7 +2971,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     {
         $stream = $this->getStream();
 
-        $_isRequired = true;
+        $_isRequired = false;
 
         $this->beginRule(Rules::IS_REQUIRED, null, "bool", false);
 

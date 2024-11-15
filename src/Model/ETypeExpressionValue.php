@@ -18,9 +18,9 @@ namespace ItiCps\Idmt\Model;
 use ItiCps\Support\Facades\Log;
 
 /**
- * ETypeExpressionValue (EClass 'ETypeExpressionValue').
+ * EType string literal (EClass 'ETypeExpressionValue').
  * 
- * No info has been provided for this class.
+ * It is appropriated for inline initialization
  */
 class ETypeExpressionValue extends EAttributeSingleValue
 {

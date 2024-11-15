@@ -20,9 +20,28 @@ class PhpHelper
         return $dataType->getName();
     }
 
-    public static function getTraitName(EClassType $eClassType): string
+    public static function getMethodName(string $operation, EStructuralElement $eStructuralElement): string
     {
-        return self::getClassName($eClassType) . "Operations";
+        $prefix = match ($operation) {
+          "get" => self::getPrefix("get", $eStructuralElement),
+          "set" => "set",
+          "unset" => "unset",
+          "add" => "addTo",
+          "find" => "findIn",
+          "remove" => "removeFrom",
+        };
+
+        return $prefix . ucfirst($eStructuralElement->getName());
+    }
+
+    public static function getPrefix(string $operation, EStructuralElement $eStructuralElement): string
+    {
+        return ($value = $eStructuralElement->findAnnotationValue("eData", $operation)) ? $value : $operation;
+    }
+
+    public static function getTraitName(EClassType|EDataType $type): string
+    {
+        return self::getClassName($type) . "Operations";
     }
 
     public static function getVisibility(EStructuralElement $eStructuralElement): string
