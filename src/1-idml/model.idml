@@ -54,6 +54,8 @@ package ItiCps.Idmt.Model
             with eData::prefix = "has"
 
         fullName : EString is readonly, derived
+        eType : EString is derived, readonly
+
         isSerializable () : EBoolean
         getDefaultValue(cardinality -> ElementCardinality) : EString
 
@@ -256,7 +258,7 @@ package ItiCps.Idmt.Model
         # Reference to the EAttribute to be initialized
         attribute -> EAttribute
 
-        expression => EAttributeExpression
+        expression => EAttributeInlineValue
 
     class EAttributeExpression extends Input::ParserNode is abstract
         kind : AttributeExpressionKind
@@ -269,30 +271,28 @@ package ItiCps.Idmt.Model
         "datatype" as "datatype"
         "list" as "list"
 
-    class EAttributeSingleValue extends EAttributeExpression
+    class EAttributeSingleValue extends EAttributeExpression is abstract
+
+    # Single value appropriated for inline initialization
+    class EAttributeInlineValue extends EAttributeSingleValue is abstract
+        getValue () : EString is abstract
 
     # Basic type literals
     #   It is appropriated for inline initialization
-    class ELiteralValue extends EAttributeSingleValue
+    class ELiteralValue extends EAttributeInlineValue
         kind = literal
 
-        value : EString
+        literal : EString
 
         semanticCheck ()
 
     # EType string literal
-    #   It is appropriated for inline initialization
-    class ETypeExpressionValue extends EAttributeSingleValue
+    class ETypeExpressionValue extends EAttributeInlineValue
         kind = typeexp
 
         type => ETypeReference
-        usedField : FieldName = type
 
         semanticCheck ()
-
-    enum FieldName
-        "type" as "type"
-        "id" as "id"
 
     class EDataTypeValue extends EAttributeSingleValue
         kind = datatype
@@ -322,7 +322,7 @@ package ItiCps.Idmt.Model
         # Reference to the EReference to be initialized
         reference -> EReference
 
-        expression => EReferenceExpression
+        expression => EReferenceInlineValue
 
     class EReferenceExpression extends Input::ParserNode is abstract
         kind : ReferenceExpressionKind
@@ -330,14 +330,16 @@ package ItiCps.Idmt.Model
         semanticCheck () is abstract
 
     enum ReferenceExpressionKind
-        "class" as "class"
+        "instance" as "instance"
         "object" as "object"
         "list" as "list"
 
+    class EReferenceInlineValue extends EReferenceExpression is abstract
+
     # It represents a class instance without any particular initialization
     #   It is appropriated for inline initialization
-    class EClassValue extends EReferenceExpression
-        kind = class
+    class EClassValue extends EReferenceInlineValue
+        kind = instance
 
         # Object class
         type => ETypeReference
@@ -372,7 +374,8 @@ package ItiCps.Idmt.Model
     class ETypeReference extends EElementReference
         classifier -> EClassifier ?
 
-        fullName : EString is readonly, derived
+        localName : EString is derived, readonly
+        fullName : EString is derived, readonly
 
         checkClassifierKind (kind : ClassifierKind)
 

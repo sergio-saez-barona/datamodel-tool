@@ -16,6 +16,7 @@
 namespace ItiCps\Idmt\Model;
 
 use ItiCps\Idmt\Input\IdmlParser;
+use ItiCps\Idmt\Support\Std;
 use ItiCps\Support\Facades\Log;
 
 trait EAttributeOperations
@@ -45,7 +46,7 @@ trait EAttributeOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Attribute '{$this->getName()}' ({$this->getType()->getFullName()})");
+        Log::info("Attribute '{$this->getName()}' ({$this->getType()->getLocalName()})");
 
         $attributeType = $this->getType()->getClassifier();
 
@@ -54,7 +55,7 @@ trait EAttributeOperations
             [ClassifierKind::DataType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
             $actualKindName = ClassifierKind::convertClassifierKindToString[$attributeType->getKind()];
             IdmlParser::error($this->getType(),
-                "Unexpected type '{$this->getType()->getFullName()}' ({$actualKindName}). " .
+                "Unexpected type '{$this->getType()->getLocalName()}' ({$actualKindName}). " .
                 "Kind '$actualKindName' is not valid for an attribute");
         }
 
@@ -76,7 +77,7 @@ trait EAttributeOperations
                 }
                 if ($attributeType->getFullName() !== $aliasedField->getType()->getClassifier()->getFullName()) {
                     IdmlParser::error($this,
-                        "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getFullName()}'");
+                        "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getLocalName()}'");
                 }
                 if ($aliasedField->getCardinality()->getKind() != CardinalityKind::Single) {
                     IdmlParser::error($this,
@@ -103,15 +104,15 @@ trait EAttributeOperations
                     break;
                 default:
                     IdmlParser::error($cardinality,
-                        "Map index '$usedIndex' not supported in '{$this->getType()->getFullName()}'");
+                        "Map index '$usedIndex' not supported in '{$this->getType()->getLocalName()}'");
             }
 
             if (is_null($attribute)) {
                 IdmlParser::error($cardinality,
-                    "Map index '{$usedIndex}' not found in '{$this->getType()->getFullName()}'");
-            } elseif ($attribute->getType()->getFullName() !== "ECore::EString") {
+                    "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
+            } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
                 IdmlParser::error($cardinality,
-                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getFullName()} != EString)");
+                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != ". Std::EString .")");
             }
         }
     }

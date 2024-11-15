@@ -30,6 +30,15 @@ trait EClassifierOperations
         return $this->getPackage()->getFullName() . "::" . $this->getName();
     }
 
+    /**
+     * Returns attribute #referenceEType
+     * @return string
+     */
+    public function getEType(): string
+    {
+        return $this->getPackage()->getFullName() . "/" . $this->getName();
+    }
+
     /* Operations */
 
     /**

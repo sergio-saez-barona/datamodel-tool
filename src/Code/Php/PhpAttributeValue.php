@@ -29,9 +29,6 @@ class PhpAttributeValue extends EAttributeValue implements CodeEntityInterface
         $kind = $this->getExpression()->getKind();
         if ($kind == AttributeExpressionKind::Literal) {
             $value = $this->getExpression()->getValue();
-            if ($this->getAttribute()->getType()->getClassifier()->getFullName() == "ECore::EString") {
-                $value = "'" . trim($value, "\"'") . "'";
-            }
         } else {
             Log::backtrace();
             Log::emergency("Attribute initialization of type '" .

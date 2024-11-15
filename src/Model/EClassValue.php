@@ -22,7 +22,7 @@ use ItiCps\Support\Facades\Log;
  * 
  * It is appropriated for inline initialization
  */
-class EClassValue extends EReferenceExpression
+class EClassValue extends EReferenceInlineValue
 {
     use EClassValueOperations;
 
@@ -45,7 +45,7 @@ class EClassValue extends EReferenceExpression
         parent::__construct();
 
         /* Attribute initialization */
-        $this->setKind(ReferenceExpressionKind::Class);
+        $this->setKind(ReferenceExpressionKind::Instance);
 
     }
 

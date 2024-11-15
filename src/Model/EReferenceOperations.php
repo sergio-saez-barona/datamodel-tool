@@ -16,6 +16,7 @@
 namespace ItiCps\Idmt\Model;
 
 use ItiCps\Idmt\Input\IdmlParser;
+use ItiCps\Idmt\Support\Std;
 use ItiCps\Support\Facades\Log;
 
 trait EReferenceOperations
@@ -46,7 +47,7 @@ trait EReferenceOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Reference '{$this->getName()}' ({$this->getType()->getFullName()})");
+        Log::info("Reference '{$this->getName()}' ({$this->getType()->getLocalName()})");
 
         $this->getType()->checkClassifierKind(ClassifierKind::ClassType);
 
@@ -71,7 +72,7 @@ trait EReferenceOperations
                     "Reference '{$this->getRefinedReference()}' not found in class '{$container->getName()}'");
             }
             if (!$referenceType->instanceOf($reference->getTypeClass())) {
-                IdmlParser::error($this, "Refinement type '{$this->getType()->getFullName()}' is not derived from '{$reference->getType()->getFullName()}'");
+                IdmlParser::error($this, "Refinement type '{$this->getType()->getLocalName()}' is not derived from '{$reference->getType()->getLocalName()}'");
             }
         }
 
@@ -79,7 +80,7 @@ trait EReferenceOperations
         if (!empty($target = $this->getTarget())) {
             $counterpart = $referenceType->findReference($target);
             if (is_null($counterpart)) {
-                IdmlParser::error($this, "Reference '{$target}' not found in class '{$this->getType()->getFullName()}'");
+                IdmlParser::error($this, "Reference '{$target}' not found in class '{$this->getType()->getLocalName()}'");
             }
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Normal:
@@ -118,8 +119,8 @@ trait EReferenceOperations
                     /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
                         IdmlParser::error($this,
-                            "Incorrect containment relationship '{$this->getName()} => {$this->getType()->getFullName()}'.\n" .
-                            "   Type '{$counterpart->getType()->getFullName()}' is not an instance of '{$this->getType()->getFullName()}' in " . $counterpart->getLocationString(false));
+                            "Incorrect containment relationship '{$this->getName()} => {$this->getType()->getLocalName()}'.\n" .
+                            "   Type '{$counterpart->getType()->getLocalName()}' is not an instance of '{$this->getType()->getLocalName()}' in " . $counterpart->getLocationString(false));
                     }
 
                     /* Check target cardinality */
@@ -141,8 +142,8 @@ trait EReferenceOperations
                     /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
                         IdmlParser::error($this,
-                            "Incorrect owner relationship '{$this->getName()} ->> {$this->getType()->getFullName()}'.\n" .
-                            "   Type '{$counterpart->getType()->getFullName()}' is not an instance of '{$this->getType()->getFullName()}' in " . $counterpart->getLocationString(false));
+                            "Incorrect owner relationship '{$this->getName()} ->> {$this->getType()->getLocalName()}'.\n" .
+                            "   Type '{$counterpart->getType()->getLocalName()}' is not an instance of '{$this->getType()->getLocalName()}' in " . $counterpart->getLocationString(false));
                     }
 
                     /* Check target cardinality */
@@ -155,7 +156,7 @@ trait EReferenceOperations
             }
         } elseif ($this->getRelationKind() == ReferenceRelationship::Owner) {
             IdmlParser::error($this,
-                "Owner relationship '{$this->getName()} ->> {$this->getType()->getFullName()}' requires a target reference");
+                "Owner relationship '{$this->getName()} ->> {$this->getType()->getLocalName()}' requires a target reference");
         }
 
         /* Check map index */
@@ -166,14 +167,14 @@ trait EReferenceOperations
                 $attribute = $referenceType->findAttribute($usedIndex);
                 if (is_null($attribute)) {
                     IdmlParser::error($cardinality,
-                        "Map index '{$usedIndex}' not found in '{$this->getType()->getFullName()}'");
-                } elseif ($attribute->getType()->getFullName() !== "ECore::EString") {
+                        "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
+                } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
                     IdmlParser::error($cardinality,
-                        "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getFullName()} != EString)");
+                        "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != ". Std::EString .")");
                 }
             } elseif ($referenceType->isSerializable()) {
                 /* Default index for serializable classes */
-                $cardinality->setUsedIndex("eId");
+                $cardinality->setUsedIndex(Std::EId);
             }
         }
 

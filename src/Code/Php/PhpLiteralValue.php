@@ -17,4 +17,5 @@ class PhpLiteralValue extends ELiteralValue implements CodeEntityInterface
     {
 
     }
+
 }

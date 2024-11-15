@@ -28,9 +28,8 @@ trait SingleCardinalityOperations
      */
     static function createOptional(): SingleCardinality
     {
-        $singleCardinality = null;
-
-        /* To be implemented */
+        $singleCardinality = SingleCardinality::create();
+        $singleCardinality->setRequired(false);
 
         return $singleCardinality;
     }

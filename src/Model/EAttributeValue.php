@@ -33,10 +33,10 @@ class EAttributeValue extends EElementInitValue
      */
     private ?EAttribute $attribute_ = null;
     /**
-     * Reference #expression_ of type #EAttributeExpression (cardinality 1)
-     * @var EAttributeExpression|null $expression_
+     * Reference #expression_ of type #EAttributeInlineValue (cardinality 1)
+     * @var EAttributeInlineValue|null $expression_
      */
-    private ?EAttributeExpression $expression_ = null;
+    private ?EAttributeInlineValue $expression_ = null;
 
     /* -- Methods -- */
 
@@ -111,9 +111,9 @@ class EAttributeValue extends EElementInitValue
 
     /**
      * It returns the reference #expression_
-     * @return EAttributeExpression|null
+     * @return EAttributeInlineValue|null
      */
-    function getExpression(): ?EAttributeExpression
+    function getExpression(): ?EAttributeInlineValue
     {
         return $this->expression_;
     }
@@ -121,7 +121,7 @@ class EAttributeValue extends EElementInitValue
     /**
      * It sets a new value for reference #expression_
      */
-    function setExpression(EAttributeExpression $refExpression): void
+    function setExpression(EAttributeInlineValue $refExpression): void
     {
         $this->expression_ = $refExpression;
     }

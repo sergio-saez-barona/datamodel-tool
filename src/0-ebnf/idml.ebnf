@@ -292,20 +292,17 @@ attribute_expression<!e_attribute_expression> ::=
     e_attribute_expression= data_type_value |
     e_attribute_expression= attribute_list_value  .
 
-attribute_inline_expression<!e_attribute_expression> ::=
-    e_attribute_expression= literal_value |
-    e_attribute_expression= type_expression_value .
+attribute_inline_expression<!e_attribute_inline_value> ::=
+    e_attribute_inline_value= literal_value |
+    e_attribute_inline_value= type_expression_value .
 
 -- Attributes values
 
 literal_value<e_literal_value> ::=
-    value= INTEGER | value= DECIMAL | value= STRING | value= IDENT .
+    literal= INTEGER | literal= DECIMAL | literal= STRING | literal= IDENT .
 
 type_expression_value<e_type_expression_value> ::=
-    '@' type= type_reference used_field= type_field .
-
-type_field<int|field_name=type> ::=
-    [ '.' (type= "type" | id= "id" ) ] .
+    '@' type= type_reference .
 
 data_type_value<e_data_type_value> ::=
     '{' attribute_init=?name+ attribute_init { ',' attribute_init=?name+ attribute_init }* '}' .

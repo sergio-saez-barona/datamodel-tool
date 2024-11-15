@@ -22,7 +22,7 @@ use ItiCps\Support\Facades\Log;
  * 
  * It is appropriated for inline initialization
  */
-class ELiteralValue extends EAttributeSingleValue
+class ELiteralValue extends EAttributeInlineValue
 {
     use ELiteralValueOperations;
 
@@ -30,10 +30,10 @@ class ELiteralValue extends EAttributeSingleValue
     /* Attributes */
 
     /**
-     * Attribute #value_ (cardinality 1)
-     * @var string $value_
+     * Attribute #literal_ (cardinality 1)
+     * @var string $literal_
      */
-    private string $value_ = "";
+    private string $literal_ = "";
 
 
     /* -- Methods -- */
@@ -75,20 +75,20 @@ class ELiteralValue extends EAttributeSingleValue
     /* Access methods */
 
     /**
-     * Returns attribute #value_
+     * Returns attribute #literal_
      * @return string
      */
-    public function getValue(): string
+    public function getLiteral(): string
     {
-        return $this->value_;
+        return $this->literal_;
     }
 
     /**
-     * Sets attribute #value_
+     * Sets attribute #literal_
      */
-    public function setValue($valValue): void
+    public function setLiteral($valLiteral): void
     {
-        $this->value_ = $valValue;
+        $this->literal_ = $valLiteral;
     }
 
 }

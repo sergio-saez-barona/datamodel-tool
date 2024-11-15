@@ -22,6 +22,11 @@ trait ELiteralValueOperations
 
     /* Operations */
 
+    function getValue(): string
+    {
+        return $this->getLiteral();
+    }
+
     /**
      * Operation semanticCheck
      */

@@ -22,6 +22,11 @@ trait ETypeExpressionValueOperations
 
     /* Operations */
 
+    function getValue(): string
+    {
+        return $this->getType()->getClassifier()->getEType();
+    }
+
     /**
      * Operation semanticCheck
      */

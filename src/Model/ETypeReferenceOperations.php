@@ -22,13 +22,24 @@ trait ETypeReferenceOperations
     /* Derived methods */
 
     /**
+     * Returns attribute #localName
+     * @return string
+     */
+    public function getLocalName(): string
+    {
+        return "{$this->getPackageAlias()}::{$this->getName()}";
+    }
+
+    /**
      * Returns attribute #fullName
      * @return string
      */
     public function getFullName(): string
     {
-        return "{$this->getPackageAlias()}::{$this->getName()}";
+        return "{$this->getClassifier()->getFullName()}::{$this->getName()}";
     }
+
+    /* Operations */
 
     public function checkClassifierKind(int $kind): void
     {
@@ -36,7 +47,7 @@ trait ETypeReferenceOperations
             $actualKindName = ClassifierKind::convertClassifierKindToString[$this->getClassifier()->getKind()];
             $expectedKindName = ClassifierKind::convertClassifierKindToString[$kind];
             IdmlParser::error($this,
-                "Unexpected type '{$this->getFullName()}' ($actualKindName). Type of '$expectedKindName' kind is required");
+                "Unexpected type '{$this->getLocalName()}' ($actualKindName). Type of '$expectedKindName' kind is required");
         }
     }
 }

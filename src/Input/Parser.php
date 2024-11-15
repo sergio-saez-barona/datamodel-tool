@@ -16,6 +16,7 @@ use ItiCps\Idmt\Model\EAnnotation;
 use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EAttributeExpression;
 use ItiCps\Idmt\Model\EAttributeInit;
+use ItiCps\Idmt\Model\EAttributeInlineValue;
 use ItiCps\Idmt\Model\EAttributeListValue;
 use ItiCps\Idmt\Model\EAttributeValue;
 use ItiCps\Idmt\Model\EBasicType;
@@ -48,7 +49,6 @@ use ItiCps\Idmt\Model\ETypeReference;
 use ItiCps\Idmt\Model\ETypedElement;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ExtensionSpec;
-use ItiCps\Idmt\Model\FieldName;
 use ItiCps\Idmt\Model\ImportSpec;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\NativeKind;
@@ -2301,27 +2301,27 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * attribute_inline_expression ::=
-     *     e_attribute_expression=literal_value
-     *     | e_attribute_expression=type_expression_value .
+     *     e_attribute_inline_value=literal_value
+     *     | e_attribute_inline_value=type_expression_value .
      */
-    private function parseAttributeInlineExpression(): EAttributeExpression
+    private function parseAttributeInlineExpression(): EAttributeInlineValue
     {
         $stream = $this->getStream();
 
-        $_eAttributeExpression = null;
+        $_eAttributeInlineValue = null;
 
-        $this->beginRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
+        $this->beginRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeInlineValue, "EAttributeInlineValue", false);
 
         switch ($stream->current()->type) {
             case Token::INTEGER:
             case Token::DECIMAL:
             case Token::STRING:
             case Token::IDENT:
-                $_eAttributeExpression = $this->parseLiteralValue();
+                $_eAttributeInlineValue = $this->parseLiteralValue();
                 break;
             case Token::SYMBOL:
                 if ($stream->test(Token::SYMBOL, '@')) {
-                    $_eAttributeExpression = $this->parseTypeExpressionValue();
+                    $_eAttributeInlineValue = $this->parseTypeExpressionValue();
                 } else {
                     $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
                 }
@@ -2330,18 +2330,18 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                 $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
         }
 
-        $this->endRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
+        $this->endRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeInlineValue, "EAttributeInlineValue", false);
 
-        return $_eAttributeExpression;
+        return $_eAttributeInlineValue;
     }
 
     /*
      * @rule:
      * literal_value ::=
-     *     value=INTEGER
-     *     | value=DECIMAL
-     *     | value=STRING
-     *     | value=IDENT .
+     *     literal=INTEGER
+     *     | literal=DECIMAL
+     *     | literal=STRING
+     *     | literal=IDENT .
      */
     private function parseLiteralValue(): ELiteralValue
     {
@@ -2353,20 +2353,20 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         switch ($stream->current()->type) {
             case Token::INTEGER:
-                $_value = $stream->expect(Token::INTEGER)->value;
-                $_eLiteralValue->setValue($_value);
+                $_literal = $stream->expect(Token::INTEGER)->value;
+                $_eLiteralValue->setLiteral($_literal);
                 break;
             case Token::DECIMAL:
-                $_value = $stream->expect(Token::DECIMAL)->value;
-                $_eLiteralValue->setValue($_value);
+                $_literal = $stream->expect(Token::DECIMAL)->value;
+                $_eLiteralValue->setLiteral($_literal);
                 break;
             case Token::STRING:
-                $_value = $stream->expect(Token::STRING)->value;
-                $_eLiteralValue->setValue($_value);
+                $_literal = $stream->expect(Token::STRING)->value;
+                $_eLiteralValue->setLiteral($_literal);
                 break;
             case Token::IDENT:
-                $_value = $stream->expect(Token::IDENT)->value;
-                $_eLiteralValue->setValue($_value);
+                $_literal = $stream->expect(Token::IDENT)->value;
+                $_eLiteralValue->setLiteral($_literal);
                 break;
             default:
                 $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT'");
@@ -2380,7 +2380,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * type_expression_value ::=
-     *     '@' type=type_reference used_field=type_field .
+     *     '@' type=type_reference .
      */
     private function parseTypeExpressionValue(): ETypeExpressionValue
     {
@@ -2395,51 +2395,9 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $_type = $this->parseTypeReference();
         $_eTypeExpressionValue->setType($_type);
 
-        $_usedField = $this->parseTypeField();
-        $_eTypeExpressionValue->setUsedField($_usedField);
-
         $this->endRule(Rules::TYPE_EXPRESSION_VALUE, $_eTypeExpressionValue, "ETypeExpressionValue", true);
 
         return $_eTypeExpressionValue;
-    }
-
-    /*
-     * @rule:
-     * type_field ::=
-     *     [ '.' ( "type" | "id" ) ] .
-     */
-    private function parseTypeField(): int
-    {
-        $stream = $this->getStream();
-
-        $_typeField = FieldName::Type;
-
-        $this->beginRule(Rules::TYPE_FIELD, null, "int", false);
-
-        if ($stream->test(Token::SYMBOL, '.')) {
-            $stream->expect(Token::SYMBOL, '.');
-
-            if ($stream->test(Token::IDENT)) {
-                switch ($stream->current()->value) {
-                    case Keywords::K_TYPE:
-                        $stream->expect(Token::IDENT, Keywords::K_TYPE);
-                        $_typeField = FieldName::Type;
-                        break;
-                    case Keywords::K_ID:
-                        $stream->expect(Token::IDENT, Keywords::K_ID);
-                        $_typeField = FieldName::Id;
-                        break;
-                    default:
-                        $stream->unexpectedToken($stream->current(), "'type' | 'id'");
-                }
-            } else {
-                $stream->unexpectedToken($stream->current(), "'type' | 'id'");
-            }
-        }
-
-        $this->endRule(Rules::TYPE_FIELD, null, "int", false);
-
-        return (int)$_typeField;
     }
 
     /*

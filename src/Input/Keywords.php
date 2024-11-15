@@ -24,6 +24,7 @@ class Keywords
     const K_INTERFACE = 'interface';
     const K_EXTENDS = 'extends';
     const K_DATATYPE = 'datatype';
+    const K_TYPE = 'type';
     const K_IN = 'in';
     const K_IS = 'is';
     const K_ALIASED = 'aliased';
@@ -31,8 +32,6 @@ class Keywords
     const K_REQUIRES = 'requires';
     const K_ENUM = 'enum';
     const K_AS = 'as';
-    const K_TYPE = 'type';
-    const K_ID = 'id';
     const K_WITH = 'with';
     const K_DETAILS = 'details';
     const K_INTERNAL = 'internal';

@@ -28,10 +28,15 @@ class EAttributeInit extends ENamedElement
     /* References */
 
     /**
-     * Reference #value_ of type #EAttributeValue (cardinality 1)
-     * @var EAttributeValue|null $value_
+     * Reference #attribute_ of type #EAttribute (cardinality 1)
+     * @var EAttribute|null $attribute_
      */
-    private ?EAttributeValue $value_ = null;
+    private ?EAttribute $attribute_ = null;
+    /**
+     * Reference #expression_ of type #EAttributeExpression (cardinality 1)
+     * @var EAttributeExpression|null $expression_
+     */
+    private ?EAttributeExpression $expression_ = null;
 
     /* -- Methods -- */
 
@@ -56,9 +61,13 @@ class EAttributeInit extends ENamedElement
 
         /* Cleaning Up references */
 
-        if ($this->value_) {
-            $this->value_->cleanup();
-            $this->value_ = null;
+        if ($this->attribute_) {
+            $this->attribute_ = null;
+        }
+
+        if ($this->expression_) {
+            $this->expression_->cleanup();
+            $this->expression_ = null;
         }
 
     }
@@ -76,28 +85,53 @@ class EAttributeInit extends ENamedElement
     /* Reference management methods */
 
     /**
-     * It returns the reference #value_
-     * @return EAttributeValue|null
+     * It returns the reference #attribute_
+     * @return EAttribute|null
      */
-    function getValue(): ?EAttributeValue
+    function getAttribute(): ?EAttribute
     {
-        return $this->value_;
+        return $this->attribute_;
     }
 
     /**
-     * It sets a new value for reference #value_
+     * It sets a new value for reference #attribute_
      */
-    function setValue(EAttributeValue $refValue): void
+    function setAttribute(EAttribute $refAttribute): void
     {
-        $this->value_ = $refValue;
+        $this->attribute_ = $refAttribute;
     }
 
     /**
-     * It unsets the current value for reference #value_
+     * It unsets the current value for reference #attribute_
      */
-    function unsetValue(): void
+    function unsetAttribute(): void
     {
-        $this->value_ = null;
+        $this->attribute_ = null;
+    }
+
+    /**
+     * It returns the reference #expression_
+     * @return EAttributeExpression|null
+     */
+    function getExpression(): ?EAttributeExpression
+    {
+        return $this->expression_;
+    }
+
+    /**
+     * It sets a new value for reference #expression_
+     */
+    function setExpression(EAttributeExpression $refExpression): void
+    {
+        $this->expression_ = $refExpression;
+    }
+
+    /**
+     * It unsets the current value for reference #expression_
+     */
+    function unsetExpression(): void
+    {
+        $this->expression_ = null;
     }
 
 }

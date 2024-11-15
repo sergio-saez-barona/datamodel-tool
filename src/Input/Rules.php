@@ -88,7 +88,6 @@ class Rules
     const ATTRIBUTE_INLINE_EXPRESSION = 'AttributeInlineExpression';
     const LITERAL_VALUE = 'LiteralValue';
     const TYPE_EXPRESSION_VALUE = 'TypeExpressionValue';
-    const TYPE_FIELD = 'TypeField';
     const DATA_TYPE_VALUE = 'DataTypeValue';
     const ATTRIBUTE_LIST_VALUE = 'AttributeListValue';
     const REFERENCE_INIT = 'ReferenceInit';

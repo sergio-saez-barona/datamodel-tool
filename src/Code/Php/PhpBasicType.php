@@ -61,9 +61,7 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
             return "null";
         }
 
-        $defaultValue = $native->getDefaultValue()?->getValue() ?? "null";
-
-        return $defaultValue;
+        return $native->getDefaultValue()?->getValue() ?? "null";
     }
 
 

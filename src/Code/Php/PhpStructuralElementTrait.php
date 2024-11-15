@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\Permission;
+use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
 trait PhpStructuralElementTrait
@@ -50,7 +51,8 @@ trait PhpStructuralElementTrait
         $defaultValue = $this->getInitValue()?->getValue() ?? $this->getType()->getClassifier()->getDefaultValue($this->getCardinality());
 
         /** @var PhpMember $attribute */
-        $member = $members->addMember($memberName, $memberType, $defaultValue);
+        $isString = ($this->getCardinality() instanceof SingleCardinality && $this->getType()->getLocalName() == "ECore::EString");
+        $member = $members->addMember($memberName, $memberType, $defaultValue, $isString);
         $member->setVisibility("private");
     }
 

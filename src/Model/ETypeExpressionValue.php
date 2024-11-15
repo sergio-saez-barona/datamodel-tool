@@ -19,21 +19,11 @@ use ItiCps\Support\Facades\Log;
 
 /**
  * EType string literal (EClass 'ETypeExpressionValue').
- * 
- * It is appropriated for inline initialization
  */
-class ETypeExpressionValue extends EAttributeSingleValue
+class ETypeExpressionValue extends EAttributeInlineValue
 {
     use ETypeExpressionValueOperations;
 
-
-    /* Attributes */
-
-    /**
-     * Attribute #usedField_ (cardinality 1)
-     * @var int $usedField_
-     */
-    private int $usedField_ = FieldName::Type;
 
     /* References */
 
@@ -84,25 +74,6 @@ class ETypeExpressionValue extends EAttributeSingleValue
     {
         $elemETypeExpressionValue = new ETypeExpressionValue();
         return $elemETypeExpressionValue;
-    }
-
-    /* Access methods */
-
-    /**
-     * Returns attribute #usedField_
-     * @return int
-     */
-    public function getUsedField(): int
-    {
-        return $this->usedField_;
-    }
-
-    /**
-     * Sets attribute #usedField_
-     */
-    public function setUsedField($valUsedField): void
-    {
-        $this->usedField_ = $valUsedField;
     }
 
     /* Reference management methods */

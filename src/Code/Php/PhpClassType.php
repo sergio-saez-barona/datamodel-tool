@@ -2,7 +2,9 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
+use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Php\PhpClass;
+use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
@@ -12,6 +14,7 @@ use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Support\Std;
 
 class PhpClassType extends EClassType implements CodeClassifierInterface
 {
@@ -23,6 +26,10 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
     public function generateCode(): void
     {
         $this->generateTypeCode();
+
+        $this->generateConstructor();
+
+        $this->generateInitializationCode();
 
         if ($this->hasUserCode()) {
             $this->generateUserCode();
@@ -68,6 +75,85 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // Include the operations trait if needed
         if ($this->hasUserCode()) {
             $classCode->addUse(PhpHelper::getTraitName($this));
+            $classCode->addEmptyLine();
+        }
+
+        // EType constant
+        if ($this->isSerializable()) {
+            $members = $classCode->at("members");
+            $members->addConst(Std::EType, $this->getEType(), false, true);
+            $members->addEmptyLine();
+        }
+
+    }
+
+    private function generateConstructor(): void
+    {
+        $methods = CodeView::at("class.methods");
+
+        // Class constructor
+        /** @var PhpMethod $methodCode */
+        $methodCode = $methods->addMethod("__construct");
+        $methodCode->setVisibility("protected");
+
+        // Parent code
+        if ($this->isSerializable()) {
+            $paramName = Std::EType;
+            $methodName = "set" . ucfirst($paramName);
+            $methodCode->addParameter($paramName, "string");
+            if ($this->getSuperType()->getLocalName() == Std::EClass) {
+                $methodCode->addCommentLine("Parent is EClass");
+                $methodCode->addSentence("parent::__construct()");
+                $methodCode->addSentence("\$this->{$methodName}(\${$paramName})");
+            } else {
+                $methodCode->addSentence("parent::__construct(\${$paramName})");
+            }
+        } else {
+            if ($this->getSuperType()) {
+                $methodCode->addSentence("parent::__construct()");
+            }
+        }
+
+        // Initialization code
+        /** @var TextBlock $initCode */
+        $initCode = $methodCode->addTextBlock()->as("initialize");
+        $initCode->setConditionalHeader(true);
+        $initHeader = $initCode->getHeader();
+        $initHeader->addEmptyLine();
+        $initHeader->addCommentLine("Initialization code");
+
+        // Factory method
+        if (!$this->isAbstract()) {
+            $className = PhpHelper::getClassName($this);
+            /** @var PhpMethod $methodCode */
+            $methodCode = $methods->addMethod("create");
+            $methodCode->setVisibility("public");
+            $methodCode->setReturn($className)->setPrefix("static");
+
+            if ($this->isSerializable()) {
+                $methodCode->addSentence("return new {$className}({$className}::" . Std::EType . ")");
+            } else {
+                $methodCode->addSentence("return new {$className}()");
+            }
+        }
+    }
+
+    private function generateInitializationCode(): void
+    {
+        // Attribute initialization
+        if (!empty($this->getAttributeInits())) {
+            /** @var PhpAttributeInit $attributeInit */
+            foreach ($this->getAttributeInits() as $attributeInit) {
+                $attributeInit->generateCode();
+            }
+        }
+
+        // Reference initialization
+        if (!empty($this->getReferenceInits())) {
+            /** @var PhpReferenceInit $referenceInit */
+            foreach ($this->getReferenceInits() as $referenceInit) {
+                $referenceInit->generateCode();
+            }
         }
     }
 

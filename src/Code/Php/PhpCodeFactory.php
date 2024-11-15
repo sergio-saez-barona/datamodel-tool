@@ -10,7 +10,7 @@ class PhpCodeFactory
     private static array $classes = [
         // Refined objects
         ModelObject::EAttribute => \ItiCps\Idmt\Code\Php\PhpAttribute::class,
-        ModelObject::EAttributeInit => \ItiCps\Idmt\Code\Php\PhpAttributeInitValue::class,
+        ModelObject::EAttributeInit => \ItiCps\Idmt\Code\Php\PhpAttributeInit::class,
         ModelObject::EAttributeListValue => \ItiCps\Idmt\Code\Php\PhpAttributeListValue::class,
         ModelObject::EAttributeValue => \ItiCps\Idmt\Code\Php\PhpAttributeValue::class,
         ModelObject::EBasicType => \ItiCps\Idmt\Code\Php\PhpBasicType::class,

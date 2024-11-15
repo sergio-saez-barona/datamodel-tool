@@ -22,10 +22,8 @@ use ItiCps\Support\Facades\Log;
  * 
  * No info has been provided for this class.
  */
-class EAttributeSingleValue extends EAttributeExpression
+abstract class EAttributeSingleValue extends EAttributeExpression
 {
-    use EAttributeSingleValueOperations;
-
 
 
     /* -- Methods -- */
@@ -49,16 +47,6 @@ class EAttributeSingleValue extends EAttributeExpression
 
         parent::cleanup();
 
-    }
-
-    /**
-     * It creates a shared object of type #EAttributeSingleValue
-     * @return EAttributeSingleValue
-     */
-    static function create(): self
-    {
-        $elemEAttributeSingleValue = new EAttributeSingleValue();
-        return $elemEAttributeSingleValue;
     }
 
 }

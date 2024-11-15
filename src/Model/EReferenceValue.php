@@ -33,10 +33,10 @@ class EReferenceValue extends EElementInitValue
      */
     private ?EReference $reference_ = null;
     /**
-     * Reference #expression_ of type #EReferenceExpression (cardinality 1)
-     * @var EReferenceExpression|null $expression_
+     * Reference #expression_ of type #EReferenceInlineValue (cardinality 1)
+     * @var EReferenceInlineValue|null $expression_
      */
-    private ?EReferenceExpression $expression_ = null;
+    private ?EReferenceInlineValue $expression_ = null;
 
     /* -- Methods -- */
 
@@ -111,9 +111,9 @@ class EReferenceValue extends EElementInitValue
 
     /**
      * It returns the reference #expression_
-     * @return EReferenceExpression|null
+     * @return EReferenceInlineValue|null
      */
-    function getExpression(): ?EReferenceExpression
+    function getExpression(): ?EReferenceInlineValue
     {
         return $this->expression_;
     }
@@ -121,7 +121,7 @@ class EReferenceValue extends EElementInitValue
     /**
      * It sets a new value for reference #expression_
      */
-    function setExpression(EReferenceExpression $refExpression): void
+    function setExpression(EReferenceInlineValue $refExpression): void
     {
         $this->expression_ = $refExpression;
     }
