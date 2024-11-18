@@ -2,13 +2,18 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
+use ItiCps\Code\Php\PhpClass;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
+use ItiCps\Idmt\Model\EEnumLiteral;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\ELiteralValue;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Utilities\Str;
 
 class PhpEnumType extends EEnumType implements CodeClassifierInterface
 {
@@ -19,7 +24,101 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
+        // Generate the file(s) and the class type inside
+        $this->generateTypeCode();
 
+        $this->generateEnumConstants();
+
+        $this->generateEnumHelpers();
+
+        $this->generateEnumOperations();
+    }
+
+    private function generateTypeCode(): void
+    {
+        $typeName = PhpHelper::getEnumName($this);
+        $namespace = PhpHelper::getNamespace($this->getPackage());
+
+        // Class file
+        $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
+        CodeView::link($fileCode, "file");
+
+        // Class type
+        /** @var PhpClass $classCode */
+        $classCode = $fileCode->addClass($typeName);
+        CodeView::link($classCode, "class");
+    }
+
+    private function generateEnumConstants(): void
+    {
+        $members = CodeView::at("class.members");
+
+        $index = 0;
+        foreach ($this->getLiterals() as $literal) {
+            $ident = PhpHelper::getEnumIdentifier($literal);
+            $members->addConst($ident, $index);
+            $index++;
+        }
+
+        $members->addEmptyLine();
+    }
+
+    private function generateEnumHelpers(): void
+    {
+        $members = CodeView::at("class.members");
+
+        $structDecl = $members->addStructDecl("convertStringToEnum", "private const");
+        foreach ($this->getLiterals() as $literal) {
+            $identifier = PhpHelper::getEnumIdentifier($literal);
+            $literalStr = "\"{$literal->getLabel()}\" => self::$identifier";
+            $structDecl->addValue($literalStr);
+        }
+
+        $members->addNewLine();
+
+        $structDecl = $members->addStructDecl("convertEnumToString", "private const");
+        foreach ($this->getLiterals() as $literal) {
+            $identifier = PhpHelper::getEnumIdentifier($literal);
+            $literalStr = "self::{$identifier} => \"{$literal->getLabel()}\"";
+            $structDecl->addValue($literalStr);
+        }
+
+        $members->addNewLine();
+
+        $structDecl = $members->addStructDecl("convertEnumToIdent", "private const");
+        foreach ($this->getLiterals() as $literal) {
+            $identifier = PhpHelper::getEnumIdentifier($literal);
+            $literalStr = "self::$identifier => \"{$identifier}\"";
+            $structDecl->addValue($literalStr);
+        }
+
+        $members->addNewLine();
+    }
+
+    private function generateEnumOperations(): void
+    {
+        $methods = CodeView::at("class.methods");
+
+        // To Enum
+        $methodCode = $methods->addMethod("toEnum");
+        $methodCode->setReturn("?int")->setVisibility("public")->setPrefix("static");
+        $methodCode->addParameter("label", "string");
+
+        $methodCode->addSentence("return self::convertStringToEnum[\$label] ?? null");
+
+        // To String
+        $methodCode = $methods->addMethod("toString");
+        $methodCode->setReturn("?string")->setVisibility("public")->setPrefix("static");
+        $methodCode->addParameter("value", "int");
+
+        $methodCode->addSentence("return self::convertEnumToString[\$value] ?? null");
+
+        // To Enum
+        $methodCode = $methods->addMethod("toIdent");
+        $methodCode->setReturn("?string")->setVisibility("public")->setPrefix("static");
+        $methodCode->addParameter("value", "int");
+
+        $methodCode->addSentence("return self::convertEnumToIdent[\$value] ?? null");
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
@@ -36,7 +135,7 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
 
         // Use as Parameter
         if ($use == TypeUsage::Parameter && $direction != ParameterDirection::In) {
-            $typeStr .= " &";
+            $typeStr .= "&";
         }
 
         return $typeStr;
@@ -44,7 +143,7 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
 
     function getDefaultValue(ElementCardinality $cardinality): string
     {
-        if ($cardinality->getKind() == CardinalityKind::Array) {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
             return "[]";
         } else {
             return "0";

@@ -43,7 +43,7 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
 
         // Use as Parameter
         if ($use == TypeUsage::Parameter && $direction != ParameterDirection::In) {
-            $typeStr .= " &";
+            $typeStr .= "&";
         }
 
         return $typeStr;

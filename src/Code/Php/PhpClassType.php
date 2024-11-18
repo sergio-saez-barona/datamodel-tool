@@ -25,6 +25,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
+        // Generate the file(s) and the class type inside
         $this->generateTypeCode();
 
         $this->generateConstructor();
@@ -53,9 +54,11 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         $typeName = PhpHelper::getClassName($this);
         $namespace = PhpHelper::getNamespace($this->getPackage());
 
+        // Class file
         $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
         CodeView::link($fileCode, "file");
 
+        // Class type
         /** @var PhpClass $classCode */
         $classCode = $fileCode->addClass($typeName);
         CodeView::link($classCode, "class");
@@ -78,13 +81,12 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             $classCode->addEmptyLine();
         }
 
-        // EType constant
+        // EType constant, if needed
         if ($this->isSerializable()) {
             $members = $classCode->at("members");
             $members->addConst(Std::EType, $this->getEType(), false, true);
             $members->addEmptyLine();
         }
-
     }
 
     private function generateConstructor(): void
@@ -94,10 +96,10 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // Class constructor
         /** @var PhpMethod $methodCode */
         $methodCode = $methods->addMethod("__construct");
-        $methodCode->setVisibility("protected");
 
         // Parent code
         if ($this->isSerializable()) {
+            $methodCode->setVisibility("protected");
             $paramName = Std::EType;
             $methodName = "set" . ucfirst($paramName);
             $methodCode->addParameter($paramName, "string");
@@ -109,6 +111,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
                 $methodCode->addSentence("parent::__construct(\${$paramName})");
             }
         } else {
+            $methodCode->setVisibility((!$this->isAbstract()) ? "public" : "protected");
             if ($this->getSuperType()) {
                 $methodCode->addSentence("parent::__construct()");
             }
@@ -116,11 +119,13 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
         // Initialization code
         /** @var TextBlock $initCode */
-        $initCode = $methodCode->addTextBlock()->as("initialize");
+        $initCode = $methodCode->addTextBlock();
         $initCode->setConditionalHeader(true);
         $initHeader = $initCode->getHeader();
         $initHeader->addEmptyLine();
         $initHeader->addCommentLine("Initialization code");
+
+        CodeView::link($initCode, "init-code");
 
         // Factory method
         if (!$this->isAbstract()) {
@@ -131,7 +136,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             $methodCode->setReturn($className)->setPrefix("static");
 
             if ($this->isSerializable()) {
-                $methodCode->addSentence("return new {$className}({$className}::" . Std::EType . ")");
+                $methodCode->addSentence("return new {$className}(self::" . Std::EType . ")");
             } else {
                 $methodCode->addSentence("return new {$className}()");
             }
@@ -140,11 +145,19 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
     private function generateInitializationCode(): void
     {
+        $initCode = CodeView::at("init-code");
+
         // Attribute initialization
         if (!empty($this->getAttributeInits())) {
             /** @var PhpAttributeInit $attributeInit */
             foreach ($this->getAttributeInits() as $attributeInit) {
                 $attributeInit->generateCode();
+            }
+        }
+
+        foreach ($this->getReferences() as $reference) {
+            if (!is_null($reference->getInitValue())) {
+                $reference->getInitValue()->getExpression()->generateCode($initCode, "this", $reference);
             }
         }
 
@@ -185,7 +198,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
             // Array used as Parameter
             if ($use == TypeUsage::Parameter && $direction != ParameterDirection::In) {
-                $typeStr .= " &";
+                $typeStr .= "&";
             }
         }
 

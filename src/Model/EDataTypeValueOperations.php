@@ -15,7 +15,7 @@
 
 namespace ItiCps\Idmt\Model;
 
-use ItiCps\Support\Facades\Log;
+use ItiCps\Idmt\Input\IdmlParser;
 
 trait EDataTypeValueOperations
 {
@@ -25,11 +25,17 @@ trait EDataTypeValueOperations
     /**
      * Operation semanticCheck
      */
-    function semanticCheck(): void
+    function semanticCheck(EClassifier $container): void
     {
-        /* To be implemented */
-    }
+        if (!($container instanceof EDataType)) {
+            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+                "   Data type expected");
+        }
 
+        foreach ($this->getAttributeInits() as $attributeInit) {
+            $attributeInit->semanticCheck($container);
+        }
+    }
 
 }
 

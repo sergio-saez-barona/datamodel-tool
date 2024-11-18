@@ -37,6 +37,11 @@ class EDataType extends EClassifier
      * @var EOperation[] $operations_
      */
     private array $operations_ = [];
+    /**
+     * List of references #attributeInits_ of type #EAttributeInit (cardinality 0..*)
+     * @var EAttributeInit[] $attributeInits_
+     */
+    private array $attributeInits_ = [];
 
     /* -- Methods -- */
 
@@ -78,6 +83,14 @@ class EDataType extends EClassifier
             }
 
             $this->operations_ = [];
+        }
+
+        if (!empty($this->attributeInits_)) {
+            foreach ($this->attributeInits_ as $elemEAttributeInit) {
+                $elemEAttributeInit->cleanup();
+            }
+
+            $this->attributeInits_ = [];
         }
 
     }
@@ -191,6 +204,52 @@ class EDataType extends EClassifier
             unset($this->operations_[$eOperation->getName()]);
         } else {
             unset($this->operations_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #attributeInits_
+     * @return EAttributeInit[]
+     */
+    function getAttributeInits(): array
+    {
+        return $this->attributeInits_;
+    }
+
+    /**
+     * It returns a given reference of type #EAttributeInit contained in #attributeInits_, null otherwise
+     * @return EAttributeInit|null
+     */
+    function findInAttributeInits(string $eAttributeInitName): ?EAttributeInit
+    {
+        if (array_key_exists($eAttributeInitName, $this->attributeInits_)) {
+            return $this->attributeInits_[$eAttributeInitName];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #EAttributeInit to the map contained in #attributeInits_
+     */
+    function addToAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->attributeInits_[$eAttributeInit->getName()] = $eAttributeInit;
+        } else {
+            $this->attributeInits_[$key] = $eAttributeInit;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #attributeInits_
+     */
+    function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->attributeInits_[$eAttributeInit->getName()]);
+        } else {
+            unset($this->attributeInits_[$key]);
         }
     }
 

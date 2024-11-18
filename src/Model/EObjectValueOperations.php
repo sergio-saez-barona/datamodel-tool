@@ -15,7 +15,7 @@
 
 namespace ItiCps\Idmt\Model;
 
-use ItiCps\Support\Facades\Log;
+use ItiCps\Idmt\Input\IdmlParser;
 
 trait EObjectValueOperations
 {
@@ -25,9 +25,30 @@ trait EObjectValueOperations
     /**
      * Operation semanticCheck
      */
-    function semanticCheck(): void
+    function semanticCheck(EClassifier $container): void
     {
-        /* To be implemented */
+        if (!($container instanceof EClassType)) {
+            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
+        }
+
+        $classType = $this->getType()->getClassifier();
+        if (!($classType instanceof EClassType)) {
+            IdmlParser::error($this, "Type '{$this->getType()}' has an invalid type.\n" .
+                "   A class type is expected");
+        }
+
+        /** @var EClassType $container */
+        if (!$classType->instanceOf($container)) {
+            IdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
+        }
+
+        foreach ($this->getAttributeInits() as $attributeInit) {
+            $attributeInit->semanticCheck($classType);
+        }
+
+        foreach ($this->getReferenceInits() as $referenceInit) {
+            $referenceInit->semanticCheck($classType);
+        }
     }
 
 

@@ -38,6 +38,10 @@ trait EDataTypeOperations
             $operation->semanticCheck();
         }
 
+        foreach ($this->getAttributeInits() as $attributeInit) {
+            $attributeInit->semanticCheck($this);
+        }
+
         Log::decTab();
     }
 

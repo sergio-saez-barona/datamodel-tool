@@ -8,3 +8,4 @@ package:
     trait: PhpTrait
         + .addUse for imports
         methods
+    init-code: TextBlock -> class.methods.__constructor

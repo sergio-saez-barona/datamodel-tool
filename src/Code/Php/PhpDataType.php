@@ -2,7 +2,9 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
+use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Php\PhpClass;
+use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
@@ -23,6 +25,10 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
     public function generateCode(): void
     {
         $this->generateTypeCode();
+
+        $this->generateConstructor();
+
+        $this->generateInitializationCode();
 
         if ($this->hasUserCode()) {
             $this->generateUserCode();
@@ -50,9 +56,50 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
         $classCode = $fileCode->addClass($typeName);
         CodeView::link($classCode, "class");
 
+        $classCode->setFinal(true); // DataTypes cannot be extended
+
         // Include the operations trait if needed
         if ($this->hasUserCode()) {
             $classCode->addUse(PhpHelper::getTraitName($this));
+        }
+    }
+
+    private function generateConstructor(): void
+    {
+        $methods = CodeView::at("class.methods");
+
+        // Class constructor
+        /** @var PhpMethod $methodCode */
+        $methodCode = $methods->addMethod("__construct");
+        $methodCode->setVisibility("public");
+
+        // Initialization code
+        /** @var TextBlock $initCode */
+        $initCode = $methodCode->addTextBlock();
+        $initCode->setConditionalHeader(true);
+        $initHeader = $initCode->getHeader();
+        $initHeader->addEmptyLine();
+        $initHeader->addCommentLine("Initialization code");
+
+        CodeView::link($initCode, "init-code");
+
+        // Factory method
+        $className = PhpHelper::getDataTypeName($this);
+        /** @var PhpMethod $methodCode */
+        $methodCode = $methods->addMethod("create");
+        $methodCode->setReturn($className)->setVisibility("public")->setPrefix("static");
+
+        $methodCode->addSentence("return new {$className}()");
+    }
+
+    private function generateInitializationCode(): void
+    {
+        // Attribute initialization
+        if (!empty($this->getAttributeInits())) {
+            /** @var PhpAttributeInit $attributeInit */
+            foreach ($this->getAttributeInits() as $attributeInit) {
+                $attributeInit->generateCode();
+            }
         }
     }
 
@@ -84,7 +131,7 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
 
             // Array used as Parameter
             if ($use == TypeUsage::Parameter && $direction != ParameterDirection::In) {
-                $typeStr .= " &";
+                $typeStr .= "&";
             }
         }
 

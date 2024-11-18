@@ -126,11 +126,11 @@ trait EClassTypeOperations
         }
 
         foreach ($this->getAttributeInits() as $attributeInit) {
-            $attributeInit->semanticCheck();
+            $attributeInit->semanticCheck($this);
         }
 
         foreach ($this->getReferenceInits() as $referenceInit) {
-            $referenceInit->semanticCheck();
+            $referenceInit->semanticCheck($this);
         }
 
         Log::decTab();

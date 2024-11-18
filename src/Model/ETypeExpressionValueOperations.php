@@ -15,6 +15,8 @@
 
 namespace ItiCps\Idmt\Model;
 
+use ItiCps\Idmt\Input\IdmlParser;
+use ItiCps\Idmt\Support\Std;
 use ItiCps\Support\Facades\Log;
 
 trait ETypeExpressionValueOperations
@@ -30,9 +32,17 @@ trait ETypeExpressionValueOperations
     /**
      * Operation semanticCheck
      */
-    function semanticCheck(): void
+    function semanticCheck(EClassifier $container): void
     {
-        /* To be implemented */
+        if (!($container instanceof EBasicType)) {
+            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+                "   Basic type expected");
+        }
+
+        if ($container->getFullName() != Std::EString) {
+            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+                "   ". Std::EString ." is expected");
+        }
     }
 
 }

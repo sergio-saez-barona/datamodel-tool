@@ -115,6 +115,11 @@ trait EAttributeOperations
                     "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != ". Std::EString .")");
             }
         }
+
+        /* Check init value, if any */
+        if (!is_null($this->getInitValue())) {
+            $this->getInitValue()->getExpression()->semanticCheck($this->getType()->getClassifier());
+        }
     }
 
 }

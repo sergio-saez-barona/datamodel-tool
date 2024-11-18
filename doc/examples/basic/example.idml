@@ -19,6 +19,9 @@ package Basic.Example {
         realArray : EFloat [];
         stringArray : EString [];
 
+        integerArray = [1, 2, 3, 4];
+        stringArray = ["Hola", "mundo", "cruel"];
+
         booleanMap : EBoolean {};
         integerMap : EInt {};
         realMap : EFloat {};
@@ -67,10 +70,29 @@ package Basic.Example {
 
     class Qux extends Baz {
         name : EString;
+
+        dato : Estructura;
+
+        dato = {
+            uno = 2,
+            dos = "adios",
+            tres = false,
+            cuatro = segundo
+        };
     }
 
     class Local is transient {
         name : EString;
+
+        objeto => Baz ;
+
+        objeto <- Qux {
+            name = "Sergio",
+            dato = {
+                uno = 3,
+                tres = true
+            }
+        };
     }
 
     datatype Estructura {
@@ -78,12 +100,14 @@ package Basic.Example {
         dos : EString = "hola";
         tres : EBoolean;
 
-        cuatro : Enumerado;
+        tres = false;
+
+        cuatro : Enumerado = primero;
     }
 
     enum Enumerado {
-        uno,
-        dos as "2",
-        tres as "tres" = 3,
+        primero,
+        segundo as "2",
+        tercero as "tres",
     }
 }

@@ -68,6 +68,8 @@ class Rules
     const DATA_TYPE_SPEC = 'DataTypeSpec';
     const DATA_TYPE_DEF = 'DataTypeDef';
     const DATA_TYPE_ELEMENT = 'DataTypeElement';
+    const DATA_TYPE_MEMBER_DECL = 'DataTypeMemberDecl';
+    const DATA_TYPE_MEMBER_INIT = 'DataTypeMemberInit';
     const BASIC_TYPE_SPEC = 'BasicTypeSpec';
     const BASIC_TYPE_DEF = 'BasicTypeDef';
     const BASIC_TYPE_ELEMENT = 'BasicTypeElement';
@@ -87,6 +89,10 @@ class Rules
     const ATTRIBUTE_EXPRESSION = 'AttributeExpression';
     const ATTRIBUTE_INLINE_EXPRESSION = 'AttributeInlineExpression';
     const LITERAL_VALUE = 'LiteralValue';
+    const IDENTIFIER_LITERAL_VALUE = 'IdentifierLiteralValue';
+    const INTEGER_LITERAL_VALUE = 'IntegerLiteralValue';
+    const DECIMAL_LITERAL_VALUE = 'DecimalLiteralValue';
+    const STRING_LITERAL_VALUE = 'StringLiteralValue';
     const TYPE_EXPRESSION_VALUE = 'TypeExpressionValue';
     const DATA_TYPE_VALUE = 'DataTypeValue';
     const ATTRIBUTE_LIST_VALUE = 'AttributeListValue';

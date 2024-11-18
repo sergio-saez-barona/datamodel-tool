@@ -202,6 +202,8 @@ package ItiCps.Idmt.Model
         attributes => container : EAttribute * is map indexedBy name
         operations => container : EOperation * is map indexedBy name
 
+        attributeInits => EAttributeInit * is map indexedBy name
+
         semanticCheck ()
 
     ## EBasicType
@@ -252,7 +254,7 @@ package ItiCps.Idmt.Model
 
         expression => EAttributeExpression
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     class EAttributeValue extends EElementInitValue
         # Reference to the EAttribute to be initialized
@@ -263,7 +265,7 @@ package ItiCps.Idmt.Model
     class EAttributeExpression extends Input::ParserNode is abstract
         kind : AttributeExpressionKind
 
-        semanticCheck () is abstract
+        semanticCheck (container -> EClassifier) is abstract
 
     enum AttributeExpressionKind
         "literal" as "literal"
@@ -282,9 +284,19 @@ package ItiCps.Idmt.Model
     class ELiteralValue extends EAttributeInlineValue
         kind = literal
 
-        literal : EString
+        literalValue : EString
+        literalKind : LiteralKind
 
-        semanticCheck ()
+        classifier => EClassifier
+
+        semanticCheck (container -> EClassifier)
+
+    enum LiteralKind
+        boolean as "boolean"
+        integer as "integer"
+        decimal as "decimal"
+        string as "string"
+        enumerate as "enumerate"
 
     # EType string literal
     class ETypeExpressionValue extends EAttributeInlineValue
@@ -292,21 +304,21 @@ package ItiCps.Idmt.Model
 
         type => ETypeReference
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     class EDataTypeValue extends EAttributeSingleValue
         kind = datatype
 
         attributeInits => EAttributeInit * is map indexedBy name
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     class EAttributeListValue extends EAttributeExpression
         kind = list
 
         values => EAttributeSingleValue +
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     ## EReferences
 
@@ -316,7 +328,7 @@ package ItiCps.Idmt.Model
 
         expression => EReferenceExpression
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     class EReferenceValue extends EElementInitValue
         # Reference to the EReference to be initialized
@@ -327,7 +339,7 @@ package ItiCps.Idmt.Model
     class EReferenceExpression extends Input::ParserNode is abstract
         kind : ReferenceExpressionKind
 
-        semanticCheck () is abstract
+        semanticCheck (container -> EClassifier) is abstract
 
     enum ReferenceExpressionKind
         "instance" as "instance"
@@ -344,7 +356,7 @@ package ItiCps.Idmt.Model
         # Object class
         type => ETypeReference
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     # It represents a class instance where attributes and references can be initialized
     class EObjectValue extends EReferenceExpression
@@ -356,14 +368,14 @@ package ItiCps.Idmt.Model
         attributeInits => EAttributeInit * is map indexedBy name
         referenceInits => EReferenceInit * is map indexedBy name
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     class EReferenceListValue extends EReferenceExpression
         kind = list
 
         values => EObjectValue +
 
-        semanticCheck ()
+        semanticCheck (container -> EClassifier)
 
     ####################################
     ## Other

@@ -2,19 +2,13 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EReferenceValue;
 
-class PhpReferenceValue extends EReferenceValue implements CodeEntityInterface
+class PhpReferenceValue extends EReferenceValue
 {
     public function __construct()
     {
         parent::__construct();
-    }
-
-    public function generateCode(): void
-    {
-
     }
 
     /**

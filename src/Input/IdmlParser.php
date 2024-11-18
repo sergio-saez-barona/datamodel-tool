@@ -38,9 +38,11 @@ use ItiCps\Idmt\Model\ETypeExpressionValue;
 use ItiCps\Idmt\Model\ETypeReference;
 use ItiCps\Idmt\Model\ExtensionSpec;
 use ItiCps\Idmt\Model\ImportSpec;
+use ItiCps\Idmt\Model\LiteralKind;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\SingleCardinality;
+use ItiCps\Idmt\Support\Std;
 use ItiCps\Idmt\Traits\ModelReferencesTrait;
 use ItiCps\Input\Parser\ContextTrait;
 use ItiCps\Input\Parser\ModelCheckTrait;
@@ -192,8 +194,8 @@ class IdmlParser extends Parser
         if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
             // Non transient class always extend EClass type
             $typeReference = ETypeReference::create();
-            $typeReference->setName("EClass");
-            $typeReference->setPackageAlias("ECore");
+            $typeReference->setName(Std::ENameClass);
+            $typeReference->setPackageAlias(Std::CorePackage);
             $classType->setSuperType($typeReference);
 
             $this->getESpecification()->addToUsedTypes($typeReference);
@@ -233,6 +235,30 @@ class IdmlParser extends Parser
     protected function endRuleReferenceSpec(EReference $reference): void
     {
         $this->currentMember = null;
+    }
+
+    protected function endRuleIdentifierLiteralValue(ELiteralValue $literalValue): void
+    {
+        if (in_array($literalValue->getValue() , ["true", "false"])) {
+            $literalValue->setLiteralKind(LiteralKind::Boolean);
+        } else {
+            $literalValue->setLiteralKind(LiteralKind::Enumerate);
+        }
+    }
+
+    protected function endRuleIntegerLiteralValue(ELiteralValue $literalValue): void
+    {
+        $literalValue->setLiteralKind(LiteralKind::Integer);
+    }
+
+    protected function endRuleDecimalLiteralValue(ELiteralValue $literalValue): void
+    {
+        $literalValue->setLiteralKind(LiteralKind::Decimal);
+    }
+
+    protected function endRuleStringLiteralValue(ELiteralValue $literalValue): void
+    {
+        $literalValue->setLiteralKind(LiteralKind::String);
     }
 
     /****************************************************************************
@@ -408,7 +434,9 @@ class IdmlParser extends Parser
 
     protected function checkEEnumLiteral(EEnumLiteral $eEnumLiteral): void
     {
-
+        if (empty($eEnumLiteral->getLabel())) {
+            $eEnumLiteral->setLabel($eEnumLiteral->getName());
+        }
     }
 
     protected function checkEAttributeInit(EAttributeInit $eAttributeInit): void

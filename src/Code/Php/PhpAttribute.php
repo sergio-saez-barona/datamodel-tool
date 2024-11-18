@@ -14,6 +14,7 @@ use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
+use ItiCps\Idmt\Support\Std;
 
 class PhpAttribute extends EAttribute implements CodeEntityInterface
 {
@@ -115,7 +116,7 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         } else {
             // Actual code
             $defaultValue = $this->getInitValue()?->getValue() ?? $attributeType->getDefaultValue($this->getCardinality());
-
+            
             $methodCode->addSentence("\$this->{$memberName} = $defaultValue");
         }
     }

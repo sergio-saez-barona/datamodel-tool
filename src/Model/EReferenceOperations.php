@@ -178,6 +178,11 @@ trait EReferenceOperations
             }
         }
 
+        /* Check init value, if any */
+        if (!is_null($this->getInitValue())) {
+            $this->getInitValue()->getExpression()->semanticCheck($this->getType()->getClassifier());
+        }
+
     }
 
 }

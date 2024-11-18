@@ -52,6 +52,7 @@ trait EClassifierOperations
 
     /**
      * Operation getDefaultValue
+     * @param ElementCardinality $cardinality
      * @return string
      */
     function getDefaultValue(ElementCardinality $cardinality): string

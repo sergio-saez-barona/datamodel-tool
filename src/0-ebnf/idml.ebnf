@@ -216,8 +216,14 @@ data_type_def<&e_data_type> ::=
     "datatype" name= IDENT .
 
 data_type_element<&e_data_type> ::=
+    ( data_type_member_decl | data_type_member_init ) .
+
+data_type_member_decl<&e_data_type> ::=
     ( attribute=?name+ attribute_spec |
       operation=?name+ operation_spec ) ';' .
+
+data_type_member_init<&e_data_type> ::=
+    attribute_init=?name+ attribute_init ';' .
 
 -------------------------------
 -- BasicType Spec
@@ -299,7 +305,19 @@ attribute_inline_expression<!e_attribute_inline_value> ::=
 -- Attributes values
 
 literal_value<e_literal_value> ::=
-    literal= INTEGER | literal= DECIMAL | literal= STRING | literal= IDENT .
+    identifier_literal_value |
+    integer_literal_value |
+    decimal_literal_value |
+    string_literal_value .
+
+-- for enums and booleans
+identifier_literal_value<&e_literal_value> ::= literal_value= IDENT .
+
+integer_literal_value<&e_literal_value> ::= literal_value= INTEGER .
+
+decimal_literal_value<&e_literal_value> ::= literal_value= DECIMAL .
+
+string_literal_value<&e_literal_value> ::= literal_value= STRING .
 
 type_expression_value<e_type_expression_value> ::=
     '@' type= type_reference .

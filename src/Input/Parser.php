@@ -1791,14 +1791,49 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * data_type_element ::=
-     *     ( attribute=attribute_spec
-     *       | operation=operation_spec ) ';' .
+     *     ( data_type_member_decl
+     *       | data_type_member_init ) .
      */
     private function parseDataTypeElement(EDataType $_eDataType): void
     {
         $stream = $this->getStream();
 
         $this->beginRule(Rules::DATA_TYPE_ELEMENT, $_eDataType, "EDataType", false);
+
+        if ($stream->test(Token::IDENT)) {
+            if ($stream->test(Token::SYMBOL, null, 1)) {
+                switch ($stream->look(1)->value) {
+                    case ':':
+                    case '(':
+                        $this->parseDataTypeMemberDecl($_eDataType);
+                        break;
+                    case '=':
+                        $this->parseDataTypeMemberInit($_eDataType);
+                        break;
+                    default:
+                        $stream->unexpectedToken($stream->look(1), "':' | '(' | '='");
+                }
+            } else {
+                $stream->unexpectedToken($stream->look(1), "':' | '(' | '='");
+            }
+        } else {
+            $stream->unexpectedToken($stream->current(), "'IDENT'");
+        }
+
+        $this->endRule(Rules::DATA_TYPE_ELEMENT, $_eDataType, "EDataType", false);
+    }
+
+    /*
+     * @rule:
+     * data_type_member_decl ::=
+     *     ( attribute=attribute_spec
+     *       | operation=operation_spec ) ';' .
+     */
+    private function parseDataTypeMemberDecl(EDataType $_eDataType): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::DATA_TYPE_MEMBER_DECL, $_eDataType, "EDataType", false);
 
         if ($stream->test(Token::IDENT)) {
             if ($stream->test(Token::SYMBOL, null, 1)) {
@@ -1829,7 +1864,29 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $stream->expect(Token::SYMBOL, ';');
 
-        $this->endRule(Rules::DATA_TYPE_ELEMENT, $_eDataType, "EDataType", false);
+        $this->endRule(Rules::DATA_TYPE_MEMBER_DECL, $_eDataType, "EDataType", false);
+    }
+
+    /*
+     * @rule:
+     * data_type_member_init ::=
+     *     attribute_init=attribute_init ';' .
+     */
+    private function parseDataTypeMemberInit(EDataType $_eDataType): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::DATA_TYPE_MEMBER_INIT, $_eDataType, "EDataType", false);
+
+        $_attributeInit = $this->parseAttributeInit();
+        if (!is_null($_eDataType->findInAttributeInits($_attributeInit->getName()))) {
+            $this->uniquenessError($_attributeInit, "attributeInits", $_attributeInit->getName());
+        }
+        $_eDataType->addToAttributeInits($_attributeInit);
+
+        $stream->expect(Token::SYMBOL, ';');
+
+        $this->endRule(Rules::DATA_TYPE_MEMBER_INIT, $_eDataType, "EDataType", false);
     }
 
     /*
@@ -2268,10 +2325,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->beginRule(Rules::ATTRIBUTE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
 
         switch ($stream->current()->type) {
+            case Token::IDENT:
             case Token::INTEGER:
             case Token::DECIMAL:
             case Token::STRING:
-            case Token::IDENT:
                 $_eAttributeExpression = $this->parseLiteralValue();
                 break;
             case Token::SYMBOL:
@@ -2286,11 +2343,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                         $_eAttributeExpression = $this->parseAttributeListValue();
                         break;
                     default:
-                        $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@' | '{' | '['");
+                        $stream->unexpectedToken($stream->current(), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '@' | '{' | '['");
                 }
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@' | '{' | '['");
+                $stream->unexpectedToken($stream->current(), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '@' | '{' | '['");
         }
 
         $this->endRule(Rules::ATTRIBUTE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
@@ -2313,21 +2370,21 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->beginRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeInlineValue, "EAttributeInlineValue", false);
 
         switch ($stream->current()->type) {
+            case Token::IDENT:
             case Token::INTEGER:
             case Token::DECIMAL:
             case Token::STRING:
-            case Token::IDENT:
                 $_eAttributeInlineValue = $this->parseLiteralValue();
                 break;
             case Token::SYMBOL:
                 if ($stream->test(Token::SYMBOL, '@')) {
                     $_eAttributeInlineValue = $this->parseTypeExpressionValue();
                 } else {
-                    $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
+                    $stream->unexpectedToken($stream->current(), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '@'");
                 }
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '@'");
+                $stream->unexpectedToken($stream->current(), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '@'");
         }
 
         $this->endRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeInlineValue, "EAttributeInlineValue", false);
@@ -2338,10 +2395,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * literal_value ::=
-     *     literal=INTEGER
-     *     | literal=DECIMAL
-     *     | literal=STRING
-     *     | literal=IDENT .
+     *     identifier_literal_value
+     *     | integer_literal_value
+     *     | decimal_literal_value
+     *     | string_literal_value .
      */
     private function parseLiteralValue(): ELiteralValue
     {
@@ -2352,29 +2409,93 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->beginRule(Rules::LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", true);
 
         switch ($stream->current()->type) {
+            case Token::IDENT:
+                $this->parseIdentifierLiteralValue($_eLiteralValue);
+                break;
             case Token::INTEGER:
-                $_literal = $stream->expect(Token::INTEGER)->value;
-                $_eLiteralValue->setLiteral($_literal);
+                $this->parseIntegerLiteralValue($_eLiteralValue);
                 break;
             case Token::DECIMAL:
-                $_literal = $stream->expect(Token::DECIMAL)->value;
-                $_eLiteralValue->setLiteral($_literal);
+                $this->parseDecimalLiteralValue($_eLiteralValue);
                 break;
             case Token::STRING:
-                $_literal = $stream->expect(Token::STRING)->value;
-                $_eLiteralValue->setLiteral($_literal);
-                break;
-            case Token::IDENT:
-                $_literal = $stream->expect(Token::IDENT)->value;
-                $_eLiteralValue->setLiteral($_literal);
+                $this->parseStringLiteralValue($_eLiteralValue);
                 break;
             default:
-                $stream->unexpectedToken($stream->current(), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT'");
+                $stream->unexpectedToken($stream->current(), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING'");
         }
 
         $this->endRule(Rules::LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", true);
 
         return $_eLiteralValue;
+    }
+
+    /*
+     * @rule:
+     * identifier_literal_value ::=
+     *     literal_value=IDENT .
+     */
+    private function parseIdentifierLiteralValue(ELiteralValue $_eLiteralValue): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::IDENTIFIER_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+
+        $_literalValue = $stream->expect(Token::IDENT)->value;
+        $_eLiteralValue->setLiteralValue($_literalValue);
+
+        $this->endRule(Rules::IDENTIFIER_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+    }
+
+    /*
+     * @rule:
+     * integer_literal_value ::=
+     *     literal_value=INTEGER .
+     */
+    private function parseIntegerLiteralValue(ELiteralValue $_eLiteralValue): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::INTEGER_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+
+        $_literalValue = $stream->expect(Token::INTEGER)->value;
+        $_eLiteralValue->setLiteralValue($_literalValue);
+
+        $this->endRule(Rules::INTEGER_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+    }
+
+    /*
+     * @rule:
+     * decimal_literal_value ::=
+     *     literal_value=DECIMAL .
+     */
+    private function parseDecimalLiteralValue(ELiteralValue $_eLiteralValue): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::DECIMAL_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+
+        $_literalValue = $stream->expect(Token::DECIMAL)->value;
+        $_eLiteralValue->setLiteralValue($_literalValue);
+
+        $this->endRule(Rules::DECIMAL_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+    }
+
+    /*
+     * @rule:
+     * string_literal_value ::=
+     *     literal_value=STRING .
+     */
+    private function parseStringLiteralValue(ELiteralValue $_eLiteralValue): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::STRING_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
+
+        $_literalValue = $stream->expect(Token::STRING)->value;
+        $_eLiteralValue->setLiteralValue($_literalValue);
+
+        $this->endRule(Rules::STRING_LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", false);
     }
 
     /*
@@ -2454,10 +2575,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         if ($stream->test(Token::SYMBOL, '[')) {
             switch ($stream->look(1)->type) {
+                case Token::IDENT:
                 case Token::INTEGER:
                 case Token::DECIMAL:
                 case Token::STRING:
-                case Token::IDENT:
                     $stream->expect(Token::SYMBOL, '[');
 
                     $_value = $this->parseLiteralValue();
@@ -2488,11 +2609,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
                         $stream->expect(Token::SYMBOL, ']');
                     } else {
-                        $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '{'");
+                        $stream->unexpectedToken($stream->look(1), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '{'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->look(1), "'INTEGER' | 'DECIMAL' | 'STRING' | 'IDENT' | '{'");
+                    $stream->unexpectedToken($stream->look(1), "'IDENT' | 'INTEGER' | 'DECIMAL' | 'STRING' | '{'");
             }
         } else {
             $stream->unexpectedToken($stream->current(), "'['");

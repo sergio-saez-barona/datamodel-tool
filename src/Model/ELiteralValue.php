@@ -30,11 +30,23 @@ class ELiteralValue extends EAttributeInlineValue
     /* Attributes */
 
     /**
-     * Attribute #literal_ (cardinality 1)
-     * @var string $literal_
+     * Attribute #literalValue_ (cardinality 1)
+     * @var string $literalValue_
      */
-    private string $literal_ = "";
+    private string $literalValue_ = "";
+    /**
+     * Attribute #literalKind_ (cardinality 1)
+     * @var int $literalKind_
+     */
+    private int $literalKind_ = LiteralKind::Boolean;
 
+    /* References */
+
+    /**
+     * Reference #classifier_ of type #EClassifier (cardinality 1)
+     * @var EClassifier|null $classifier_
+     */
+    private ?EClassifier $classifier_ = null;
 
     /* -- Methods -- */
 
@@ -60,6 +72,13 @@ class ELiteralValue extends EAttributeInlineValue
 
         parent::cleanup();
 
+        /* Cleaning Up references */
+
+        if ($this->classifier_) {
+            $this->classifier_->cleanup();
+            $this->classifier_ = null;
+        }
+
     }
 
     /**
@@ -75,20 +94,64 @@ class ELiteralValue extends EAttributeInlineValue
     /* Access methods */
 
     /**
-     * Returns attribute #literal_
+     * Returns attribute #literalValue_
      * @return string
      */
-    public function getLiteral(): string
+    public function getLiteralValue(): string
     {
-        return $this->literal_;
+        return $this->literalValue_;
     }
 
     /**
-     * Sets attribute #literal_
+     * Sets attribute #literalValue_
      */
-    public function setLiteral($valLiteral): void
+    public function setLiteralValue($valLiteralValue): void
     {
-        $this->literal_ = $valLiteral;
+        $this->literalValue_ = $valLiteralValue;
+    }
+
+    /**
+     * Returns attribute #literalKind_
+     * @return int
+     */
+    public function getLiteralKind(): int
+    {
+        return $this->literalKind_;
+    }
+
+    /**
+     * Sets attribute #literalKind_
+     */
+    public function setLiteralKind($valLiteralKind): void
+    {
+        $this->literalKind_ = $valLiteralKind;
+    }
+
+    /* Reference management methods */
+
+    /**
+     * It returns the reference #classifier_
+     * @return EClassifier|null
+     */
+    function getClassifier(): ?EClassifier
+    {
+        return $this->classifier_;
+    }
+
+    /**
+     * It sets a new value for reference #classifier_
+     */
+    function setClassifier(EClassifier $refClassifier): void
+    {
+        $this->classifier_ = $refClassifier;
+    }
+
+    /**
+     * It unsets the current value for reference #classifier_
+     */
+    function unsetClassifier(): void
+    {
+        $this->classifier_ = null;
     }
 
 }

@@ -25,9 +25,11 @@ trait EReferenceListValueOperations
     /**
      * Operation semanticCheck
      */
-    function semanticCheck(): void
+    function semanticCheck(EClassifier $container): void
     {
-        /* To be implemented */
+        foreach ($this->getValues() as $value) {
+            $value->semanticCheck($container);
+        }
     }
 
 

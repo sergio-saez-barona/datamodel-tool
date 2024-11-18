@@ -15,6 +15,7 @@ use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
+use ItiCps\Idmt\Support\Std;
 
 class PhpReference extends EReference implements CodeEntityInterface
 {
@@ -100,7 +101,8 @@ class PhpReference extends EReference implements CodeEntityInterface
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Containment:
                     if ($referenceType->isSerializable()) {
-                        $methodCode->addSentence("\$this->{$memberName}->setEContainer(\$this)");
+                        $methodName = "set" . ucfirst(Std::EContainer);
+                        $methodCode->addSentence("\$this->{$memberName}->{$methodName}(\$this)");
                     }
                 case ReferenceRelationship::Owner:
                     if (!empty($target = $this->getTarget())) {

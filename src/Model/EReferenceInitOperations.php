@@ -15,6 +15,7 @@
 
 namespace ItiCps\Idmt\Model;
 
+use ItiCps\Idmt\Input\IdmlParser;
 use ItiCps\Support\Facades\Log;
 
 trait EReferenceInitOperations
@@ -25,9 +26,37 @@ trait EReferenceInitOperations
     /**
      * Operation semanticCheck
      */
-    function semanticCheck(): void
+    function semanticCheck(EClassifier $container): void
     {
-        /* To be implemented */
+        if ($container instanceof EClassType) {
+            $reference = $container->findReference($this->getName());
+        } else {
+            $reference = null;
+            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
+        }
+
+        if (is_null($reference)) {
+            IdmlParser::error($this,
+                "Reference '{$this->getName()}' not found in '{$container->getFullName()}'.");
+        }
+
+        $cardinality = $reference->getCardinality();
+
+        if ($cardinality->getKind() == CardinalityKind::Single &&
+            $this->getExpression()->getKind() == AttributeExpressionKind::List) {
+            IdmlParser::error($this, "Unexpected list initialization expression.\n".
+                "   A single value expression is expected");
+        }
+
+        if ($cardinality->getKind() != CardinalityKind::Single &&
+            $this->getExpression()->getKind() != AttributeExpressionKind::List) {
+            IdmlParser::error($this, "Unexpected single value initialization expression.\n".
+                "   A list expression is expected");
+        }
+
+        $this->getExpression()->semanticCheck($reference->getType()->getClassifier());
+
+        $this->setReference($reference);
     }
 
 

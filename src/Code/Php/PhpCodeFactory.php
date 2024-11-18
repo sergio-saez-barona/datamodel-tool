@@ -20,6 +20,7 @@ class PhpCodeFactory
         ModelObject::EEnumType => \ItiCps\Idmt\Code\Php\PhpEnumType::class,
         ModelObject::EInterfaceType => \ItiCps\Idmt\Code\Php\PhpInterfaceType::class,
         ModelObject::ELiteralValue => \ItiCps\Idmt\Code\Php\PhpLiteralValue::class,
+        ModelObject::EClassValue => \ItiCps\Idmt\Code\Php\PhpClassValue::class,
         ModelObject::EObjectValue => \ItiCps\Idmt\Code\Php\PhpObjectValue::class,
         ModelObject::EOperation => \ItiCps\Idmt\Code\Php\PhpOperation::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Php\PhpPackage::class,

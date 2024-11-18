@@ -4,9 +4,12 @@ namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\EEnumLiteral;
+use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\EStructuralElement;
 use ItiCps\Idmt\Model\Visibility;
+use ItiCps\Utilities\Str;
 
 class PhpHelper
 {
@@ -18,6 +21,16 @@ class PhpHelper
     public static function getDataTypeName(EDataType $dataType): string
     {
         return $dataType->getName();
+    }
+
+    public static function getEnumName(EEnumType $enumType): string
+    {
+        return $enumType->getName();
+    }
+
+    public static function getEnumIdentifier(EEnumLiteral $literal): string
+    {
+        return Str::studly($literal->getName());
     }
 
     public static function getMethodName(string $operation, EStructuralElement $eStructuralElement): string

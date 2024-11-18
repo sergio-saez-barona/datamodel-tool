@@ -38,7 +38,7 @@ abstract class EAttributeExpression extends \ItiCps\Input\Parser\ParserNode
     /**
      * Operation semanticCheck
      */
-    abstract function semanticCheck(): void;
+    abstract function semanticCheck(EClassifier $container): void;
 
 
     /* -- Methods -- */
