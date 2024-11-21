@@ -2751,7 +2751,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * object_value ::=
-     *     type=type_reference '{' object_init { ',' object_init }* '}' .
+     *     type=type_reference '{' [ object_init { ',' object_init }* ] '}' .
      */
     private function parseObjectValue(): EObjectValue
     {
@@ -2766,12 +2766,14 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $stream->expect(Token::SYMBOL, '{');
 
-        $this->parseObjectInit($_eObjectValue);
-
-        while ($stream->test(Token::SYMBOL, ',')) {
-            $stream->expect(Token::SYMBOL, ',');
-
+        if ($stream->test(Token::IDENT)) {
             $this->parseObjectInit($_eObjectValue);
+
+            while ($stream->test(Token::SYMBOL, ',')) {
+                $stream->expect(Token::SYMBOL, ',');
+
+                $this->parseObjectInit($_eObjectValue);
+            }
         }
 
         $stream->expect(Token::SYMBOL, '}');

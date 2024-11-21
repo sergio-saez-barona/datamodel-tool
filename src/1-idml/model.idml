@@ -93,8 +93,8 @@ package ItiCps.Idmt.Model
         references => container : EReference * is map indexedBy name
         operations => container : EOperation * is map indexedBy name
 
-        attributeInits => EAttributeInit * is map indexedBy name
-        referenceInits => EReferenceInit * is map indexedBy name
+        attributeInits => container : EAttributeInit * is map indexedBy name
+        referenceInits => container : EReferenceInit * is map indexedBy name
 
         isSerializable () : EBoolean
         getParentClass () -> EClassType ?
@@ -202,7 +202,7 @@ package ItiCps.Idmt.Model
         attributes => container : EAttribute * is map indexedBy name
         operations => container : EOperation * is map indexedBy name
 
-        attributeInits => EAttributeInit * is map indexedBy name
+        attributeInits => container : EAttributeInit * is map indexedBy name
 
         semanticCheck ()
 
@@ -246,9 +246,12 @@ package ItiCps.Idmt.Model
 
         getValue () : EString
 
+    class EElementInitialization extends ENamedElement
+        container -> EClassifier
+
     ## EAttributes
 
-    class EAttributeInit extends ENamedElement
+    class EAttributeInit extends EElementInitialization
         # Reference to the EAttribute to be initialized
         attribute -> EAttribute
 
@@ -322,7 +325,7 @@ package ItiCps.Idmt.Model
 
     ## EReferences
 
-    class EReferenceInit extends ENamedElement
+    class EReferenceInit extends EElementInitialization
         # Reference to the EReference to be initialized
         reference -> EReference
 
@@ -349,7 +352,9 @@ package ItiCps.Idmt.Model
     class EReferenceInlineValue extends EReferenceExpression is abstract
 
     # It represents a class instance without any particular initialization
-    #   It is appropriated for inline initialization
+    #   It is appropriated for inline initialization, but in majority of
+    #   the programming languages it will be needed to initialize the
+    #   reference inside the constructor
     class EClassValue extends EReferenceInlineValue
         kind = instance
 

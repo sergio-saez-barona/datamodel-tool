@@ -84,15 +84,21 @@ package Basic.Example {
     class Local is transient {
         name : EString;
 
-        objeto => Baz ;
+        referencia => Bar <- Bar;
+        objetos => Baz [];
 
-        objeto <- Qux {
-            name = "Sergio",
-            dato = {
-                uno = 3,
-                tres = true
+        objetos <- [
+            Qux {
+                name = "Sergio",
+                dato = {
+                    uno = 3,
+                    tres = true
+                }
+            },
+            Baz {
             }
-        };
+        ];
+
     }
 
     datatype Estructura {

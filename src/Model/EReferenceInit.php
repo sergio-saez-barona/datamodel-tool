@@ -20,7 +20,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * EReferences (EClass 'EReferenceInit').
  */
-class EReferenceInit extends ENamedElement
+class EReferenceInit extends EElementInitialization
 {
     use EReferenceInitOperations;
 

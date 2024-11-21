@@ -111,7 +111,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
                 $methodCode->addSentence("parent::__construct(\${$paramName})");
             }
         } else {
-            $methodCode->setVisibility((!$this->isAbstract()) ? "public" : "protected");
+            $methodCode->setVisibility(($this->isAbstract()) ? "protected" : "public");
             if ($this->getSuperType()) {
                 $methodCode->addSentence("parent::__construct()");
             }
@@ -155,9 +155,11 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             }
         }
 
+        // Reference inline initialization
         foreach ($this->getReferences() as $reference) {
             if (!is_null($reference->getInitValue())) {
-                $reference->getInitValue()->getExpression()->generateCode($initCode, "this", $reference);
+                $inlineValue = $reference->getInitValue()->getExpression();
+                $inlineValue->generateCode($initCode, "this", $reference);
             }
         }
 

@@ -352,7 +352,7 @@ class_value<e_class_value> ::=
     type= type_reference .
 
 object_value<e_object_value> ::=
-    type= type_reference '{' object_init { ',' object_init }* '}' .
+    type= type_reference '{' [ object_init { ',' object_init }* ] '}' .
 
 object_init<&e_object_value> ::=
     attribute_init=?name+ attribute_init |

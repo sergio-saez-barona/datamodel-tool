@@ -20,7 +20,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * EAttributes (EClass 'EAttributeInit').
  */
-class EAttributeInit extends ENamedElement
+class EAttributeInit extends EElementInitialization
 {
     use EAttributeInitOperations;
 

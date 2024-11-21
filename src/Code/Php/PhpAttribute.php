@@ -14,7 +14,6 @@ use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
-use ItiCps\Idmt\Support\Std;
 
 class PhpAttribute extends EAttribute implements CodeEntityInterface
 {

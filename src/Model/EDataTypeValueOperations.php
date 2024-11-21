@@ -29,7 +29,7 @@ trait EDataTypeValueOperations
     {
         if (!($container instanceof EDataType)) {
             IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
-                "   Data type expected");
+                "   A data type is expected");
         }
 
         foreach ($this->getAttributeInits() as $attributeInit) {

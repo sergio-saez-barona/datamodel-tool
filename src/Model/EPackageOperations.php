@@ -50,11 +50,10 @@ trait EPackageOperations
     {
         Log::info("Checking package '{$this->getFullName()}'... ");
 
-        Log::incTab();
         foreach ($this->getTypes() as $type) {
             $type->semanticCheck();
         }
-        Log::decTab();
+        Log::info("... package '{$this->getFullName()}' OK!");
     }
 
 }

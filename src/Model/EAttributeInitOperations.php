@@ -17,6 +17,7 @@ namespace ItiCps\Idmt\Model;
 
 
 use ItiCps\Idmt\Input\IdmlParser;
+use ItiCps\Support\Facades\Log;
 
 trait EAttributeInitOperations
 {
@@ -28,13 +29,14 @@ trait EAttributeInitOperations
      */
     function semanticCheck(EClassifier $container): void
     {
+        // Check if the attribute associated with the initialization exists
         if ($container instanceof EClassType) {
             $attribute = $container->findAttribute($this->getName());
         } elseif ($container instanceof EDataType) {
             $attribute = $container->findInAttributes($this->getName());
         } else {
             $attribute = null;
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
+            Log::emergency( "Attribute '{$this->getName()}' has an invalid container type");
         }
 
         if (is_null($attribute)) {
@@ -42,23 +44,31 @@ trait EAttributeInitOperations
                 "Attribute '{$this->getName()}' not found in '{$container->getFullName()}'.");
         }
 
+        // Check no default values are specified in the same definition
+        // getContainer is only defined in first level initializations
+        if (!is_null($this->getContainer()?->findInAttributes($this->getName())?->getInitValue())) {
+            IdmlParser::error($this, "Attribute '{$this->getName()}' already has a default value");
+        }
+
+        // Check attribute and initialization cardinality
         $cardinality = $attribute->getCardinality();
 
         if ($cardinality->getKind() == CardinalityKind::Single &&
             $this->getExpression()->getKind() == AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected list initialization expression.\n".
+            IdmlParser::error($this, "Unexpected list initialization expression for attribute '{$attribute->getName()}.\n".
                 "   A single value expression is expected");
         }
 
         if ($cardinality->getKind() != CardinalityKind::Single &&
             $this->getExpression()->getKind() != AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected single value initialization expression.\n".
+            IdmlParser::error($this, "Unexpected single value initialization expression for attribute '{$attribute->getName()}.\n".
                 "   A list expression is expected");
         }
 
-        $this->setAttribute($attribute);
-
+        // Check right side of the initialization using the type of the attribute
         $this->getExpression()->semanticCheck($attribute->getType()->getClassifier());
-     }
+
+        $this->setAttribute($attribute);
+    }
 }
 

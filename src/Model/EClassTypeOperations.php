@@ -99,9 +99,6 @@ trait EClassTypeOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Class '{$this->getName()}'");
-        Log::incTab();
-
         $superType = $this->getSuperType();
         if (!is_null($superType)) {
             $superType->checkClassifierKind(ClassifierKind::ClassType);
@@ -132,8 +129,6 @@ trait EClassTypeOperations
         foreach ($this->getReferenceInits() as $referenceInit) {
             $referenceInit->semanticCheck($this);
         }
-
-        Log::decTab();
     }
 
 }

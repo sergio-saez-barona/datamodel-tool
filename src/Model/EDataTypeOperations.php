@@ -27,9 +27,6 @@ trait EDataTypeOperations
      */
     function semanticCheck(): void
     {
-        Log::info("DataType '{$this->getName()}'");
-        Log::incTab();
-
         foreach ($this->getAttributes() as $attribute) {
             $attribute->semanticCheck();
         }
@@ -41,8 +38,6 @@ trait EDataTypeOperations
         foreach ($this->getAttributeInits() as $attributeInit) {
             $attributeInit->semanticCheck($this);
         }
-
-        Log::decTab();
     }
 
 }

@@ -46,8 +46,6 @@ trait EAttributeOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Attribute '{$this->getName()}' ({$this->getType()->getLocalName()})");
-
         $attributeType = $this->getType()->getClassifier();
 
         /* Check valid classifiers for an attribute */
@@ -118,6 +116,7 @@ trait EAttributeOperations
 
         /* Check init value, if any */
         if (!is_null($this->getInitValue())) {
+            // TODO Comprobar que no hay otra inicialización en attributeInits dentro del container
             $this->getInitValue()->getExpression()->semanticCheck($this->getType()->getClassifier());
         }
     }

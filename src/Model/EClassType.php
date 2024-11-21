@@ -459,6 +459,8 @@ class EClassType extends EClassifier
      */
     function addToAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
     {
+        $eAttributeInit->setContainer($this);
+
         if ($key === "") {
             $this->attributeInits_[$eAttributeInit->getName()] = $eAttributeInit;
         } else {
@@ -471,6 +473,8 @@ class EClassType extends EClassifier
      */
     function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
     {
+        $eAttributeInit->unsetContainer();
+
         if ($key === "") {
             unset($this->attributeInits_[$eAttributeInit->getName()]);
         } else {
@@ -505,6 +509,8 @@ class EClassType extends EClassifier
      */
     function addToReferenceInits(EReferenceInit $eReferenceInit, string $key = ''): void
     {
+        $eReferenceInit->setContainer($this);
+
         if ($key === "") {
             $this->referenceInits_[$eReferenceInit->getName()] = $eReferenceInit;
         } else {
@@ -517,6 +523,8 @@ class EClassType extends EClassifier
      */
     function removeFromReferenceInits(EReferenceInit $eReferenceInit, string $key = ''): void
     {
+        $eReferenceInit->unsetContainer();
+
         if ($key === "") {
             unset($this->referenceInits_[$eReferenceInit->getName()]);
         } else {

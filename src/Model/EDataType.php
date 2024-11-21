@@ -234,6 +234,8 @@ class EDataType extends EClassifier
      */
     function addToAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
     {
+        $eAttributeInit->setContainer($this);
+
         if ($key === "") {
             $this->attributeInits_[$eAttributeInit->getName()] = $eAttributeInit;
         } else {
@@ -246,6 +248,8 @@ class EDataType extends EClassifier
      */
     function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $key = ''): void
     {
+        $eAttributeInit->unsetContainer();
+
         if ($key === "") {
             unset($this->attributeInits_[$eAttributeInit->getName()]);
         } else {

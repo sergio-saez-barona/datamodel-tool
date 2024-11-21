@@ -27,6 +27,7 @@ trait EClassValueOperations
      */
     function semanticCheck(EClassifier $container): void
     {
+        // Class inline initialization only are allowed in a class definition
         if (!($container instanceof EClassType)) {
             IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
         }
@@ -40,6 +41,10 @@ trait EClassValueOperations
         /** @var EClassType $container */
         if (!$classType->instanceOf($container)) {
             IdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
+        }
+
+        if ($classType->isAbstract()) {
+            IdmlParser::error($this, "An abstract class '{$classType->getFullName()}' cannot be used for initialization");
         }
     }
 }

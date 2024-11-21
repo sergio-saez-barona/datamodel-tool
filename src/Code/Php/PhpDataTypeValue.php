@@ -7,7 +7,6 @@ use ItiCps\Idmt\Contracts\CodeExpressionInterface;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EDataTypeValue;
 use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Support\Facades\Log;
 
 class PhpDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
 {
@@ -22,10 +21,11 @@ class PhpDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
         $code->addText("{");
         $code->addTab();
 
-        $varname = "_" . lcfirst($element->getName());
-
         /** @var EDataType $elementType */
         $elementType = $element->getType()->getClassifier();
+
+        $varname = "_" . lcfirst($elementType->getName());
+        $varname = ($target != "this") ? "{$target}{$varname}" : $varname;
 
         $code->addSentence("\${$varname} = " . PhpHelper::getDataTypeName($elementType) . "::create()");
 

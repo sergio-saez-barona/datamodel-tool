@@ -47,8 +47,6 @@ trait EReferenceOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Reference '{$this->getName()}' ({$this->getType()->getLocalName()})");
-
         $this->getType()->checkClassifierKind(ClassifierKind::ClassType);
 
         $container = $this->getContainerClass();

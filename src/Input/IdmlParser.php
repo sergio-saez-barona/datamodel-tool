@@ -303,10 +303,10 @@ class IdmlParser extends Parser
                 // Retrieve the model
                 $specification = Cache::get($filename);
 
-                Log::info($importSpec->getLocationString(false) .
+                Log::info($importSpec->getLocationString(false, Terminal::Blue) .
                     ": Loading '{$filename}' as '{$packageName}' from cache!");
             } else {
-                Log::info($importSpec->getLocationString(false) .
+                Log::info($importSpec->getLocationString(false, Terminal::Blue) .
                     ": Loading '{$filename}' as '{$packageName}' ...");
                 Log::incTab(LogLevel::INFO);
 
@@ -338,7 +338,7 @@ class IdmlParser extends Parser
             $this->semanticError($importSpec,
                 "File '{$filename}' has been included recursively.");
         } else {
-            Log::info($importSpec->getLocationString(false) .
+            Log::info($importSpec->getLocationString(false, Terminal::Blue) .
                 ": Loading '{$filename}' as '{$packageName}' from a previously imported package!");
 
             // Retrieve the package from the previously included file

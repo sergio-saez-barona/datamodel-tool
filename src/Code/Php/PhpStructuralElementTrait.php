@@ -6,10 +6,14 @@ use ItiCps\Code\Core\Node;
 use ItiCps\Code\Php\PhpMember;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Model\AttributeExpressionKind;
 use ItiCps\Idmt\Model\CardinalityKind;
+use ItiCps\Idmt\Model\EAttribute;
+use ItiCps\Idmt\Model\EAttributeInit;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\TypeUsage;
 
@@ -49,6 +53,18 @@ trait PhpStructuralElementTrait
         // Default value
         $defaultValue = $this->getInitValue()?->getValue() ?? $this->getType()->getClassifier()->getDefaultValue($this->getCardinality());
 
+        if ($this instanceof EReference &&
+            (($this->getInitValue()) ||
+                ($this->getContainerClass()->findInReferenceInits($this->getName())))) {
+            $defaultValue = null;
+        } elseif ($this instanceof EAttribute &&
+            /** @var EAttributeInit $initAttribute */
+            ($initAttribute = $this->getContainer()->findInAttributeInits($this->getName())) &&
+            ($initAttribute->getExpression()->getKind() == AttributeExpressionKind::Datatype)) {
+            $defaultValue = null;
+        }
+
+
         /** @var PhpMember $attribute */
         $member = $members->addMember($memberName, $memberType, $defaultValue);
         $member->setVisibility("private");
@@ -79,8 +95,10 @@ trait PhpStructuralElementTrait
     private function createAccessMethod(string $operation, Node $containerCode): PhpMethod
     {
         $methodName = PhpHelper::getMethodName($operation, $this);
+        /** @var PhpMethod $methodCode */
         $methodCode = $containerCode->addMethod($methodName);
         $methodCode->setVisibility(PhpHelper::getVisibility($this));
+        $methodCode->setPrefix("final");
 
         return $methodCode;
     }

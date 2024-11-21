@@ -28,11 +28,12 @@ trait EReferenceInitOperations
      */
     function semanticCheck(EClassifier $container): void
     {
+        // Check if the reference associated with the initialization exists
         if ($container instanceof EClassType) {
             $reference = $container->findReference($this->getName());
         } else {
             $reference = null;
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
+            Log::emergency( "Reference '{$this->getName()}' has an invalid container type");
         }
 
         if (is_null($reference)) {
@@ -40,20 +41,34 @@ trait EReferenceInitOperations
                 "Reference '{$this->getName()}' not found in '{$container->getFullName()}'.");
         }
 
+        // Check no default values are specified in the same definition
+        // getContainer is only defined in first level initializations
+        if (!is_null($this->getContainer()?->findInReferences($this->getName())?->getInitValue())) {
+            IdmlParser::error($this, "Reference '{$this->getName()}' already has an inline initialization");
+        }
+
+        // Check reference and initialization cardinality
         $cardinality = $reference->getCardinality();
 
         if ($cardinality->getKind() == CardinalityKind::Single &&
-            $this->getExpression()->getKind() == AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected list initialization expression.\n".
+            $this->getExpression()->getKind() == ReferenceExpressionKind::List) {
+            IdmlParser::error($this, "Unexpected list initialization expression for reference '{$reference->getName()}'.\n".
                 "   A single value expression is expected");
         }
 
         if ($cardinality->getKind() != CardinalityKind::Single &&
-            $this->getExpression()->getKind() != AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected single value initialization expression.\n".
+            $this->getExpression()->getKind() != ReferenceExpressionKind::List) {
+            IdmlParser::error($this, "Unexpected single value initialization expression for reference '{$reference->getName()}.\n".
                 "   A list expression is expected");
         }
 
+        // Check reference bidirectional relationships
+        if ($reference->getRelationKind() == ReferenceRelationship::Normal && !is_null($reference->getTarget())) {
+            IdmlParser::error($this, "Reference '{$this->getName()}' is part of a bidirectional relationship.\n".
+                "   Non-main side of the relationship cannot be initialized");
+        }
+
+        // Check right side of the initialization using the type of the reference
         $this->getExpression()->semanticCheck($reference->getType()->getClassifier());
 
         $this->setReference($reference);

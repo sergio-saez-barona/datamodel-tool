@@ -20,7 +20,9 @@ use ItiCps\Support\Facades\Log;
 /**
  * It represents a class instance without any particular initialization (EClass 'EClassValue').
  * 
- * It is appropriated for inline initialization
+ * It is appropriated for inline initialization, but in majority of the
+ * programming languages it will be needed to initialize the reference inside
+ * the constructor
  */
 class EClassValue extends EReferenceInlineValue
 {
