@@ -41,6 +41,14 @@ trait EAttributeOperations
         return $aliasedReference->getTypeClass()->findAttribute($this->getAliasField());
     }
 
+    public function generateText(): string {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
+
     /**
      * Operation semanticCheck
      */

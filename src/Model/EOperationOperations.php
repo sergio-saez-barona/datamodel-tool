@@ -31,6 +31,14 @@ trait EOperationOperations
 
     }
 
+    function generateText(bool $includeParameters): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
 
 }
 

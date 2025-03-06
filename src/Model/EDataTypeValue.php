@@ -98,11 +98,7 @@ class EDataTypeValue extends EAttributeSingleValue
      */
     function findInAttributeInits(string $eAttributeInitName): ?EAttributeInit
     {
-        if (array_key_exists($eAttributeInitName, $this->attributeInits_)) {
-            return $this->attributeInits_[$eAttributeInitName];
-        } else {
-            return null;
-        }
+        return $this->attributeInits_[$eAttributeInitName] ?? null;
     }
 
     /**
@@ -127,6 +123,14 @@ class EDataTypeValue extends EAttributeSingleValue
         } else {
             unset($this->attributeInits_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #attributeInits_
+     */
+    public function unsetAttributeInits(): void
+    {
+        $this->attributeInits_ = [];
     }
 
 }

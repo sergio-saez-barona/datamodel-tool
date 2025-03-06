@@ -146,11 +146,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     function findInImports(string $importSpecAlias): ?ImportSpec
     {
-        if (array_key_exists($importSpecAlias, $this->imports_)) {
-            return $this->imports_[$importSpecAlias];
-        } else {
-            return null;
-        }
+        return $this->imports_[$importSpecAlias] ?? null;
     }
 
     /**
@@ -178,6 +174,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     }
 
     /**
+     * Clears the list of references in map #imports_
+     */
+    public function unsetImports(): void
+    {
+        $this->imports_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #extensions_
      * @return ExtensionSpec[]
      */
@@ -192,11 +196,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     function findInExtensions(string $extensionSpecName): ?ExtensionSpec
     {
-        if (array_key_exists($extensionSpecName, $this->extensions_)) {
-            return $this->extensions_[$extensionSpecName];
-        } else {
-            return null;
-        }
+        return $this->extensions_[$extensionSpecName] ?? null;
     }
 
     /**
@@ -224,6 +224,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     }
 
     /**
+     * Clears the list of references in map #extensions_
+     */
+    public function unsetExtensions(): void
+    {
+        $this->extensions_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #loadedPackages_
      * @return EPackage[]
      */
@@ -238,11 +246,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     function findInLoadedPackages(string $ePackageName): ?EPackage
     {
-        if (array_key_exists($ePackageName, $this->loadedPackages_)) {
-            return $this->loadedPackages_[$ePackageName];
-        } else {
-            return null;
-        }
+        return $this->loadedPackages_[$ePackageName] ?? null;
     }
 
     /**
@@ -270,6 +274,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     }
 
     /**
+     * Clears the list of references in map #loadedPackages_
+     */
+    public function unsetLoadedPackages(): void
+    {
+        $this->loadedPackages_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #importedTypes_
      * @return EClassifier[]
      */
@@ -284,11 +296,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     function findInImportedTypes(string $eClassifierName): ?EClassifier
     {
-        if (array_key_exists($eClassifierName, $this->importedTypes_)) {
-            return $this->importedTypes_[$eClassifierName];
-        } else {
-            return null;
-        }
+        return $this->importedTypes_[$eClassifierName] ?? null;
     }
 
     /**
@@ -313,6 +321,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
         } else {
             unset($this->importedTypes_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #importedTypes_
+     */
+    public function unsetImportedTypes(): void
+    {
+        $this->importedTypes_ = [];
     }
 
     /**
@@ -341,6 +357,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
         if ($key !== false) {
             unset($this->usedTypes_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in list #usedTypes_
+     */
+    public function unsetUsedTypes(): void
+    {
+        $this->usedTypes_ = [];
     }
 
     /**

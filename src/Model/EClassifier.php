@@ -57,6 +57,12 @@ abstract class EClassifier extends EModelElement
      */
     abstract function semanticCheck(): void;
 
+    /**
+     * Operation generateText
+     * @return string
+     */
+    abstract function generateText(bool $includeMembers): string;
+
 
     /* -- Methods -- */
 

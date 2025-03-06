@@ -122,11 +122,7 @@ class EDataType extends EClassifier
      */
     function findInAttributes(string $eAttributeName): ?EAttribute
     {
-        if (array_key_exists($eAttributeName, $this->attributes_)) {
-            return $this->attributes_[$eAttributeName];
-        } else {
-            return null;
-        }
+        return $this->attributes_[$eAttributeName] ?? null;
     }
 
     /**
@@ -158,6 +154,14 @@ class EDataType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #attributes_
+     */
+    public function unsetAttributes(): void
+    {
+        $this->attributes_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #operations_
      * @return EOperation[]
      */
@@ -172,11 +176,7 @@ class EDataType extends EClassifier
      */
     function findInOperations(string $eOperationName): ?EOperation
     {
-        if (array_key_exists($eOperationName, $this->operations_)) {
-            return $this->operations_[$eOperationName];
-        } else {
-            return null;
-        }
+        return $this->operations_[$eOperationName] ?? null;
     }
 
     /**
@@ -208,6 +208,14 @@ class EDataType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #operations_
+     */
+    public function unsetOperations(): void
+    {
+        $this->operations_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #attributeInits_
      * @return EAttributeInit[]
      */
@@ -222,11 +230,7 @@ class EDataType extends EClassifier
      */
     function findInAttributeInits(string $eAttributeInitName): ?EAttributeInit
     {
-        if (array_key_exists($eAttributeInitName, $this->attributeInits_)) {
-            return $this->attributeInits_[$eAttributeInitName];
-        } else {
-            return null;
-        }
+        return $this->attributeInits_[$eAttributeInitName] ?? null;
     }
 
     /**
@@ -255,6 +259,14 @@ class EDataType extends EClassifier
         } else {
             unset($this->attributeInits_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #attributeInits_
+     */
+    public function unsetAttributeInits(): void
+    {
+        $this->attributeInits_ = [];
     }
 
 }

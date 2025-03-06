@@ -144,11 +144,7 @@ class EObjectValue extends EReferenceExpression
      */
     function findInAttributeInits(string $eAttributeInitName): ?EAttributeInit
     {
-        if (array_key_exists($eAttributeInitName, $this->attributeInits_)) {
-            return $this->attributeInits_[$eAttributeInitName];
-        } else {
-            return null;
-        }
+        return $this->attributeInits_[$eAttributeInitName] ?? null;
     }
 
     /**
@@ -176,6 +172,14 @@ class EObjectValue extends EReferenceExpression
     }
 
     /**
+     * Clears the list of references in map #attributeInits_
+     */
+    public function unsetAttributeInits(): void
+    {
+        $this->attributeInits_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #referenceInits_
      * @return EReferenceInit[]
      */
@@ -190,11 +194,7 @@ class EObjectValue extends EReferenceExpression
      */
     function findInReferenceInits(string $eReferenceInitName): ?EReferenceInit
     {
-        if (array_key_exists($eReferenceInitName, $this->referenceInits_)) {
-            return $this->referenceInits_[$eReferenceInitName];
-        } else {
-            return null;
-        }
+        return $this->referenceInits_[$eReferenceInitName] ?? null;
     }
 
     /**
@@ -219,6 +219,14 @@ class EObjectValue extends EReferenceExpression
         } else {
             unset($this->referenceInits_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #referenceInits_
+     */
+    public function unsetReferenceInits(): void
+    {
+        $this->referenceInits_ = [];
     }
 
 }

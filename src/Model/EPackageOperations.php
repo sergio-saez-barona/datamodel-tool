@@ -59,5 +59,14 @@ trait EPackageOperations
         Log::info("... package '{$this->getFullName()}' OK!");
     }
 
+    function generateText(bool $includeMembers): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
+
 }
 

@@ -30,6 +30,14 @@ trait EBasicTypeOperations
         /* To be implemented */
     }
 
+    function generateText(bool $includeMembers): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
 
 }
 

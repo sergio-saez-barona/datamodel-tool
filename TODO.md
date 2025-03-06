@@ -6,9 +6,9 @@ Este *flag* está relacionado con la cualidad de no ser transferible o serializa
 
 ### Soporte a paquetes `transient`
 
-Indica que todos los tipos del paqute son `transient`
+Indica que todos los tipos del paquete son `transient`
 
-[ ] Poder especificar que el paquete es `transient`. 
+[X] Poder especificar que el paquete es `transient`. 
 
 ### Soporte a tipos `transient`
 
@@ -16,17 +16,16 @@ Indica que ese tipo no se puede transmitir.
   
 [ ] No se genera código para su serialización. 
 
-[ ] Si el paquete que lo contiene es `transient` no será necesario especificar que el tipo es `transient`.
+[X] Si el paquete que lo contiene es `transient` no será necesario especificar que el tipo es `transient`.
 
-[ ] Las clases pueden ser `transient` de forma explicita o por heredar de una clase `transient`. 
+[ ] Las clases pueden ser `transient` de forma explícita o por heredar de una clase `transient`. 
 
 ### Soporte a miembros `transient`
 
 [ ] Un atributo o referencia `transient` no se serializará. 
   
-[ ] Los atributos y referencias de un tipo `transient` deberán ser `transient` a su vez para indicar que no se pueden transferir/serializar.
-
-[ ] Si el tipo que lo contiene es `transient` o no serializable no será necesario especificar que el atributo o referencia es `transient`.
+[?] Los atributos y referencias de un tipo `transient` deberán ser `transient` a su vez para indicar que no se pueden transferir/serializar.
+[?] Si el tipo que lo contiene es `transient` o no serializable no será necesario especificar que el atributo o referencia es `transient`.
 
 [ ] Sólo los miembros `transient` pueden ser `readonly` o `readwrite`. Todos los miembros serializables deben poderse leer y escribir mediante los métodos oportunos.
 

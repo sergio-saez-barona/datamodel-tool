@@ -91,11 +91,7 @@ class EAnnotation extends ENamedElement
      */
     function findInDetails(string $eDetailKey): ?EDetail
     {
-        if (array_key_exists($eDetailKey, $this->details_)) {
-            return $this->details_[$eDetailKey];
-        } else {
-            return null;
-        }
+        return $this->details_[$eDetailKey] ?? null;
     }
 
     /**
@@ -120,6 +116,14 @@ class EAnnotation extends ENamedElement
         } else {
             unset($this->details_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #details_
+     */
+    public function unsetDetails(): void
+    {
+        $this->details_ = [];
     }
 
 }

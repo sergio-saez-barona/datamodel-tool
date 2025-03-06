@@ -67,9 +67,6 @@ class IdmlParser extends Parser
 
     private string $lastDocString = "";
 
-    private ?EClassifier $currentClassifier;
-    private ?EStructuralElement $currentMember;
-
     /**
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
      */
@@ -181,15 +178,14 @@ class IdmlParser extends Parser
         $this->checkEntity("package", $package, $package->getName(), $import, "imported file");
     }
 
-    protected function beginRuleClassTypeSpec(EClassType $classType): void
-    {
-        $this->currentClassifier = $classType;
-    }
-
     protected function endRuleClassTypeDef(EClassType $classType): void
     {
         $importedType = $this->getESpecification()->findInImportedTypes($classType->getName());
         $this->checkEntity("class", $classType, $classType->getName(), $importedType, "imported type");
+
+        if ($this->getCurrentPackage()->isTransient()) {
+            $classType->setTransient(true);
+        }
 
         if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
             // Non transient class always extend EClass type
@@ -202,39 +198,18 @@ class IdmlParser extends Parser
         }
     }
 
-    protected function beginRuleDataTypeSpec(EDataType $dataType): void
+    protected function endRuleAttributeDef(EAttribute $attribute): void
     {
-        $this->currentClassifier = $dataType;
+        if ($this->getCurrentPackage()->isTransient()) {
+            $attribute->setTransient(true);
+        }
     }
 
-    protected function beginRuleBasicTypeSpec(EBasicType $basicType): void
+    protected function endRuleReferenceDef(EReference $reference): void
     {
-        $this->currentClassifier = $basicType;
-    }
-
-    protected function beginRuleEnumTypeSpec(EEnumType $enumType): void
-    {
-        $this->currentClassifier = $enumType;
-    }
-
-    protected function beginRuleAttributeSpec(EAttribute $attribute): void
-    {
-        $this->currentMember = $attribute;
-    }
-
-    protected function endRuleAttributeSpec(EAttribute $attribute): void
-    {
-        $this->currentMember = null;
-    }
-
-    protected function beginRuleReferenceSpec(EReference $reference): void
-    {
-        $this->currentMember = $reference;
-    }
-
-    protected function endRuleReferenceSpec(EReference $reference): void
-    {
-        $this->currentMember = null;
+        if ($this->getCurrentPackage()->isTransient()) {
+            $reference->setTransient(true);
+        }
     }
 
     protected function endRuleIdentifierLiteralValue(ELiteralValue $literalValue): void
@@ -520,7 +495,7 @@ class IdmlParser extends Parser
 
         if (!empty($usedIndex)) {
             /* Current member is only set in references and attributes */
-            if (is_null($this->currentMember)) {
+            if (is_null($this->getCurrentAttribute()) && is_null($this->getCurrentReference())) {
                 $this->semanticError($mapCardinality,
                     "Map index specification is not allowed outside attribute or reference definition");
             }

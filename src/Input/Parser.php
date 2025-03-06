@@ -67,6 +67,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /**** PARSER MEMBERS **********************/
 
     protected ?ESpecification $eSpecification = null;
+    protected ?EPackage $currentPackage = null;
+    protected ?EClassifier $currentClassifier = null;
+    protected ?EAttribute $currentAttribute = null;
+    protected ?EReference $currentReference = null;
+    protected ?EOperation $currentOperation = null;
     private ?ModelFactory $factory =  null;
 
     /**** MAIN RULE ***************************/
@@ -87,9 +92,59 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         return $this->eSpecification;
     }
 
-    protected function setESpecification(ESpecification $_eSpecification): void
+    protected function setESpecification(?ESpecification $_eSpecification): void
     {
         $this->eSpecification = $_eSpecification;
+    }
+
+    public function getCurrentPackage(): ?EPackage
+    {
+        return $this->currentPackage;
+    }
+
+    protected function setCurrentPackage(?EPackage $_currentPackage): void
+    {
+        $this->currentPackage = $_currentPackage;
+    }
+
+    public function getCurrentClassifier(): ?EClassifier
+    {
+        return $this->currentClassifier;
+    }
+
+    protected function setCurrentClassifier(?EClassifier $_currentClassifier): void
+    {
+        $this->currentClassifier = $_currentClassifier;
+    }
+
+    public function getCurrentAttribute(): ?EAttribute
+    {
+        return $this->currentAttribute;
+    }
+
+    protected function setCurrentAttribute(?EAttribute $_currentAttribute): void
+    {
+        $this->currentAttribute = $_currentAttribute;
+    }
+
+    public function getCurrentReference(): ?EReference
+    {
+        return $this->currentReference;
+    }
+
+    protected function setCurrentReference(?EReference $_currentReference): void
+    {
+        $this->currentReference = $_currentReference;
+    }
+
+    public function getCurrentOperation(): ?EOperation
+    {
+        return $this->currentOperation;
+    }
+
+    protected function setCurrentOperation(?EOperation $_currentOperation): void
+    {
+        $this->currentOperation = $_currentOperation;
     }
 
     public function getModelFactory(): ModelFactory
@@ -164,7 +219,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_importSpec = $this->createObject(ModelObject::ImportSpec);
-
         $this->beginRule(Rules::IMPORT_SPEC, $_importSpec, "ImportSpec", true);
 
         $stream->expect(Token::IDENT, Keywords::K_IMPORT);
@@ -194,7 +248,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_extensionSpec = $this->createObject(ModelObject::ExtensionSpec);
-
         $this->beginRule(Rules::EXTENSION_SPEC, $_extensionSpec, "ExtensionSpec", true);
 
         $stream->expect(Token::IDENT, Keywords::K_EXTENSION);
@@ -224,6 +277,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_ePackage = $this->createObject(ModelObject::EPackage);
+        $this->setCurrentPackage($_ePackage);
 
         $this->beginRule(Rules::PACKAGE_SPEC, $_ePackage, "EPackage", true);
 
@@ -238,6 +292,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream->expect(Token::SYMBOL, '}');
 
         $this->endRule(Rules::PACKAGE_SPEC, $_ePackage, "EPackage", true);
+        $this->setCurrentPackage(null);
 
         return $_ePackage;
     }
@@ -245,7 +300,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * package_def ::=
-     *     "package" package_ns name=IDENT .
+     *     "package" package_ns name=IDENT [ package_flags ] .
      */
     private function parsePackageDef(EPackage $_ePackage): void
     {
@@ -259,6 +314,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $_name = $stream->expect(Token::IDENT)->value;
         $_ePackage->setName($_name);
+
+        if ($stream->test(Token::IDENT, Keywords::K_IS)) {
+            $this->parsePackageFlags($_ePackage);
+        }
 
         $this->endRule(Rules::PACKAGE_DEF, $_ePackage, "EPackage", false);
     }
@@ -282,6 +341,41 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         }
 
         $this->endRule(Rules::PACKAGE_NS, $_ePackage, "EPackage", false);
+    }
+
+    /*
+     * @rule:
+     * package_flags ::=
+     *     "is" package_options .
+     */
+    private function parsePackageFlags(EPackage $_ePackage): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::PACKAGE_FLAGS, $_ePackage, "EPackage", false);
+
+        $stream->expect(Token::IDENT, Keywords::K_IS);
+
+        $this->parsePackageOptions($_ePackage);
+
+        $this->endRule(Rules::PACKAGE_FLAGS, $_ePackage, "EPackage", false);
+    }
+
+    /*
+     * @rule:
+     * package_options ::=
+     *     transient=is_transient .
+     */
+    private function parsePackageOptions(EPackage $_ePackage): void
+    {
+        $stream = $this->getStream();
+
+        $this->beginRule(Rules::PACKAGE_OPTIONS, $_ePackage, "EPackage", false);
+
+        $_transient = $this->parseIsTransient();
+        $_ePackage->setTransient($_transient);
+
+        $this->endRule(Rules::PACKAGE_OPTIONS, $_ePackage, "EPackage", false);
     }
 
     /*
@@ -318,6 +412,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eClassifier = null;
+        $this->setCurrentClassifier($_eClassifier);
 
         $this->beginRule(Rules::PACKAGE_TYPE_ELEMENT, $_eClassifier, "EClassifier", false);
 
@@ -361,6 +456,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eClassType = $this->createObject(ModelObject::EClassType);
+        $this->setCurrentClassifier($_eClassType);
 
         $this->beginRule(Rules::CLASS_TYPE_SPEC, $_eClassType, "EClassType", true);
 
@@ -815,6 +911,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttribute = $this->createObject(ModelObject::EAttribute);
+        $this->setCurrentAttribute($_eAttribute);
 
         $this->beginRule(Rules::ATTRIBUTE_SPEC, $_eAttribute, "EAttribute", true);
 
@@ -823,6 +920,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseAnnotationsList($_eAttribute);
 
         $this->endRule(Rules::ATTRIBUTE_SPEC, $_eAttribute, "EAttribute", true);
+        $this->setCurrentAttribute(null);
 
         return $_eAttribute;
     }
@@ -1001,6 +1099,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReference = $this->createObject(ModelObject::EReference);
+        $this->setCurrentReference($_eReference);
 
         $this->beginRule(Rules::REFERENCE_SPEC, $_eReference, "EReference", true);
 
@@ -1009,6 +1108,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseAnnotationsList($_eReference);
 
         $this->endRule(Rules::REFERENCE_SPEC, $_eReference, "EReference", true);
+        $this->setCurrentReference(null);
 
         return $_eReference;
     }
@@ -1232,7 +1332,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_referenceResolutionKind = ReferenceResolution::Immediate;
-
         $this->beginRule(Rules::REFERENCE_RESOLUTION_KIND, null, "int", false);
 
         if ($stream->test(Token::IDENT)) {
@@ -1287,6 +1386,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eOperation = $this->createObject(ModelObject::EOperation);
+        $this->setCurrentOperation($_eOperation);
 
         $this->beginRule(Rules::OPERATION_SPEC, $_eOperation, "EOperation", true);
 
@@ -1295,6 +1395,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseAnnotationsList($_eOperation);
 
         $this->endRule(Rules::OPERATION_SPEC, $_eOperation, "EOperation", true);
+        $this->setCurrentOperation(null);
 
         return $_eOperation;
     }
@@ -1389,7 +1490,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eParameter = $this->createObject(ModelObject::EParameter);
-
         $this->beginRule(Rules::PARAMETER_SPEC, $_eParameter, "EParameter", true);
 
         if ((($stream->test(Token::IDENT, Keywords::K_IN) and $stream->test(Token::IDENT, null, 1)) or
@@ -1594,6 +1694,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eInterfaceType = $this->createObject(ModelObject::EInterfaceType);
+        $this->setCurrentClassifier($_eInterfaceType);
 
         $this->beginRule(Rules::INTERFACE_SPEC, $_eInterfaceType, "EInterfaceType", true);
 
@@ -1711,6 +1812,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eOperation = $this->createObject(ModelObject::EOperation);
+        $this->setCurrentOperation($_eOperation);
 
         $this->beginRule(Rules::INTERFACE_OPERATION_SPEC, $_eOperation, "EOperation", true);
 
@@ -1719,6 +1821,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseAnnotationsList($_eOperation);
 
         $this->endRule(Rules::INTERFACE_OPERATION_SPEC, $_eOperation, "EOperation", true);
+        $this->setCurrentOperation(null);
 
         return $_eOperation;
     }
@@ -1749,6 +1852,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eDataType = $this->createObject(ModelObject::EDataType);
+        $this->setCurrentClassifier($_eDataType);
 
         $this->beginRule(Rules::DATA_TYPE_SPEC, $_eDataType, "EDataType", true);
 
@@ -1899,6 +2003,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eBasicType = $this->createObject(ModelObject::EBasicType);
+        $this->setCurrentClassifier($_eBasicType);
 
         $this->beginRule(Rules::BASIC_TYPE_SPEC, $_eBasicType, "EBasicType", true);
 
@@ -1970,7 +2075,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eNativeRepresentation = $this->createObject(ModelObject::ENativeRepresentation);
-
         $this->beginRule(Rules::NATIVE_REPRESENTATION_SPEC, $_eNativeRepresentation, "ENativeRepresentation", true);
 
         $this->parseNativeRepresentationDef($_eNativeRepresentation);
@@ -2048,7 +2152,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_nativeRepresentationFlags = NativeKind::Normal;
-
         $this->beginRule(Rules::NATIVE_REPRESENTATION_FLAGS, null, "int", false);
 
         $stream->expect(Token::IDENT, Keywords::K_IS);
@@ -2111,6 +2214,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eEnumType = $this->createObject(ModelObject::EEnumType);
+        $this->setCurrentClassifier($_eEnumType);
 
         $this->beginRule(Rules::ENUM_TYPE_SPEC, $_eEnumType, "EEnumType", true);
 
@@ -2192,7 +2296,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eEnumLiteral = $this->createObject(ModelObject::EEnumLiteral);
-
         $this->beginRule(Rules::ENUM_LITERAL_SPEC, $_eEnumLiteral, "EEnumLiteral", true);
 
         $this->parseEnumLiteralElement($_eEnumLiteral);
@@ -2269,7 +2372,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttributeInit = $this->createObject(ModelObject::EAttributeInit);
-
         $this->beginRule(Rules::ATTRIBUTE_INIT, $_eAttributeInit, "EAttributeInit", true);
 
         $_name = $stream->expect(Token::IDENT)->value;
@@ -2295,7 +2397,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttributeValue = $this->createObject(ModelObject::EAttributeValue);
-
         $this->beginRule(Rules::ATTRIBUTE_INLINE_VALUE, $_eAttributeValue, "EAttributeValue", true);
 
         $stream->expect(Token::SYMBOL, '=');
@@ -2321,7 +2422,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttributeExpression = null;
-
         $this->beginRule(Rules::ATTRIBUTE_EXPRESSION, $_eAttributeExpression, "EAttributeExpression", false);
 
         switch ($stream->current()->type) {
@@ -2366,7 +2466,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttributeInlineValue = null;
-
         $this->beginRule(Rules::ATTRIBUTE_INLINE_EXPRESSION, $_eAttributeInlineValue, "EAttributeInlineValue", false);
 
         switch ($stream->current()->type) {
@@ -2405,7 +2504,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eLiteralValue = $this->createObject(ModelObject::ELiteralValue);
-
         $this->beginRule(Rules::LITERAL_VALUE, $_eLiteralValue, "ELiteralValue", true);
 
         switch ($stream->current()->type) {
@@ -2508,7 +2606,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eTypeExpressionValue = $this->createObject(ModelObject::ETypeExpressionValue);
-
         $this->beginRule(Rules::TYPE_EXPRESSION_VALUE, $_eTypeExpressionValue, "ETypeExpressionValue", true);
 
         $stream->expect(Token::SYMBOL, '@');
@@ -2531,7 +2628,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eDataTypeValue = $this->createObject(ModelObject::EDataTypeValue);
-
         $this->beginRule(Rules::DATA_TYPE_VALUE, $_eDataTypeValue, "EDataTypeValue", true);
 
         $stream->expect(Token::SYMBOL, '{');
@@ -2570,7 +2666,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAttributeListValue = $this->createObject(ModelObject::EAttributeListValue);
-
         $this->beginRule(Rules::ATTRIBUTE_LIST_VALUE, $_eAttributeListValue, "EAttributeListValue", true);
 
         if ($stream->test(Token::SYMBOL, '[')) {
@@ -2634,7 +2729,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReferenceInit = $this->createObject(ModelObject::EReferenceInit);
-
         $this->beginRule(Rules::REFERENCE_INIT, $_eReferenceInit, "EReferenceInit", true);
 
         $_name = $stream->expect(Token::IDENT)->value;
@@ -2660,7 +2754,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReferenceValue = $this->createObject(ModelObject::EReferenceValue);
-
         $this->beginRule(Rules::REFERENCE_INLINE_VALUE, $_eReferenceValue, "EReferenceValue", true);
 
         $stream->expect(Token::SYMBOL, '<-');
@@ -2684,7 +2777,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReferenceExpression = null;
-
         $this->beginRule(Rules::REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
 
         switch ($stream->current()->type) {
@@ -2717,7 +2809,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReferenceExpression = null;
-
         $this->beginRule(Rules::INLINE_REFERENCE_EXPRESSION, $_eReferenceExpression, "EReferenceExpression", false);
 
         $_eReferenceExpression = $this->parseClassValue();
@@ -2737,7 +2828,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eClassValue = $this->createObject(ModelObject::EClassValue);
-
         $this->beginRule(Rules::CLASS_VALUE, $_eClassValue, "EClassValue", true);
 
         $_type = $this->parseTypeReference();
@@ -2758,7 +2848,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eObjectValue = $this->createObject(ModelObject::EObjectValue);
-
         $this->beginRule(Rules::OBJECT_VALUE, $_eObjectValue, "EObjectValue", true);
 
         $_type = $this->parseTypeReference();
@@ -2835,7 +2924,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eReferenceListValue = $this->createObject(ModelObject::EReferenceListValue);
-
         $this->beginRule(Rules::REFERENCE_LIST_VALUE, $_eReferenceListValue, "EReferenceListValue", true);
 
         $stream->expect(Token::SYMBOL, '[');
@@ -2890,7 +2978,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eAnnotation = $this->createObject(ModelObject::EAnnotation);
-
         $this->beginRule(Rules::ANNOTATION_SPEC, $_eAnnotation, "EAnnotation", true);
 
         $stream->expect(Token::IDENT, Keywords::K_WITH);
@@ -2961,7 +3048,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eDetail = $this->createObject(ModelObject::EDetail);
-
         $this->beginRule(Rules::DETAIL_SPEC, $_eDetail, "EDetail", true);
 
         $_key = $stream->expect(Token::IDENT)->value;
@@ -2998,7 +3084,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_elementCardinality = null;
-
         $this->beginRule(Rules::CARDINALITY_SPEC, $_elementCardinality, "ElementCardinality", false);
 
         if ($stream->test(Token::SYMBOL, ['?', '[', '{'])) {
@@ -3030,7 +3115,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_singleCardinality = $this->createObject(ModelObject::SingleCardinality);
-
         $this->beginRule(Rules::SINGLE_SPEC, $_singleCardinality, "SingleCardinality", true);
 
         if ($stream->test(Token::SYMBOL, '?')) {
@@ -3053,7 +3137,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isRequired = false;
-
         $this->beginRule(Rules::IS_REQUIRED, null, "bool", false);
 
         $stream->expect(Token::SYMBOL, '?');
@@ -3074,7 +3157,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_elementCardinality = null;
-
         $this->beginRule(Rules::MULTIPLE_SPEC, $_elementCardinality, "ElementCardinality", false);
 
         if ($stream->test(Token::SYMBOL)) {
@@ -3107,7 +3189,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_arrayCardinality = $this->createObject(ModelObject::ArrayCardinality);
-
         $this->beginRule(Rules::ARRAY_SPEC, $_arrayCardinality, "ArrayCardinality", true);
 
         $stream->expect(Token::SYMBOL, '[');
@@ -3160,7 +3241,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_mapCardinality = $this->createObject(ModelObject::MapCardinality);
-
         $this->beginRule(Rules::MAP_SPEC, $_mapCardinality, "MapCardinality", true);
 
         $stream->expect(Token::SYMBOL, '{');
@@ -3209,7 +3289,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_eTypeReference = $this->createObject(ModelObject::ETypeReference);
-
         $this->beginRule(Rules::TYPE_REFERENCE, $_eTypeReference, "ETypeReference", true);
 
         $this->parseElementReference($_eTypeReference);
@@ -3297,7 +3376,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isAbstract = true;
-
         $this->beginRule(Rules::IS_ABSTRACT, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_ABSTRACT);
@@ -3317,7 +3395,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isFinal = true;
-
         $this->beginRule(Rules::IS_FINAL, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_FINAL);
@@ -3337,7 +3414,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isTransient = true;
-
         $this->beginRule(Rules::IS_TRANSIENT, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_TRANSIENT);
@@ -3357,7 +3433,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isSingleton = true;
-
         $this->beginRule(Rules::IS_SINGLETON, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_SINGLETON);
@@ -3377,7 +3452,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isDerived = true;
-
         $this->beginRule(Rules::IS_DERIVED, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_DERIVED);
@@ -3397,7 +3471,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isRefinement = true;
-
         $this->beginRule(Rules::IS_REFINEMENT, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_REFINES);
@@ -3417,7 +3490,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isAlias = true;
-
         $this->beginRule(Rules::IS_ALIAS, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_ALIAS);
@@ -3437,7 +3509,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isStatic = true;
-
         $this->beginRule(Rules::IS_STATIC, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_STATIC);
@@ -3457,7 +3528,6 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $stream = $this->getStream();
 
         $_isVirtual = true;
-
         $this->beginRule(Rules::IS_VIRTUAL, null, "bool", false);
 
         $stream->expect(Token::IDENT, Keywords::K_VIRTUAL);

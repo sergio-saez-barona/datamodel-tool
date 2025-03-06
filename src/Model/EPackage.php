@@ -32,6 +32,11 @@ class EPackage extends ENamedElement
      * @var string[] $parents_
      */
     private array $parents_ = [];
+    /**
+     * Attribute #transient_ (cardinality 1)
+     * @var bool $transient_
+     */
+    private bool $transient_ = false;
 
     /* References */
 
@@ -95,13 +100,37 @@ class EPackage extends ENamedElement
         return $this->parents_;
     }
 
-
     /**
      * Adds an element to the list of values in attribute #parents_
      */
     public function addToParents(string $eString): void
     {
         $this->parents_[] = $eString;
+    }
+
+    /**
+     * Clears the list of values in attribute #parents_
+     */
+    public function unsetParents(): void
+    {
+        $this->parents_ = [];
+    }
+
+    /**
+     * Returns attribute #transient_
+     * @return bool
+     */
+    public function isTransient(): bool
+    {
+        return $this->transient_;
+    }
+
+    /**
+     * Sets attribute #transient_
+     */
+    public function setTransient($valTransient): void
+    {
+        $this->transient_ = $valTransient;
     }
 
     /* Reference management methods */
@@ -121,11 +150,7 @@ class EPackage extends ENamedElement
      */
     function findInTypes(string $eClassifierName): ?EClassifier
     {
-        if (array_key_exists($eClassifierName, $this->types_)) {
-            return $this->types_[$eClassifierName];
-        } else {
-            return null;
-        }
+        return $this->types_[$eClassifierName] ?? null;
     }
 
     /**
@@ -154,6 +179,14 @@ class EPackage extends ENamedElement
         } else {
             unset($this->types_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #types_
+     */
+    public function unsetTypes(): void
+    {
+        $this->types_ = [];
     }
 
 }

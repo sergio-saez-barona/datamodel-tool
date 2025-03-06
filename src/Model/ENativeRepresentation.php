@@ -136,13 +136,20 @@ class ENativeRepresentation extends EModelElement
         return $this->requiredUrls_;
     }
 
-
     /**
      * Adds an element to the list of values in attribute #requiredUrls_
      */
     public function addToRequiredUrls(string $eString): void
     {
         $this->requiredUrls_[] = $eString;
+    }
+
+    /**
+     * Clears the list of values in attribute #requiredUrls_
+     */
+    public function unsetRequiredUrls(): void
+    {
+        $this->requiredUrls_ = [];
     }
 
     /* Reference management methods */

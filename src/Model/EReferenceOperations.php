@@ -42,6 +42,15 @@ trait EReferenceOperations
         return $this->getContainerClass()->findReference($this->getRefinedReference());
     }
 
+    public function generateText(): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
+
     /**
      * Operation semanticCheck
      */

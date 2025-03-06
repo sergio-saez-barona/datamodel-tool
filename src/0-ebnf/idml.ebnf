@@ -14,19 +14,25 @@ extension_spec<> ::=
 -- Package Spec
 -------------------------------
 
-package_spec<e_package> ::=
+package_spec<$current_package? e_package> ::=
     package_def '{' { package_element }+ '}' .
 
 package_def<&e_package> ::=
-    "package" package_ns name= IDENT .
+    "package" package_ns name= IDENT [ package_flags ] .
 
 package_ns<&e_package> ::=
     { parent=+ IDENT '.' }* .
 
+package_flags<&e_package> ::=
+    "is" package_options .
+
+package_options<&e_package> ::=
+    transient= is_transient .
+
 package_element<&e_package> ::=
     type=?name+ package_type_element .
 
-package_type_element<!e_classifier> ::=
+package_type_element<$current_classifier !e_classifier> ::=
     e_classifier= class_type_spec |
     e_classifier= interface_spec |
     e_classifier= data_type_spec |
@@ -37,7 +43,7 @@ package_type_element<!e_classifier> ::=
 -- Class Spec
 -------------------------------
 
-class_type_spec<e_class_type> ::=
+class_type_spec<$current_classifier e_class_type> ::=
     class_type_def annotations_list ( '{' { class_type_element }* '}' | ';' ) .
 
 class_type_def<&e_class_type> ::=
@@ -91,7 +97,7 @@ structural_element_options<&e_structural_element> ::=
 --
 -- Attribute Spec
 --
-attribute_spec<e_attribute> ::=
+attribute_spec<$current_attribute? e_attribute> ::=
     attribute_def annotations_list .
 
 attribute_def<&e_attribute> ::=
@@ -114,7 +120,7 @@ alias_spec<&e_attribute> ::=
 --
 -- Reference Spec
 --
-reference_spec<e_reference> ::=
+reference_spec<$current_reference? e_reference> ::=
     reference_def annotations_list .
 
 reference_def<&e_reference> ::=
@@ -147,7 +153,7 @@ refinement_spec<&e_reference> ::=
 --
 -- Operation Spec
 --
-operation_spec<e_operation> ::=
+operation_spec<$current_operation? e_operation> ::=
     operation_def annotations_list .
 
 operation_def<&e_operation> ::=
@@ -182,7 +188,7 @@ extension_options<&e_operation> ::=
 -- Interface Spec
 -------------------------------
 
-interface_spec<e_interface_type> ::=
+interface_spec<$current_classifier e_interface_type> ::=
     interface_def annotations_list '{' { interface_element }* '}' .
 
 interface_def<&e_interface_type> ::=
@@ -198,7 +204,7 @@ interface_flags<&e_interface_type> ::=
 interface_element<&e_interface_type> ::=
     operation=?name+ interface_operation_spec ';' .
 
-interface_operation_spec<e_operation> ::=
+interface_operation_spec<$current_operation? e_operation> ::=
     interface_operation_def annotations_list .
 
     -- Interface operations does not allow options (abstract, ...) and are all public
@@ -209,7 +215,7 @@ interface_operation_def<&e_operation> ::=
 -- DataType Spec
 -------------------------------
 
-data_type_spec<e_data_type> ::=
+data_type_spec<$current_classifier e_data_type> ::=
     data_type_def annotations_list '{' { data_type_element }+ '}' .
 
 data_type_def<&e_data_type> ::=
@@ -229,7 +235,7 @@ data_type_member_init<&e_data_type> ::=
 -- BasicType Spec
 -------------------------------
 
-basic_type_spec<e_basic_type> ::=
+basic_type_spec<$current_classifier e_basic_type> ::=
     basic_type_def annotations_list '{' { basic_type_element }+ '}' .
 
 basic_type_def<&e_basic_type> ::=
@@ -260,7 +266,7 @@ native_representation_dependencies<&e_native_representation> ::=
 -- Enumeration Spec
 -------------------------------
 
-enum_type_spec<e_enum_type> ::=
+enum_type_spec<$current_classifier e_enum_type> ::=
     enum_def annotations_list '{' enum_element_list '}' .
 
 enum_def<&e_enum_type> ::=

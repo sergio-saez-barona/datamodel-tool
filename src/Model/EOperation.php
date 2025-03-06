@@ -188,11 +188,7 @@ class EOperation extends EMemberElement
      */
     function findInParameters(string $eParameterName): ?EParameter
     {
-        if (array_key_exists($eParameterName, $this->parameters_)) {
-            return $this->parameters_[$eParameterName];
-        } else {
-            return null;
-        }
+        return $this->parameters_[$eParameterName] ?? null;
     }
 
     /**
@@ -221,6 +217,14 @@ class EOperation extends EMemberElement
         } else {
             unset($this->parameters_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #parameters_
+     */
+    public function unsetParameters(): void
+    {
+        $this->parameters_ = [];
     }
 
 }

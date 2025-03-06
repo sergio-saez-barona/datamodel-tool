@@ -111,5 +111,13 @@ class EReferenceListValue extends EReferenceExpression
         }
     }
 
+    /**
+     * Clears the list of references in list #values_
+     */
+    public function unsetValues(): void
+    {
+        $this->values_ = [];
+    }
+
 }
 

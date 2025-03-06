@@ -158,11 +158,7 @@ class EInterfaceType extends EClassifier
      */
     function findInOperations(string $eOperationName): ?EOperation
     {
-        if (array_key_exists($eOperationName, $this->operations_)) {
-            return $this->operations_[$eOperationName];
-        } else {
-            return null;
-        }
+        return $this->operations_[$eOperationName] ?? null;
     }
 
     /**
@@ -191,6 +187,14 @@ class EInterfaceType extends EClassifier
         } else {
             unset($this->operations_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #operations_
+     */
+    public function unsetOperations(): void
+    {
+        $this->operations_ = [];
     }
 
 }

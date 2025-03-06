@@ -83,11 +83,7 @@ abstract class EModelElement extends ENamedElement
      */
     function findInAnnotations(string $eAnnotationName): ?EAnnotation
     {
-        if (array_key_exists($eAnnotationName, $this->annotations_)) {
-            return $this->annotations_[$eAnnotationName];
-        } else {
-            return null;
-        }
+        return $this->annotations_[$eAnnotationName] ?? null;
     }
 
     /**
@@ -112,6 +108,14 @@ abstract class EModelElement extends ENamedElement
         } else {
             unset($this->annotations_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #annotations_
+     */
+    public function unsetAnnotations(): void
+    {
+        $this->annotations_ = [];
     }
 
 }

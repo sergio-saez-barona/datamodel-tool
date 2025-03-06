@@ -30,6 +30,14 @@ trait EParameterOperations
         /* To be implemented */
     }
 
+    function generateText(): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
 
 }
 

@@ -40,5 +40,14 @@ trait EDataTypeOperations
         }
     }
 
+    function generateText(bool $includeMembers): string
+    {
+        $text = "";
+
+        // TODO: Implement generateText() method.
+
+        return $text;
+    }
+
 }
 

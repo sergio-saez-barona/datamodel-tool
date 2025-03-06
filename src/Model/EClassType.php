@@ -283,6 +283,14 @@ class EClassType extends EClassifier
     }
 
     /**
+     * Clears the list of references in list #interfaces_
+     */
+    public function unsetInterfaces(): void
+    {
+        $this->interfaces_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #attributes_
      * @return EAttribute[]
      */
@@ -297,11 +305,7 @@ class EClassType extends EClassifier
      */
     function findInAttributes(string $eAttributeName): ?EAttribute
     {
-        if (array_key_exists($eAttributeName, $this->attributes_)) {
-            return $this->attributes_[$eAttributeName];
-        } else {
-            return null;
-        }
+        return $this->attributes_[$eAttributeName] ?? null;
     }
 
     /**
@@ -333,6 +337,14 @@ class EClassType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #attributes_
+     */
+    public function unsetAttributes(): void
+    {
+        $this->attributes_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #references_
      * @return EReference[]
      */
@@ -347,11 +359,7 @@ class EClassType extends EClassifier
      */
     function findInReferences(string $eReferenceName): ?EReference
     {
-        if (array_key_exists($eReferenceName, $this->references_)) {
-            return $this->references_[$eReferenceName];
-        } else {
-            return null;
-        }
+        return $this->references_[$eReferenceName] ?? null;
     }
 
     /**
@@ -383,6 +391,14 @@ class EClassType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #references_
+     */
+    public function unsetReferences(): void
+    {
+        $this->references_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #operations_
      * @return EOperation[]
      */
@@ -397,11 +413,7 @@ class EClassType extends EClassifier
      */
     function findInOperations(string $eOperationName): ?EOperation
     {
-        if (array_key_exists($eOperationName, $this->operations_)) {
-            return $this->operations_[$eOperationName];
-        } else {
-            return null;
-        }
+        return $this->operations_[$eOperationName] ?? null;
     }
 
     /**
@@ -433,6 +445,14 @@ class EClassType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #operations_
+     */
+    public function unsetOperations(): void
+    {
+        $this->operations_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #attributeInits_
      * @return EAttributeInit[]
      */
@@ -447,11 +467,7 @@ class EClassType extends EClassifier
      */
     function findInAttributeInits(string $eAttributeInitName): ?EAttributeInit
     {
-        if (array_key_exists($eAttributeInitName, $this->attributeInits_)) {
-            return $this->attributeInits_[$eAttributeInitName];
-        } else {
-            return null;
-        }
+        return $this->attributeInits_[$eAttributeInitName] ?? null;
     }
 
     /**
@@ -483,6 +499,14 @@ class EClassType extends EClassifier
     }
 
     /**
+     * Clears the list of references in map #attributeInits_
+     */
+    public function unsetAttributeInits(): void
+    {
+        $this->attributeInits_ = [];
+    }
+
+    /**
      * It returns the map of references contained in #referenceInits_
      * @return EReferenceInit[]
      */
@@ -497,11 +521,7 @@ class EClassType extends EClassifier
      */
     function findInReferenceInits(string $eReferenceInitName): ?EReferenceInit
     {
-        if (array_key_exists($eReferenceInitName, $this->referenceInits_)) {
-            return $this->referenceInits_[$eReferenceInitName];
-        } else {
-            return null;
-        }
+        return $this->referenceInits_[$eReferenceInitName] ?? null;
     }
 
     /**
@@ -530,6 +550,14 @@ class EClassType extends EClassifier
         } else {
             unset($this->referenceInits_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #referenceInits_
+     */
+    public function unsetReferenceInits(): void
+    {
+        $this->referenceInits_ = [];
     }
 
 }

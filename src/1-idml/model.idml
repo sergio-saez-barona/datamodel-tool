@@ -31,6 +31,10 @@ package ItiCps.Idmt.Model
     class EPackage extends ENamedElement
         parents : EString *
 
+        # Options
+        transient : EBoolean
+            with eData::prefix = "is"
+
         # dot concatenated parents
         path : EString is readonly, derived
         # path plus name
@@ -46,6 +50,7 @@ package ItiCps.Idmt.Model
         kind : ClassifierKind
         package -> types : EPackage
 
+        # Options
         transient : EBoolean
             with eData::prefix = "is"
 
@@ -60,6 +65,7 @@ package ItiCps.Idmt.Model
         getDefaultValue(cardinality -> ElementCardinality) : EString
 
         semanticCheck () is abstract
+        generateText (includeMembers : EBoolean) : EString is abstract
 
     enum ClassifierKind
         "none" as "none"
@@ -104,6 +110,7 @@ package ItiCps.Idmt.Model
         findReference (name : EString) -> EReference ?
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     class EMemberElement extends ETypedElement is abstract
         visibility : Visibility = public
@@ -118,6 +125,7 @@ package ItiCps.Idmt.Model
             with eData::prefix = "is"
 
         permissionKind : Permission = ReadWrite
+        generateText () : EString is abstract
 
     class EAttribute extends EStructuralElement
         alias : EBoolean
@@ -134,6 +142,7 @@ package ItiCps.Idmt.Model
         findAliasedAttribute (aliasedReference -> EReference) -> EAttribute ?
 
         semanticCheck ()
+        generateText () : EString
 
     class EReference extends EStructuralElement
         # Options
@@ -155,6 +164,7 @@ package ItiCps.Idmt.Model
         findRefinedReference () -> EReference ?
 
         semanticCheck ()
+        generateText () : EString
 
     class EOperation extends EMemberElement
         # Options
@@ -170,6 +180,7 @@ package ItiCps.Idmt.Model
         parameters => operation : EParameter * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeParameters : EBoolean) : EString
 
     class EParameter extends ETypedElement
         operation -> parameters : EOperation
@@ -178,6 +189,7 @@ package ItiCps.Idmt.Model
         dataKind : DataKind
 
         semanticCheck ()
+        generateText () : EString
 
     ## EInterfaceType
     class EInterfaceType extends EClassifier
@@ -193,6 +205,7 @@ package ItiCps.Idmt.Model
         operations => container : EOperation * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     ## EDataType
     class EDataType extends EClassifier
@@ -205,6 +218,7 @@ package ItiCps.Idmt.Model
         attributeInits => container : EAttributeInit * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     ## EBasicType
     class EBasicType extends EClassifier
@@ -213,6 +227,7 @@ package ItiCps.Idmt.Model
         representations => ENativeRepresentation * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     class ENativeRepresentation extends EModelElement
         # lang = name
@@ -233,6 +248,7 @@ package ItiCps.Idmt.Model
         literals => EEnumLiteral * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     class EEnumLiteral extends ENamedElement
         label : EString

@@ -96,11 +96,7 @@ class EEnumType extends EClassifier
      */
     function findInLiterals(string $eEnumLiteralName): ?EEnumLiteral
     {
-        if (array_key_exists($eEnumLiteralName, $this->literals_)) {
-            return $this->literals_[$eEnumLiteralName];
-        } else {
-            return null;
-        }
+        return $this->literals_[$eEnumLiteralName] ?? null;
     }
 
     /**
@@ -125,6 +121,14 @@ class EEnumType extends EClassifier
         } else {
             unset($this->literals_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #literals_
+     */
+    public function unsetLiterals(): void
+    {
+        $this->literals_ = [];
     }
 
 }

@@ -96,11 +96,7 @@ class EBasicType extends EClassifier
      */
     function findInRepresentations(string $eNativeRepresentationName): ?ENativeRepresentation
     {
-        if (array_key_exists($eNativeRepresentationName, $this->representations_)) {
-            return $this->representations_[$eNativeRepresentationName];
-        } else {
-            return null;
-        }
+        return $this->representations_[$eNativeRepresentationName] ?? null;
     }
 
     /**
@@ -125,6 +121,14 @@ class EBasicType extends EClassifier
         } else {
             unset($this->representations_[$key]);
         }
+    }
+
+    /**
+     * Clears the list of references in map #representations_
+     */
+    public function unsetRepresentations(): void
+    {
+        $this->representations_ = [];
     }
 
 }

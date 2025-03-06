@@ -18,6 +18,8 @@ class Rules
     const PACKAGE_SPEC = 'PackageSpec';
     const PACKAGE_DEF = 'PackageDef';
     const PACKAGE_NS = 'PackageNs';
+    const PACKAGE_FLAGS = 'PackageFlags';
+    const PACKAGE_OPTIONS = 'PackageOptions';
     const PACKAGE_ELEMENT = 'PackageElement';
     const PACKAGE_TYPE_ELEMENT = 'PackageTypeElement';
     const CLASS_TYPE_SPEC = 'ClassTypeSpec';

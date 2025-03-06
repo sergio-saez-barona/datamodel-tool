@@ -43,6 +43,14 @@ abstract class EStructuralElement extends EMemberElement
      */
     private int $permissionKind_ = Permission::ReadWrite;
 
+    /* operations */
+
+    /**
+     * Operation generateText
+     * @return string
+     */
+    abstract function generateText(): string;
+
 
     /* -- Methods -- */
 
