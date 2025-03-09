@@ -92,7 +92,8 @@ class_type_member_init<&e_class_type> ::=
 
 structural_element_options<&e_structural_element> ::=
     transient= is_transient [ derived= is_derived ] [ permission_kind= permission_spec ] |
-    derived= is_derived [ permission_kind= permission_spec ] .
+    derived= is_derived [ permission_kind= permission_spec ] |
+    permission_kind= permission_spec .
 
 --
 -- Attribute Spec
@@ -107,8 +108,8 @@ attribute_element<&e_attribute> ::=
     name= IDENT ':' element_type .
 
 attribute_options<&e_attribute> ::=
-    attribute_flags [ alias_spec ] |
-    alias_spec .
+    alias_spec [ attribute_flags ] |
+    attribute_flags .
 
 attribute_flags<&e_attribute> ::=
     "is" ( visibility= visibility_kind [ structural_element_options ] |
@@ -135,8 +136,8 @@ relation_kind<int|reference_relationship> ::=
 reference_target<&e_reference> ::= target= IDENT ':' .
 
 reference_options<&e_reference> ::=
-    reference_flags [ refinement_spec ] |
-    refinement_spec .
+    refinement_spec [ reference_flags ] |
+    reference_flags .
 
 reference_flags<&e_reference> ::=
     "is" ( visibility_kind= visibility_kind [ structural_element_options ] |

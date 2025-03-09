@@ -112,7 +112,11 @@ trait PhpStructuralElementTrait
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $returnType = $classifier->getTypeString($returnCardinality, TypeUsage::Return);
+        $cardinality = clone $returnCardinality;
+        if ($this instanceof EReference and $this->isRefinement()) {
+            $cardinality->setRequired(false);
+        }
+        $returnType = $classifier->getTypeString($cardinality, TypeUsage::Return);
         $methodCode->setReturn($returnType);
     }
 

@@ -2,9 +2,12 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
-use ItiCps\Code\Core\View;
+use ItiCps\Code\Core\TextBlock;
+use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\EOperation;
+use ItiCps\Idmt\Model\TypeUsage;
 
 class PhpOperation extends EOperation implements CodeEntityInterface
 {
@@ -15,6 +18,37 @@ class PhpOperation extends EOperation implements CodeEntityInterface
 
     public function generateCode(): void
     {
+        /** @var TextBlock $traitcode */
+        if ($this->isAbstract()) {
+            $methods = CodeView::at("class.methods");
+        } else {
+            $methods = CodeView::at("trait.methods");
+        }
 
+        $methodCode = $methods->addMethod($this->getName());
+        $methodCode->setVisibility("public");
+
+        $returnType = $this->getType();
+        if (!is_null($returnType)) {
+            /** @var CodeClassifierInterface $classifier */
+            $classifier = $this->getType()->getClassifier();
+            $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
+            $methodCode->setReturn($returnType);
+        } else {
+            $methodCode->setReturn("void");
+        }
+
+        foreach ($this->getParameters() as $parameter) {
+            $classifier = $parameter->getType()->getClassifier();
+            $paramType = $classifier->getTypeString($parameter->getCardinality(), TypeUsage::Parameter,
+                $parameter->getDirection());
+            $methodCode->addParameter($parameter->getName(), $paramType);
+        }
+
+        if ($this->isAbstract()) {
+            $methodCode->setAbstract(true);
+        } else {
+            $methodCode->addCommentLine("TODO: To be implemented");
+        }
     }
 }

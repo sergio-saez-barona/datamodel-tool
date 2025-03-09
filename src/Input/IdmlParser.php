@@ -374,7 +374,9 @@ class IdmlParser extends Parser
 
     protected function checkEOperation(EOperation $eOperation): void
     {
-        $this->currentClassifier->setUserCode(true);
+        if (!$eOperation->isAbstract()) {
+            $this->currentClassifier->setUserCode(true);
+        }
     }
 
     protected function checkEParameter(EParameter $eParameter): void

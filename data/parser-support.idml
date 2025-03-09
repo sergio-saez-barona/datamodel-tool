@@ -1,0 +1,11 @@
+
+package ItiCps.Input.Parser {
+
+    // Base class
+    class ParserNode is transient {
+        tokenFilename : EString;
+        tokenLine : EInt;
+        tokenColumn : EInt;
+    }
+
+}

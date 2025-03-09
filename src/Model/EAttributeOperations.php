@@ -41,7 +41,8 @@ trait EAttributeOperations
         return $aliasedReference->getTypeClass()->findAttribute($this->getAliasField());
     }
 
-    public function generateText(): string {
+    public function generateText(): string
+    {
         $text = "";
 
         // TODO: Implement generateText() method.
@@ -118,7 +119,7 @@ trait EAttributeOperations
                     "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
             } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
                 IdmlParser::error($cardinality,
-                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != ". Std::EString .")");
+                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != " . Std::EString . ")");
             }
         }
 

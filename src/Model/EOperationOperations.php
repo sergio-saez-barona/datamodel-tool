@@ -27,7 +27,8 @@ trait EOperationOperations
      */
     function semanticCheck(): void
     {
-        Log::info("Operation '{$this->getName()}' ({$this->getType()->getLocalName()})");
+        // Log::info("Operation '{$this->getName()}' (" .
+        //    ($this->getType()?->getLocalName() ?? "void") . ")");
 
     }
 

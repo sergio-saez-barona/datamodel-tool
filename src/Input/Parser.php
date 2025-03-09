@@ -858,7 +858,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
      * @rule:
      * structural_element_options ::=
      *     transient=is_transient [ derived=is_derived ] [ permission_kind=permission_spec ]
-     *     | derived=is_derived [ permission_kind=permission_spec ] .
+     *     | derived=is_derived [ permission_kind=permission_spec ]
+     *     | permission_kind=permission_spec .
      */
     private function parseStructuralElementOptions(EStructuralElement $_eStructuralElement): void
     {
@@ -891,11 +892,16 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                         $_eStructuralElement->setPermissionKind($_permissionKind);
                     }
                     break;
+                case Keywords::K_READONLY:
+                case Keywords::K_WRITEONLY:
+                    $_permissionKind = $this->parsePermissionSpec();
+                    $_eStructuralElement->setPermissionKind($_permissionKind);
+                    break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'transient' | 'derived'");
+                    $stream->unexpectedToken($stream->current(), "'transient' | 'derived' | 'readonly' | 'writeonly'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'transient' | 'derived'");
+            $stream->unexpectedToken($stream->current(), "'transient' | 'derived' | 'readonly' | 'writeonly'");
         }
 
         $this->endRule(Rules::STRUCTURAL_ELEMENT_OPTIONS, $_eStructuralElement, "EStructuralElement", false);
@@ -940,28 +946,28 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseAttributeElement($_eAttribute);
 
         if ((($stream->test(Token::SYMBOL, '=')) or
-        ($stream->test(Token::IDENT, [Keywords::K_IS, Keywords::K_ALIAS])))) {
+        ($stream->test(Token::IDENT, [Keywords::K_ALIAS, Keywords::K_IS])))) {
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '=')) {
                         $_initValue = $this->parseAttributeInlineValue();
                         $_eAttribute->setInitValue($_initValue);
                     } else {
-                        $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
+                        $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
                     }
                     break;
                 case Token::IDENT:
                     switch ($stream->current()->value) {
-                        case Keywords::K_IS:
                         case Keywords::K_ALIAS:
+                        case Keywords::K_IS:
                             $this->parseAttributeOptions($_eAttribute);
                             break;
                         default:
-                            $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
+                            $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
+                    $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
             }
         }
 
@@ -992,8 +998,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * attribute_options ::=
-     *     attribute_flags [ alias_spec ]
-     *     | alias_spec .
+     *     alias_spec [ attribute_flags ]
+     *     | attribute_flags .
      */
     private function parseAttributeOptions(EAttribute $_eAttribute): void
     {
@@ -1003,21 +1009,21 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         if ($stream->test(Token::IDENT)) {
             switch ($stream->current()->value) {
-                case Keywords::K_IS:
-                    $this->parseAttributeFlags($_eAttribute);
-
-                    if ($stream->test(Token::IDENT, Keywords::K_ALIAS)) {
-                        $this->parseAliasSpec($_eAttribute);
-                    }
-                    break;
                 case Keywords::K_ALIAS:
                     $this->parseAliasSpec($_eAttribute);
+
+                    if ($stream->test(Token::IDENT, Keywords::K_IS)) {
+                        $this->parseAttributeFlags($_eAttribute);
+                    }
+                    break;
+                case Keywords::K_IS:
+                    $this->parseAttributeFlags($_eAttribute);
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'is' | 'alias'");
+                    $stream->unexpectedToken($stream->current(), "'alias' | 'is'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'is' | 'alias'");
+            $stream->unexpectedToken($stream->current(), "'alias' | 'is'");
         }
 
         $this->endRule(Rules::ATTRIBUTE_OPTIONS, $_eAttribute, "EAttribute", false);
@@ -1046,19 +1052,21 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                     $_visibility = $this->parseVisibilityKind();
                     $_eAttribute->setVisibility($_visibility);
 
-                    if ($stream->test(Token::IDENT, [Keywords::K_TRANSIENT, Keywords::K_DERIVED])) {
+                    if ($stream->test(Token::IDENT, [Keywords::K_TRANSIENT, Keywords::K_DERIVED, Keywords::K_READONLY, Keywords::K_WRITEONLY])) {
                         $this->parseStructuralElementOptions($_eAttribute);
                     }
                     break;
                 case Keywords::K_TRANSIENT:
                 case Keywords::K_DERIVED:
+                case Keywords::K_READONLY:
+                case Keywords::K_WRITEONLY:
                     $this->parseStructuralElementOptions($_eAttribute);
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived'");
+                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived'");
+            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly'");
         }
 
         $this->endRule(Rules::ATTRIBUTE_FLAGS, $_eAttribute, "EAttribute", false);
@@ -1128,28 +1136,28 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->parseReferenceElement($_eReference);
 
         if ((($stream->test(Token::SYMBOL, '<-')) or
-        ($stream->test(Token::IDENT, [Keywords::K_IS, Keywords::K_REFINES])))) {
+        ($stream->test(Token::IDENT, [Keywords::K_REFINES, Keywords::K_IS])))) {
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '<-')) {
                         $_initValue = $this->parseReferenceInlineValue();
                         $_eReference->setInitValue($_initValue);
                     } else {
-                        $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
+                        $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
                     }
                     break;
                 case Token::IDENT:
                     switch ($stream->current()->value) {
-                        case Keywords::K_IS:
                         case Keywords::K_REFINES:
+                        case Keywords::K_IS:
                             $this->parseReferenceOptions($_eReference);
                             break;
                         default:
-                            $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
+                            $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
+                    $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
             }
         }
 
@@ -1243,8 +1251,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * reference_options ::=
-     *     reference_flags [ refinement_spec ]
-     *     | refinement_spec .
+     *     refinement_spec [ reference_flags ]
+     *     | reference_flags .
      */
     private function parseReferenceOptions(EReference $_eReference): void
     {
@@ -1254,21 +1262,21 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         if ($stream->test(Token::IDENT)) {
             switch ($stream->current()->value) {
-                case Keywords::K_IS:
-                    $this->parseReferenceFlags($_eReference);
-
-                    if ($stream->test(Token::IDENT, Keywords::K_REFINES)) {
-                        $this->parseRefinementSpec($_eReference);
-                    }
-                    break;
                 case Keywords::K_REFINES:
                     $this->parseRefinementSpec($_eReference);
+
+                    if ($stream->test(Token::IDENT, Keywords::K_IS)) {
+                        $this->parseReferenceFlags($_eReference);
+                    }
+                    break;
+                case Keywords::K_IS:
+                    $this->parseReferenceFlags($_eReference);
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'is' | 'refines'");
+                    $stream->unexpectedToken($stream->current(), "'refines' | 'is'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'is' | 'refines'");
+            $stream->unexpectedToken($stream->current(), "'refines' | 'is'");
         }
 
         $this->endRule(Rules::REFERENCE_OPTIONS, $_eReference, "EReference", false);
@@ -1298,12 +1306,14 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                     $_visibilityKind = $this->parseVisibilityKind();
                     $_eReference->setVisibilityKind($_visibilityKind);
 
-                    if ($stream->test(Token::IDENT, [Keywords::K_TRANSIENT, Keywords::K_DERIVED])) {
+                    if ($stream->test(Token::IDENT, [Keywords::K_TRANSIENT, Keywords::K_DERIVED, Keywords::K_READONLY, Keywords::K_WRITEONLY])) {
                         $this->parseStructuralElementOptions($_eReference);
                     }
                     break;
                 case Keywords::K_TRANSIENT:
                 case Keywords::K_DERIVED:
+                case Keywords::K_READONLY:
+                case Keywords::K_WRITEONLY:
                     $this->parseStructuralElementOptions($_eReference);
                     break;
                 case Keywords::K_VOLATILE:
@@ -1312,10 +1322,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                     $_eReference->setResolutionKind($_resolutionKind);
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'volatile' | 'lazy'");
+                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'volatile' | 'lazy'");
+            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy'");
         }
 
         $this->endRule(Rules::REFERENCE_FLAGS, $_eReference, "EReference", false);

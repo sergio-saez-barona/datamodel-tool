@@ -36,14 +36,17 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             $this->generateUserCode();
         }
 
+        /** @var PhpAttribute $attribute */
         foreach ($this->getAttributes() as $attribute) {
             $attribute->generateCode();
         }
 
+        /** @var PhpReference $reference */
         foreach ($this->getReferences() as $reference) {
             $reference->generateCode();
         }
 
+        /** @var PhpOperation $operation */
         foreach ($this->getOperations() as $operation) {
             $operation->generateCode();
         }
