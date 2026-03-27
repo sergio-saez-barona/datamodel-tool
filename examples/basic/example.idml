@@ -3,6 +3,7 @@ import "otro.idml" as Otro;
 
 package Basic.Example {
 
+    // Ejemplo de una clase
     class Foo extends Otro::Base is abstract {
         booleanMember : EBoolean = true;
         integerMember : EInt = 1;

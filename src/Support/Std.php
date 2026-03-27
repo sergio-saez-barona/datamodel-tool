@@ -10,6 +10,8 @@ class Std
 
     // Type names
     const ENameBoolean = "EBoolean";
+    const ENameByte = "EByte";
+    const ENameShort = "EShort";
     const ENameInt = "EInt";
     const ENameFloat = "EFloat";
     const ENameDouble = "EDouble";
@@ -18,6 +20,8 @@ class Std
 
     // Type full names
     const EBoolean = self::CorePackage . self::SEP . self::ENameBoolean;
+    const EByte = self::CorePackage . self::SEP . self::ENameByte;
+    const EShort = self::CorePackage . self::SEP . self::ENameShort;
     const EInt = self::CorePackage . self::SEP . self::ENameInt;
     const EFloat = self::CorePackage . self::SEP . self::ENameFloat;
     const EDouble = self::CorePackage . self::SEP . self::ENameDouble;

@@ -27,7 +27,7 @@ return [
 
         // List authors
         'authors' => [
-            "Sergio Sáez <ssaez@iti.es> (First version)",
+            "Sergio Sáez <ssaez@iti.es>",
             "Cyber-Physical Real-Time Systems Group",
             "Research and Development Department",
             "Instituto Tecnológico de Informática"

@@ -133,6 +133,7 @@ package ItiCps.Idmt.Model {
             with eData::prefix = "is";
 
         permissionKind : Permission = ReadWrite;
+        // Text representation for comments
         generateText () : EString is abstract;
     }
 

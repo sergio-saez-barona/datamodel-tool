@@ -125,7 +125,8 @@ trait EAttributeOperations
 
         /* Check init value, if any */
         if (!is_null($this->getInitValue())) {
-            // TODO Comprobar que no hay otra inicialización en attributeInits dentro del container
+            // During attributeInits semanticCheck it is already checked if there are no default values
+            // for initialised attributes
             $this->getInitValue()->getExpression()->semanticCheck($this->getType()->getClassifier());
         }
     }

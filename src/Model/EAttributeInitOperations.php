@@ -29,7 +29,7 @@ trait EAttributeInitOperations
      */
     function semanticCheck(EClassifier $container): void
     {
-        // Check if the attribute associated with the initialization exists
+        // Check if the attribute associated with the initialisation exists
         if ($container instanceof EClassType) {
             $attribute = $container->findAttribute($this->getName());
         } elseif ($container instanceof EDataType) {
@@ -45,12 +45,12 @@ trait EAttributeInitOperations
         }
 
         // Check no default values are specified in the same definition
-        // getContainer is only defined in first level initializations
+        // getContainer is only defined in first level initialisations
         if (!is_null($this->getContainer()?->findInAttributes($this->getName())?->getInitValue())) {
             IdmlParser::error($this, "Attribute '{$this->getName()}' already has a default value");
         }
 
-        // Check attribute and initialization cardinality
+        // Check attribute and initialisation cardinality
         $cardinality = $attribute->getCardinality();
 
         if ($cardinality->getKind() == CardinalityKind::Single &&
@@ -65,7 +65,7 @@ trait EAttributeInitOperations
                 "   A list expression is expected");
         }
 
-        // Check right side of the initialization using the type of the attribute
+        // Check right side of the initialisation using the type of the attribute
         $this->getExpression()->semanticCheck($attribute->getType()->getClassifier());
 
         $this->setAttribute($attribute);

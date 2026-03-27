@@ -17,7 +17,7 @@ FILES = example.idml
 
 # RULES
 
-.PHONY : default check clean distclean all
+.PHONY : default check clean all
 .PHONY : php
 .PHONY : clean-code
 
