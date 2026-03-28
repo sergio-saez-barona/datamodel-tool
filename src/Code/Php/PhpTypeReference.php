@@ -15,6 +15,6 @@ class PhpTypeReference extends ETypeReference implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        // Type references are resolved during semantic check, no code generation needed
     }
 }

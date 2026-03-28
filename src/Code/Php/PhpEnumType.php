@@ -43,6 +43,9 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
         $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
         CodeView::link($fileCode, "file");
 
+        // IDML description comment
+        $fileCode->addCommentBlock($this->generateText(false), true);
+
         // Class type
         /** @var PhpClass $classCode */
         $classCode = $fileCode->addClass($typeName);
@@ -145,9 +148,18 @@ class PhpEnumType extends EEnumType implements CodeClassifierInterface
     {
         if ($cardinality->getKind() != CardinalityKind::Single) {
             return "[]";
-        } else {
-            return "0";
         }
+
+        // Use the first literal constant as default value
+        $literals = $this->getLiterals();
+        $firstLiteral = reset($literals);
+        if ($firstLiteral) {
+            $enumName = PhpHelper::getEnumName($this);
+            $literalIdent = PhpHelper::getEnumIdentifier($firstLiteral);
+            return "{$enumName}::{$literalIdent}";
+        }
+
+        return "0";
     }
 
 }

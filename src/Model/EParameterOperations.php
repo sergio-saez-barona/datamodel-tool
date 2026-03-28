@@ -32,11 +32,41 @@ trait EParameterOperations
 
     function generateText(): string
     {
-        $text = "";
+        $text = $this->getName();
 
-        // TODO: Implement generateText() method.
+        // data kind: ':' for value, '->' for reference
+        $text .= ($this->getDataKind() == DataKind::Reference) ? " -> " : " : ";
+
+        // type
+        $text .= $this->getType()->getName();
+
+        // cardinality
+        $text .= $this->generateCardinalityText();
 
         return $text;
+    }
+
+    private function generateCardinalityText(): string
+    {
+        $cardinality = $this->getCardinality();
+
+        if ($cardinality instanceof SingleCardinality) {
+            return $cardinality->isRequired() ? "" : " ?";
+        } elseif ($cardinality instanceof ArrayCardinality) {
+            if ($cardinality->getMin() == 0 && $cardinality->getMax() == 0) {
+                return " []";
+            }
+            $range = "";
+            if ($cardinality->getMin() > 0) $range .= $cardinality->getMin();
+            $range .= "..";
+            if ($cardinality->getMax() > 0) $range .= $cardinality->getMax();
+            return " [{$range}]";
+        } elseif ($cardinality instanceof MapCardinality) {
+            $index = $cardinality->getUsedIndex();
+            return empty($index) ? " {}" : " { {$index} }";
+        }
+
+        return "";
     }
 
 }

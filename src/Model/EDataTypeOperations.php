@@ -42,9 +42,21 @@ trait EDataTypeOperations
 
     function generateText(bool $includeMembers): string
     {
-        $text = "";
+        $text = "datatype " . $this->getName();
 
-        // TODO: Implement generateText() method.
+        if ($includeMembers) {
+            $text .= " {\n";
+            foreach ($this->getAttributes() as $attribute) {
+                $text .= "    " . $attribute->generateText() . ";\n";
+            }
+            foreach ($this->getOperations() as $operation) {
+                $text .= "    " . $operation->generateText(true) . ";\n";
+            }
+            foreach ($this->getAttributeInits() as $init) {
+                $text .= "    " . $init->getName() . " = " . $init->getExpression()->generateText() . ";\n";
+            }
+            $text .= "}";
+        }
 
         return $text;
     }

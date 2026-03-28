@@ -34,9 +34,23 @@ trait EEnumTypeOperations
 
     function generateText(bool $includeMembers): string
     {
-        $text = "";
+        $text = "enum " . $this->getName();
 
-        // TODO: Implement generateText() method.
+        if ($includeMembers) {
+            $text .= " {\n";
+            $literals = [];
+            foreach ($this->getLiterals() as $literal) {
+                $entry = "    " . $literal->getName();
+                if (!empty($literal->getLabel()) && $literal->getLabel() !== $literal->getName()) {
+                    $entry .= ' as "' . $literal->getLabel() . '"';
+                }
+                if ($literal->getValue() != 0) {
+                    $entry .= " = " . $literal->getValue();
+                }
+                $literals[] = $entry;
+            }
+            $text .= implode(",\n", $literals) . "\n}";
+        }
 
         return $text;
     }

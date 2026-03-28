@@ -32,9 +32,25 @@ trait EInterfaceTypeOperations
 
     function generateText(bool $includeMembers): string
     {
-        $text = "";
+        $text = "interface " . $this->getName();
 
-        // TODO: Implement generateText() method.
+        if (!is_null($this->getSuperType())) {
+            $text .= " extends " . $this->getSuperType()->getName();
+        }
+
+        $flags = [];
+        if ($this->isVirtual()) $flags[] = "virtual";
+        if (!empty($flags)) {
+            $text .= " is " . implode(" ", $flags);
+        }
+
+        if ($includeMembers) {
+            $text .= " {\n";
+            foreach ($this->getOperations() as $operation) {
+                $text .= "    " . $operation->generateText(true) . ";\n";
+            }
+            $text .= "}";
+        }
 
         return $text;
     }

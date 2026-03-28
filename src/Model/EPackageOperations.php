@@ -61,9 +61,19 @@ trait EPackageOperations
 
     function generateText(bool $includeMembers): string
     {
-        $text = "";
+        $text = "package " . $this->getFullName();
 
-        // TODO: Implement generateText() method.
+        if ($this->isTransient()) {
+            $text .= " is transient";
+        }
+
+        if ($includeMembers) {
+            $text .= " {\n";
+            foreach ($this->getTypes() as $type) {
+                $text .= "    " . $type->generateText(false) . ";\n";
+            }
+            $text .= "}";
+        }
 
         return $text;
     }

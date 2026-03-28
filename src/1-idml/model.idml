@@ -43,6 +43,7 @@ package ItiCps.Idmt.Model
         types => package : EClassifier * is map indexedBy name
 
         semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
 
     # EClassifier
 
@@ -259,8 +260,8 @@ package ItiCps.Idmt.Model
     ####################################
 
     class EElementInitValue extends Input::ParserNode is abstract
-
         getValue () : EString
+        generateText () : EString is abstract
 
     class EElementInitialization extends ENamedElement
         container -> EClassifier
@@ -281,10 +282,13 @@ package ItiCps.Idmt.Model
 
         expression => EAttributeInlineValue
 
+        generateText () : EString
+
     class EAttributeExpression extends Input::ParserNode is abstract
         kind : AttributeExpressionKind
 
         semanticCheck (container -> EClassifier) is abstract
+        generateText () : EString is abstract
 
     enum AttributeExpressionKind
         "literal" as "literal"
@@ -309,6 +313,7 @@ package ItiCps.Idmt.Model
         classifier => EClassifier
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     enum LiteralKind
         boolean as "boolean"
@@ -324,6 +329,7 @@ package ItiCps.Idmt.Model
         type => ETypeReference
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     class EDataTypeValue extends EAttributeSingleValue
         kind = datatype
@@ -331,6 +337,7 @@ package ItiCps.Idmt.Model
         attributeInits => EAttributeInit * is map indexedBy name
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     class EAttributeListValue extends EAttributeExpression
         kind = list
@@ -338,6 +345,7 @@ package ItiCps.Idmt.Model
         values => EAttributeSingleValue +
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     ## EReferences
 
@@ -355,10 +363,13 @@ package ItiCps.Idmt.Model
 
         expression => EReferenceInlineValue
 
+        generateText () : EString
+
     class EReferenceExpression extends Input::ParserNode is abstract
         kind : ReferenceExpressionKind
 
         semanticCheck (container -> EClassifier) is abstract
+        generateText () : EString is abstract
 
     enum ReferenceExpressionKind
         "instance" as "instance"
@@ -378,6 +389,7 @@ package ItiCps.Idmt.Model
         type => ETypeReference
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     # It represents a class instance where attributes and references can be initialized
     class EObjectValue extends EReferenceExpression
@@ -390,6 +402,7 @@ package ItiCps.Idmt.Model
         referenceInits => EReferenceInit * is map indexedBy name
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     class EReferenceListValue extends EReferenceExpression
         kind = list
@@ -397,6 +410,7 @@ package ItiCps.Idmt.Model
         values => EObjectValue +
 
         semanticCheck (container -> EClassifier)
+        generateText () : EString
 
     ####################################
     ## Other

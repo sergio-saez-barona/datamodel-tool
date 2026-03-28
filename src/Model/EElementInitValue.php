@@ -27,6 +27,14 @@ abstract class EElementInitValue extends \ItiCps\Input\Parser\ParserNode
     use EElementInitValueOperations;
 
 
+    /* operations */
+
+    /**
+     * Operation generateText
+     * @return string
+     */
+    abstract function generateText(): string;
+
 
     /* -- Methods -- */
 

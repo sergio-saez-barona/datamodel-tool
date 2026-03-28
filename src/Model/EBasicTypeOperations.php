@@ -32,9 +32,19 @@ trait EBasicTypeOperations
 
     function generateText(bool $includeMembers): string
     {
-        $text = "";
+        $text = "type " . $this->getName();
 
-        // TODO: Implement generateText() method.
+        if ($includeMembers) {
+            $text .= " {\n";
+            foreach ($this->getRepresentations() as $repr) {
+                $text .= '    in "' . $repr->getName() . '" as "' . $repr->getNativeType() . '"';
+                if (!is_null($repr->getDefaultValue())) {
+                    $text .= " = " . $repr->getDefaultValue()->generateText();
+                }
+                $text .= ";\n";
+            }
+            $text .= "}";
+        }
 
         return $text;
     }

@@ -43,9 +43,42 @@ trait EAttributeOperations
 
     public function generateText(): string
     {
-        $text = "";
+        $text = $this->getName() . " : " . $this->getType()->getName();
 
-        // TODO: Implement generateText() method.
+        // Cardinality
+        $cardinality = $this->getCardinality();
+        if ($cardinality instanceof SingleCardinality) {
+            if (!$cardinality->isRequired()) $text .= " ?";
+        } elseif ($cardinality instanceof ArrayCardinality) {
+            $text .= " []";
+        } elseif ($cardinality instanceof MapCardinality) {
+            $index = $cardinality->getUsedIndex();
+            $text .= empty($index) ? " {}" : " { {$index} }";
+        }
+
+        // Inline init value
+        if (!is_null($this->getInitValue())) {
+            $text .= " = " . $this->getInitValue()->generateText();
+        }
+
+        // Alias
+        if ($this->isAlias()) {
+            $text .= " alias " . $this->getAliasMember() . "." . $this->getAliasField();
+        }
+
+        // Flags
+        $flags = [];
+        if ($this->getVisibility() != Visibility::Public) {
+            $flags[] = Visibility::convertVisibilityToString[$this->getVisibility()];
+        }
+        if ($this->isTransient()) $flags[] = "transient";
+        if ($this->isDerived()) $flags[] = "derived";
+        if ($this->getPermissionKind() == Permission::ReadOnly) $flags[] = "readonly";
+        if ($this->getPermissionKind() == Permission::WriteOnly) $flags[] = "writeonly";
+
+        if (!empty($flags)) {
+            $text .= " is " . implode(" ", $flags);
+        }
 
         return $text;
     }

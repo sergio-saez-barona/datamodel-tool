@@ -23,6 +23,19 @@ trait EReferenceListValueOperations
     /* Operations */
 
     /**
+     * Operation generateText
+     * @return string
+     */
+    function generateText(): string
+    {
+        $items = [];
+        foreach ($this->getValues() as $value) {
+            $items[] = $value->generateText();
+        }
+        return "[ " . implode(", ", $items) . " ]";
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(EClassifier $container): void

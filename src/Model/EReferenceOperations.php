@@ -44,9 +44,64 @@ trait EReferenceOperations
 
     public function generateText(): string
     {
-        $text = "";
+        $text = $this->getName() . " ";
 
-        // TODO: Implement generateText() method.
+        // Relation kind
+        switch ($this->getRelationKind()) {
+            case ReferenceRelationship::Containment:
+                $text .= "=> ";
+                break;
+            case ReferenceRelationship::Owner:
+                $text .= "->> ";
+                break;
+            default:
+                $text .= "-> ";
+        }
+
+        // Target
+        if (!empty($this->getTarget())) {
+            $text .= $this->getTarget() . " : ";
+        }
+
+        // Type
+        $text .= $this->getType()->getName();
+
+        // Cardinality
+        $cardinality = $this->getCardinality();
+        if ($cardinality instanceof SingleCardinality) {
+            if (!$cardinality->isRequired()) $text .= " ?";
+        } elseif ($cardinality instanceof ArrayCardinality) {
+            $text .= " []";
+        } elseif ($cardinality instanceof MapCardinality) {
+            $index = $cardinality->getUsedIndex();
+            $text .= empty($index) ? " {}" : " { {$index} }";
+        }
+
+        // Inline init value
+        if (!is_null($this->getInitValue())) {
+            $text .= " " . $this->getInitValue()->generateText();
+        }
+
+        // Refinement
+        if ($this->isRefinement()) {
+            $text .= " refines " . $this->getRefinedReference();
+        }
+
+        // Flags
+        $flags = [];
+        if ($this->getVisibility() != Visibility::Public) {
+            $flags[] = Visibility::convertVisibilityToString[$this->getVisibility()];
+        }
+        if ($this->isTransient()) $flags[] = "transient";
+        if ($this->isDerived()) $flags[] = "derived";
+        if ($this->getPermissionKind() == Permission::ReadOnly) $flags[] = "readonly";
+        if ($this->getPermissionKind() == Permission::WriteOnly) $flags[] = "writeonly";
+        if ($this->getResolutionKind() == ReferenceResolution::Volatile) $flags[] = "volatile";
+        if ($this->getResolutionKind() == ReferenceResolution::Lazy) $flags[] = "lazy";
+
+        if (!empty($flags)) {
+            $text .= " is " . implode(" ", $flags);
+        }
 
         return $text;
     }

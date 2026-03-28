@@ -30,6 +30,15 @@ trait ETypeExpressionValueOperations
     }
 
     /**
+     * Operation generateText
+     * @return string
+     */
+    function generateText(): string
+    {
+        return "@" . $this->getType()->getName();
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(EClassifier $container): void

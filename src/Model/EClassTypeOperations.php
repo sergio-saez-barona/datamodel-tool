@@ -113,23 +113,45 @@ trait EClassTypeOperations
         }
 
         if (!empty($this->getInterfaces())) {
-            $text .= "\n   implements ";
+            $text .= " implements ";
             $text .= implode(", ", array_map(fn($interface) => $interface->getName(), $this->getInterfaces()));
         }
 
-        $hasFlags = $this->isTransient() || $this->isAbstract() || $this->isFinal() || $this->isSingleton();
-        if ($hasFlags) {
-            $text .= "\n   is";
-            $text .= $this->isTransient() ? " transient" : "";
-            if ($this->isAbstract()) {
-                $text .= " abstract";
-            } else {
-                $text .= $this->isFinal() ? " final" : "";
-                $text .= $this->isSingleton() ? " singleton" : "";
-            }
+        $flags = [];
+        if ($this->isTransient()) $flags[] = "transient";
+        if ($this->isAbstract()) $flags[] = "abstract";
+        if ($this->isFinal()) $flags[] = "final";
+        if ($this->isSingleton()) $flags[] = "singleton";
+
+        if (!empty($flags)) {
+            $text .= " is " . implode(" ", $flags);
         }
 
-        // TODO: Faltaría incluir los miembros, en su caso.
+        if ($includeMembers) {
+            $text .= " {\n";
+
+            foreach ($this->getAttributes() as $attribute) {
+                $text .= "    " . $attribute->generateText() . ";\n";
+            }
+
+            foreach ($this->getReferences() as $reference) {
+                $text .= "    " . $reference->generateText() . ";\n";
+            }
+
+            foreach ($this->getOperations() as $operation) {
+                $text .= "    " . $operation->generateText(true) . ";\n";
+            }
+
+            foreach ($this->getAttributeInits() as $init) {
+                $text .= "    " . $init->getName() . " = " . $init->getExpression()->generateText() . ";\n";
+            }
+
+            foreach ($this->getReferenceInits() as $init) {
+                $text .= "    " . $init->getName() . " <- " . $init->getExpression()->generateText() . ";\n";
+            }
+
+            $text .= "}";
+        }
 
         return $text;
     }

@@ -2,8 +2,6 @@
 
 namespace ItiCps\Idmt\Support;
 
-use ItiCps\Idmt\Model\PackageSpec;
-use ItiCps\Idmt\Model\StereotypeSpec;
 use ItiCps\Utilities\Str;
 
 class NameHelper

@@ -24,6 +24,8 @@ use ItiCps\Support\Facades\Log;
  */
 class EAttributeValue extends EElementInitValue
 {
+    use EAttributeValueOperations;
+
 
     /* References */
 

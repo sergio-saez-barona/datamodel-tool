@@ -34,9 +34,43 @@ trait EOperationOperations
 
     function generateText(bool $includeParameters): string
     {
-        $text = "";
+        $text = $this->getName();
 
-        // TODO: Implement generateText() method.
+        // Parameters
+        $text .= " (";
+        if ($includeParameters && !empty($this->getParameters())) {
+            $params = [];
+            foreach ($this->getParameters() as $parameter) {
+                $params[] = $parameter->generateText();
+            }
+            $text .= implode(", ", $params);
+        }
+        $text .= ")";
+
+        // Return type
+        if ($this->getReturnKind() != DataKind::None) {
+            $text .= ($this->getReturnKind() == DataKind::Reference) ? " -> " : " : ";
+            $text .= $this->getType()->getName();
+
+            // Return cardinality
+            $cardinality = $this->getCardinality();
+            if ($cardinality instanceof SingleCardinality && !$cardinality->isRequired()) {
+                $text .= " ?";
+            }
+        }
+
+        // Flags
+        $flags = [];
+        if ($this->getVisibility() != Visibility::Public) {
+            $flags[] = Visibility::convertVisibilityToString[$this->getVisibility()];
+        }
+        if ($this->isAbstract()) $flags[] = "abstract";
+        if ($this->isFinal()) $flags[] = "final";
+        if ($this->isStatic()) $flags[] = "static";
+
+        if (!empty($flags)) {
+            $text .= " is " . implode(" ", $flags);
+        }
 
         return $text;
     }

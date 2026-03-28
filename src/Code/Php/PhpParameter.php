@@ -15,6 +15,6 @@ class PhpParameter extends EParameter implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        // Parameters are generated inline by their containing operation
     }
 }

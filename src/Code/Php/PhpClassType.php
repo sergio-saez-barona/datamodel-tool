@@ -12,6 +12,7 @@ use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
+use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Support\Std;
@@ -29,6 +30,8 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         $this->generateTypeCode();
 
         $this->generateConstructor();
+
+        $this->generateCleanup();
 
         $this->generateInitializationCode();
 
@@ -60,6 +63,9 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // Class file
         $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
         CodeView::link($fileCode, "file");
+
+        // IDML description comment
+        $fileCode->addCommentBlock($this->generateText(false), true);
 
         // Class type
         /** @var PhpClass $classCode */
@@ -143,6 +149,109 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             } else {
                 $methodCode->addSentence("return new {$className}()");
             }
+        }
+    }
+
+    private function generateCleanup(): void
+    {
+        // Collect references by relationship kind
+        $containmentRefs = [];
+        $ownerRefs = [];
+        $normalRefs = [];
+        foreach ($this->getReferences() as $reference) {
+            if ($reference->isDerived() || $reference->isRefinement()) {
+                continue;
+            }
+            match ($reference->getRelationKind()) {
+                ReferenceRelationship::Containment => $containmentRefs[] = $reference,
+                ReferenceRelationship::Owner => $ownerRefs[] = $reference,
+                default => $normalRefs[] = $reference,
+            };
+        }
+
+        // Skip if there's nothing to clean
+        if (empty($containmentRefs) && empty($ownerRefs) && empty($normalRefs)) {
+            return;
+        }
+
+        $methods = CodeView::at("class.methods");
+
+        $methods->addCommentBlock("Remove internal references recursively\nObjects are useless after this method has been invoked", true);
+
+        /** @var PhpMethod $methodCode */
+        $methodCode = $methods->addMethod("cleanup");
+        $methodCode->setVisibility("public");
+
+        // Call parent cleanup
+        if ($this->getSuperType()) {
+            $methodCode->addSentence("parent::cleanup()");
+            $methodCode->addEmptyLine();
+        }
+
+        // Containment references: cleanup recursively
+        foreach ($containmentRefs as $reference) {
+            $memberName = PhpHelper::getMemberName($reference);
+            $methodCode->addCommentLine("Cleanup {$reference->generateText()}");
+            $this->addCleanupBlock($methodCode, $reference, "\$element->cleanup()");
+        }
+
+        // Owner references: unlink the other side if it has a target back to us
+        foreach ($ownerRefs as $reference) {
+            $target = $reference->getTarget();
+
+            if (!empty($target)) {
+                $counterpart = $reference->getTypeClass()->findReference($target);
+                $unsetMethod = PhpHelper::getMethodName("unset", $counterpart);
+
+                $methodCode->addCommentLine("Unlink {$reference->generateText()}");
+                $this->addCleanupBlock($methodCode, $reference, "\$element->{$unsetMethod}()");
+            } else {
+                $methodCode->addCommentLine("Release {$reference->generateText()}");
+                $this->addNullify($methodCode, $reference);
+                $methodCode->addEmptyLine();
+            }
+        }
+
+        // Normal references: just nullify
+        if (!empty($normalRefs)) {
+            $methodCode->addCommentLine("Release normal references");
+            foreach ($normalRefs as $reference) {
+                $this->addNullify($methodCode, $reference);
+            }
+        }
+    }
+
+    /**
+     * Generates a cleanup block: iterates/checks the reference, executes an action, then nullifies
+     */
+    private function addCleanupBlock(PhpMethod $methodCode, PhpReference $reference, string $action): void
+    {
+        $memberName = PhpHelper::getMemberName($reference);
+
+        if ($reference->getCardinality()->getKind() == CardinalityKind::Single) {
+            $ifCode = $methodCode->addIf("\$this->{$memberName}");
+            $ifCode->addSentence(str_replace('$element', "\$this->{$memberName}", $action));
+            $ifCode->addSentence("\$this->{$memberName} = null");
+        } else {
+            $forCode = $methodCode->addForEach("\$this->{$memberName}", "\$element");
+            $forCode->addSentence($action);
+            $methodCode->addSentence("\$this->{$memberName} = []");
+        }
+
+        $methodCode->addEmptyLine();
+    }
+
+    /**
+     * Generates a simple nullify: null for single, [] for collection
+     */
+    private function addNullify(PhpMethod $methodCode, PhpReference $reference): void
+    {
+        $memberName = PhpHelper::getMemberName($reference);
+
+        if ($reference->getCardinality()->getKind() == CardinalityKind::Single) {
+            $methodCode->addSentence("\$this->{$memberName} = null");
+        } else {
+            $methodCode->addSentence("\$this->{$memberName} = []");
         }
     }
 

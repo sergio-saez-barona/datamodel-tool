@@ -23,6 +23,19 @@ trait EDataTypeValueOperations
     /* Operations */
 
     /**
+     * Operation generateText
+     * @return string
+     */
+    function generateText(): string
+    {
+        $inits = [];
+        foreach ($this->getAttributeInits() as $init) {
+            $inits[] = $init->getName() . " = " . $init->getExpression()->generateText();
+        }
+        return "{ " . implode(", ", $inits) . " }";
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(EClassifier $container): void

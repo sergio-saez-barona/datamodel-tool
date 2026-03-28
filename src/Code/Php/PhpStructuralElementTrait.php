@@ -65,6 +65,9 @@ trait PhpStructuralElementTrait
         }
 
 
+        // IDML description comment
+        $members->addCommentLine($this->generateText());
+
         /** @var PhpMember $attribute */
         $member = $members->addMember($memberName, $memberType, $defaultValue);
         $member->setVisibility("private");
@@ -95,6 +98,38 @@ trait PhpStructuralElementTrait
     private function createAccessMethod(string $operation, Node $containerCode): PhpMethod
     {
         $methodName = PhpHelper::getMethodName($operation, $this);
+
+        // PHPDoc comment
+        $memberName = PhpHelper::getMemberName($this);
+        $isRef = ($this instanceof EReference);
+        $kind = $isRef ? "reference" : "attribute";
+        $cardinalityKind = $this->getCardinality()->getKind();
+        $typeName = $this->getType()->getName();
+        $collectionKind = ($cardinalityKind == CardinalityKind::Map) ? "map" : "list";
+
+        $doc = match ($operation) {
+            "get" => ($cardinalityKind == CardinalityKind::Single)
+                ? "Returns {$kind} #{$memberName}"
+                : "Returns the {$collectionKind} of {$kind}s in #{$memberName}",
+            "set" => "Sets {$kind} #{$memberName}",
+            "unset" => ($cardinalityKind == CardinalityKind::Single)
+                ? "Unsets {$kind} #{$memberName}"
+                : "Clears the {$collectionKind} of {$kind}s in #{$memberName}",
+            "find" => "Finds a #{$typeName} in {$collectionKind} #{$memberName}, null otherwise",
+            "add" => "Adds a #{$typeName} to the {$collectionKind} in #{$memberName}",
+            "remove" => "Removes a #{$typeName} from the {$collectionKind} in #{$memberName}",
+            default => "",
+        };
+
+        if (!empty($doc)) {
+            $comment = $containerCode->addCommentBlock($doc, true);
+
+            // Add @return Type[] for collection getters
+            if ($operation == "get" && $cardinalityKind != CardinalityKind::Single) {
+                $comment->addLine("@return {$typeName}[]");
+            }
+        }
+
         /** @var PhpMethod $methodCode */
         $methodCode = $containerCode->addMethod($methodName);
         $methodCode->setVisibility(PhpHelper::getVisibility($this));

@@ -20,7 +20,7 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
-
+        // Basic types map to native PHP types, no code generation needed
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string

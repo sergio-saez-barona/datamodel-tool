@@ -30,6 +30,18 @@ trait ELiteralValueOperations
     }
 
     /**
+     * Operation generateText
+     * @return string
+     */
+    function generateText(): string
+    {
+        if ($this->getLiteralKind() == LiteralKind::String) {
+            return '"' . $this->getLiteralValue() . '"';
+        }
+        return $this->getLiteralValue();
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(EClassifier $container): void

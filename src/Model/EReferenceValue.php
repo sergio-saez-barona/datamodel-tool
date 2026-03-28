@@ -24,6 +24,8 @@ use ItiCps\Support\Facades\Log;
  */
 class EReferenceValue extends EElementInitValue
 {
+    use EReferenceValueOperations;
+
 
     /* References */
 

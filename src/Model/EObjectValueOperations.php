@@ -23,6 +23,30 @@ trait EObjectValueOperations
     /* Operations */
 
     /**
+     * Operation generateText
+     * @return string
+     */
+    function generateText(): string
+    {
+        $text = $this->getType()->getName() . " {";
+
+        $inits = [];
+        foreach ($this->getAttributeInits() as $init) {
+            $inits[] = $init->getName() . " = " . $init->getExpression()->generateText();
+        }
+        foreach ($this->getReferenceInits() as $init) {
+            $inits[] = $init->getName() . " <- " . $init->getExpression()->generateText();
+        }
+
+        if (!empty($inits)) {
+            $text .= " " . implode(", ", $inits) . " ";
+        }
+
+        $text .= "}";
+        return $text;
+    }
+
+    /**
      * Operation semanticCheck
      */
     function semanticCheck(EClassifier $container): void
