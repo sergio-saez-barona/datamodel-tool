@@ -32,6 +32,11 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         // Cleanup method
         $this->generateCleanup();
 
+        // User code template (Operations file)
+        if ($this->hasUserCode()) {
+            $this->generateUserCode();
+        }
+
         // Let each member generate its own code
         /** @var CppAttribute $attribute */
         foreach ($this->getAttributes() as $attribute) {
@@ -260,6 +265,23 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         } else {
             $method->addSentence("{$memberName}.clear()");
         }
+    }
+
+    private function generateUserCode(): void
+    {
+        $typeName = CppHelper::getClassName($this);
+        $templateName = "{$typeName}Operations";
+
+        $fileCode = CodeView::at("src")->addCfile($templateName, "cpp");
+        CodeView::link($fileCode, "template");
+
+        $templateIncludes = $fileCode->at("includes");
+        $templateIncludes->addInclude("{$typeName}.hpp");
+
+        $defs = $fileCode->at("defs");
+        $defs->addText("using namespace " . CppHelper::getNamespace($this->getPackage()) . ";");
+        $defs->addEmptyLine();
+        CodeView::link($defs, "template-code");
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string

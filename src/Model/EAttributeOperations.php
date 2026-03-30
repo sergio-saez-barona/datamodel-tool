@@ -69,7 +69,7 @@ trait EAttributeOperations
         // Flags
         $flags = [];
         if ($this->getVisibility() != Visibility::Public) {
-            $flags[] = Visibility::convertVisibilityToString[$this->getVisibility()];
+            $flags[] = Visibility::toString($this->getVisibility());
         }
         if ($this->isTransient()) $flags[] = "transient";
         if ($this->isDerived()) $flags[] = "derived";
@@ -93,7 +93,7 @@ trait EAttributeOperations
         /* Check valid classifiers for an attribute */
         if (!in_array($attributeType->getKind(),
             [ClassifierKind::DataType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
-            $actualKindName = ClassifierKind::convertClassifierKindToString[$attributeType->getKind()];
+            $actualKindName = ClassifierKind::toString($attributeType->getKind());
             IdmlParser::error($this->getType(),
                 "Unexpected type '{$this->getType()->getLocalName()}' ({$actualKindName}). " .
                 "Kind '$actualKindName' is not valid for an attribute");

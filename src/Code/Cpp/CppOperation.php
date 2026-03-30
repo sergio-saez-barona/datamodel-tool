@@ -18,14 +18,46 @@ class CppOperation extends EOperation implements CodeEntityInterface
 
     public function generateCode(): void
     {
+        // Header declaration (always)
         $publicMethods = CodeView::at("class.methods.public");
-
         $returnType = $this->getReturnTypeString();
 
-        // IDML description comment
         $publicMethods->addCommentLine($this->generateText(true));
+        $declMethod = $publicMethods->addMethod($this->getName())->setReturn("virtual {$returnType}");
 
-        $publicMethods->addMethod($this->getName())->setReturn("virtual {$returnType}");
+        foreach ($this->getParameters() as $parameter) {
+            /** @var CodeClassifierInterface $classifier */
+            $classifier = $parameter->getType()->getClassifier();
+            $paramType = $classifier->getTypeString(
+                $parameter->getCardinality(),
+                TypeUsage::Parameter,
+                $parameter->getDirection()
+            );
+            $declMethod->addParameter($parameter->getName(), $paramType);
+        }
+
+        // Template implementation (non-abstract only)
+        if (!$this->isAbstract()) {
+            $className = $this->getContainer()->getName();
+            $templateCode = CodeView::at("template-code");
+
+            $templateCode->addCommentBlock("Operation {$this->getName()}", true);
+            $implMethod = $templateCode->addMethod("{$className}::{$this->getName()}", true);
+            $implMethod->setReturn($returnType);
+
+            foreach ($this->getParameters() as $parameter) {
+                /** @var CodeClassifierInterface $classifier */
+                $classifier = $parameter->getType()->getClassifier();
+                $paramType = $classifier->getTypeString(
+                    $parameter->getCardinality(),
+                    TypeUsage::Parameter,
+                    $parameter->getDirection()
+                );
+                $implMethod->addParameter($parameter->getName(), $paramType);
+            }
+
+            $implMethod->addCommentLine("TODO: To be implemented");
+        }
     }
 
     private function getReturnTypeString(): string

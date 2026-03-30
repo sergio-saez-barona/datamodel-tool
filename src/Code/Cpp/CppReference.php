@@ -23,11 +23,9 @@ class CppReference extends EReference implements CodeEntityInterface
 
     public function generateCode(): void
     {
-        if ($this->isDerived() || $this->isRefinement()) {
-            return;
+        if (!$this->isDerived() && !$this->isRefinement()) {
+            $this->generateMember();
         }
-
-        $this->generateMember();
 
         if ($this->getVisibility() != Visibility::Internal) {
             $this->generateAccessMethods();
@@ -56,7 +54,6 @@ class CppReference extends EReference implements CodeEntityInterface
     private function generateGetterCode(): void
     {
         $cardinality = $this->getCardinality();
-        $memberName = CppHelper::getMemberName($this);
         $ptrType = CppHelper::getPtrType($this->getType()->getName());
 
         /** @var CodeClassifierInterface $classifier */
@@ -73,7 +70,16 @@ class CppReference extends EReference implements CodeEntityInterface
             $impl->setReturn("const {$returnType} &")->setSuffix("const");
         }
 
-        $impl->addSentence("return {$memberName}");
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("get", $this->findRefinedReference());
+            $refinedClass = CppHelper::getClassName($this->getTypeClass());
+            $impl->addSentence("return std::dynamic_pointer_cast<{$refinedClass}>({$refinedMethod}())");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("return nullptr");
+        } else {
+            $impl->addSentence("return " . CppHelper::getMemberName($this));
+        }
     }
 
     private function generateSetterCode(): void
@@ -89,12 +95,19 @@ class CppReference extends EReference implements CodeEntityInterface
 
         $impl->setReturn("void");
         $impl->addParameter($paramName, $ptrType);
-        $impl->addSentence("{$memberName} = {$paramName}");
 
-        // Set the target back-reference on the other side
-        $targetSetMethod = $this->getTargetMethodName("set");
-        if ($targetSetMethod) {
-            $impl->addSentence("{$paramName}->{$targetSetMethod}(getSharedThis())");
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("set", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod}({$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $impl->addSentence("{$memberName} = {$paramName}");
+
+            $targetSetMethod = $this->getTargetMethodName("set");
+            if ($targetSetMethod) {
+                $impl->addSentence("{$paramName}->{$targetSetMethod}(getSharedThis())");
+            }
         }
     }
 
@@ -107,19 +120,25 @@ class CppReference extends EReference implements CodeEntityInterface
         $decl->setReturn("void");
         $impl->setReturn("void");
 
-        // Unlink the target back-reference before nullifying
-        $targetUnsetMethod = $this->getTargetMethodName("unset");
-
-        if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
-            if ($targetUnsetMethod) {
-                $impl->addSentence("if ({$memberName}) {$memberName}->{$targetUnsetMethod}()");
-            }
-            $impl->addSentence("{$memberName} = nullptr");
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("unset", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod}()");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
         } else {
-            if ($targetUnsetMethod) {
-                $impl->addSentence("for (auto & elem : {$memberName}) elem->{$targetUnsetMethod}()");
+            $targetUnsetMethod = $this->getTargetMethodName("unset");
+
+            if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
+                if ($targetUnsetMethod) {
+                    $impl->addSentence("if ({$memberName}) {$memberName}->{$targetUnsetMethod}()");
+                }
+                $impl->addSentence("{$memberName} = nullptr");
+            } else {
+                if ($targetUnsetMethod) {
+                    $impl->addSentence("for (auto & elem : {$memberName}) elem->{$targetUnsetMethod}()");
+                }
+                $impl->addSentence("{$memberName}.clear()");
             }
-            $impl->addSentence("{$memberName}.clear()");
         }
     }
 
@@ -135,8 +154,18 @@ class CppReference extends EReference implements CodeEntityInterface
 
         $impl->setReturn($ptrType)->setSuffix("const");
         $impl->addParameter("key", "const std::string &");
-        $impl->addSentence("auto it = {$memberName}.find(key)");
-        $impl->addSentence("return (it != {$memberName}.end()) ? it->second : nullptr");
+
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("find", $this->findRefinedReference());
+            $refinedClass = CppHelper::getClassName($this->getTypeClass());
+            $impl->addSentence("return std::dynamic_pointer_cast<{$refinedClass}>({$refinedMethod}(key))");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("return nullptr");
+        } else {
+            $impl->addSentence("auto it = {$memberName}.find(key)");
+            $impl->addSentence("return (it != {$memberName}.end()) ? it->second : nullptr");
+        }
     }
 
     private function generateAddCode(): void
@@ -154,26 +183,32 @@ class CppReference extends EReference implements CodeEntityInterface
         $impl->setReturn("void");
         $impl->addParameter($paramName, $ptrType);
 
-        if ($cardinality instanceof MapCardinality) {
-            $decl->addParameter("key", "std::string");
-            $impl->addParameter("key", "std::string");
-
-            $usedIndex = $cardinality->getUsedIndex();
-            if (!empty($usedIndex)) {
-                $indexMethod = $this->getIndexMethodName();
-                $impl->addSentence("auto k = key.empty() ? {$paramName}->{$indexMethod}() : key");
-                $impl->addSentence("{$memberName}[k] = {$paramName}");
-            } else {
-                $impl->addSentence("{$memberName}[key] = {$paramName}");
-            }
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("add", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod}({$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $impl->addSentence("{$memberName}.push_back({$paramName})");
-        }
+            if ($cardinality instanceof MapCardinality) {
+                $decl->addParameter("key", "std::string");
+                $impl->addParameter("key", "std::string");
 
-        // Set the target back-reference on the added element
-        $targetSetMethod = $this->getTargetMethodName("set");
-        if ($targetSetMethod) {
-            $impl->addSentence("{$paramName}->{$targetSetMethod}(getSharedThis())");
+                $usedIndex = $cardinality->getUsedIndex();
+                if (!empty($usedIndex)) {
+                    $indexMethod = $this->getIndexMethodName();
+                    $impl->addSentence("auto k = key.empty() ? {$paramName}->{$indexMethod}() : key");
+                    $impl->addSentence("{$memberName}[k] = {$paramName}");
+                } else {
+                    $impl->addSentence("{$memberName}[key] = {$paramName}");
+                }
+            } else {
+                $impl->addSentence("{$memberName}.push_back({$paramName})");
+            }
+
+            $targetSetMethod = $this->getTargetMethodName("set");
+            if ($targetSetMethod) {
+                $impl->addSentence("{$paramName}->{$targetSetMethod}(getSharedThis())");
+            }
         }
     }
 
@@ -192,17 +227,23 @@ class CppReference extends EReference implements CodeEntityInterface
         $impl->setReturn("void");
         $impl->addParameter($paramName, $ptrType);
 
-        // Unlink the target back-reference before removing
-        $targetUnsetMethod = $this->getTargetMethodName("unset");
-        if ($targetUnsetMethod) {
-            $impl->addSentence("{$paramName}->{$targetUnsetMethod}()");
-        }
-
-        if ($cardinality instanceof MapCardinality) {
-            $impl->addSentence("{$memberName}.erase({$paramName}->getName())");
+        if ($this->isRefinement()) {
+            $refinedMethod = CppHelper::getMethodName("remove", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod}({$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), {$paramName})");
-            $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            $targetUnsetMethod = $this->getTargetMethodName("unset");
+            if ($targetUnsetMethod) {
+                $impl->addSentence("{$paramName}->{$targetUnsetMethod}()");
+            }
+
+            if ($cardinality instanceof MapCardinality) {
+                $impl->addSentence("{$memberName}.erase({$paramName}->getName())");
+            } else {
+                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), {$paramName})");
+                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            }
         }
     }
 }

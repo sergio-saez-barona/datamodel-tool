@@ -21,11 +21,9 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
     public function generateCode(): void
     {
-        if ($this->isDerived() || $this->isAlias()) {
-            return;
+        if (!$this->isDerived() && !$this->isAlias()) {
+            $this->generateMember();
         }
-
-        $this->generateMember();
 
         if ($this->getVisibility() != Visibility::Internal) {
             $this->generateAccessMethods();
@@ -37,7 +35,6 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $cardinality = $this->getCardinality();
-        $memberName = CppHelper::getMemberName($this);
         $returnType = $classifier->getTypeString($cardinality, TypeUsage::Return);
 
         [$decl, $impl] = $this->createAccessMethod("get");
@@ -50,14 +47,20 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
             $impl->setReturn("const {$returnType} &")->setSuffix("const");
         }
 
-        $impl->addSentence("return {$memberName}");
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("get");
+            $impl->addSentence("return {$refMethod}()->{$attrMethod}()");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $impl->addSentence("return " . CppHelper::getMemberName($this));
+        }
     }
 
     private function generateSetterCode(): void
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $memberName = CppHelper::getMemberName($this);
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
         $paramName = "val" . ucfirst($this->getName());
 
@@ -68,29 +71,40 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
         $impl->setReturn("void");
         $impl->addParameter($paramName, $paramType);
-        $impl->addSentence("{$memberName} = {$paramName}");
+
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("set");
+            $impl->addSentence("{$refMethod}()->{$attrMethod}({$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $impl->addSentence(CppHelper::getMemberName($this) . " = {$paramName}");
+        }
     }
 
     private function generateUnsetCode(): void
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $memberName = CppHelper::getMemberName($this);
 
         [$decl, $impl] = $this->createAccessMethod("unset");
 
         $decl->setReturn("void");
         $impl->setReturn("void");
 
-        $defaultValue = $classifier->getDefaultValue($this->getCardinality());
-        if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
-            if (!empty($defaultValue)) {
-                $impl->addSentence("{$memberName} = {$defaultValue}");
-            } else {
-                $impl->addSentence("{$memberName} = {}");
-            }
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("unset");
+            $impl->addSentence("{$refMethod}()->{$attrMethod}()");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $impl->addSentence("{$memberName}.clear()");
+            $memberName = CppHelper::getMemberName($this);
+            $defaultValue = $classifier->getDefaultValue($this->getCardinality());
+            if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
+                $impl->addSentence("{$memberName} = " . (!empty($defaultValue) ? $defaultValue : "{}"));
+            } else {
+                $impl->addSentence("{$memberName}.clear()");
+            }
         }
     }
 
@@ -98,7 +112,6 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $memberName = CppHelper::getMemberName($this);
         $returnType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Return);
 
         [$decl, $impl] = $this->createAccessMethod("find");
@@ -108,15 +121,23 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
         $impl->setReturn($returnType)->setSuffix("const");
         $impl->addParameter("key", "const std::string &");
-        $impl->addSentence("auto it = {$memberName}.find(key)");
-        $impl->addSentence("return (it != {$memberName}.end()) ? it->second : {}");
+
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("find");
+            $impl->addSentence("return {$refMethod}()->{$attrMethod}(key)");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $memberName = CppHelper::getMemberName($this);
+            $impl->addSentence("auto it = {$memberName}.find(key)");
+            $impl->addSentence("return (it != {$memberName}.end()) ? it->second : {}");
+        }
     }
 
     private function generateAddCode(): void
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $memberName = CppHelper::getMemberName($this);
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
 
         [$decl, $impl] = $this->createAccessMethod("add");
@@ -126,14 +147,21 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
         $impl->setReturn("void");
         $impl->addParameter("value", $paramType);
-        $impl->addSentence("{$memberName}.push_back(value)");
+
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("add");
+            $impl->addSentence("{$refMethod}()->{$attrMethod}(value)");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $impl->addSentence(CppHelper::getMemberName($this) . ".push_back(value)");
+        }
     }
 
     private function generateRemoveCode(): void
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $memberName = CppHelper::getMemberName($this);
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
 
         [$decl, $impl] = $this->createAccessMethod("remove");
@@ -144,11 +172,33 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         $impl->setReturn("void");
         $impl->addParameter("value", $paramType);
 
-        if ($this->getCardinality() instanceof \ItiCps\Idmt\Model\MapCardinality) {
-            $impl->addSentence("{$memberName}.erase(key)");
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("remove");
+            $impl->addSentence("{$refMethod}()->{$attrMethod}(value)");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), value)");
-            $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            $memberName = CppHelper::getMemberName($this);
+            if ($this->getCardinality() instanceof \ItiCps\Idmt\Model\MapCardinality) {
+                $impl->addSentence("{$memberName}.erase(key)");
+            } else {
+                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), value)");
+                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            }
         }
+    }
+
+    /**
+     * Returns [referenceGetterMethod, aliasedAttributeMethod] for the given operation
+     */
+    private function getAliasedAttributeInfo(string $operation): array
+    {
+        $aliasedReference = $this->findAliasedReference();
+        $refMethod = CppHelper::getMethodName("get", $aliasedReference);
+
+        $aliasedAttribute = $this->findAliasedAttribute($aliasedReference);
+        $attrMethod = CppHelper::getMethodName($operation, $aliasedAttribute);
+
+        return [$refMethod, $attrMethod];
     }
 }

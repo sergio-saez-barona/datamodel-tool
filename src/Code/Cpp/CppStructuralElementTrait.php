@@ -57,7 +57,7 @@ trait CppStructuralElementTrait
 
     /**
      * Creates a method declaration in the header and returns the implementation method in the source.
-     * Both share the same name, return type and parameters.
+     * For derived/refined members, the implementation goes to the template file instead.
      */
     private function createAccessMethod(string $operation): array
     {
@@ -65,12 +65,13 @@ trait CppStructuralElementTrait
         $className = $this->getContainer()->getName();
         $memberName = CppHelper::getMemberName($this);
         $isRef = ($this instanceof EReference);
+        $isDerived = $this->isDerived();
         $kind = $isRef ? "reference" : "attribute";
         $cardinalityKind = $this->getCardinality()->getKind();
         $typeName = $this->getType()->getName();
         $collectionKind = ($cardinalityKind == CardinalityKind::Map) ? "map" : "list";
 
-        // PHPDoc-style comment for the header declaration
+        // Comment for the declaration and implementation
         $doc = match ($operation) {
             "get" => ($cardinalityKind == CardinalityKind::Single)
                 ? "Returns {$kind} #{$memberName}"
@@ -85,16 +86,19 @@ trait CppStructuralElementTrait
             default => "",
         };
 
+        // Declaration in header
         $decl = CodeView::at("class.methods.public");
         if (!empty($doc)) {
             $decl->addCommentBlock($doc, true);
         }
-
-        // Declaration (no body)
         $declMethod = $decl->addMethod($methodName);
+        if ($isDerived) {
+            $declMethod->setReturn("virtual");
+        }
 
-        // Implementation (with body) — same comment as header
-        $impl = CodeView::at("impl");
+        // Implementation: in template-code for derived, in impl for normal
+        $implPlace = $isDerived ? "template-code" : "impl";
+        $impl = CodeView::at($implPlace);
         if (!empty($doc)) {
             $impl->addCommentBlock($doc, true);
         }
