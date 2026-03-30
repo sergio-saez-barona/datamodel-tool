@@ -22,6 +22,16 @@ trait EBasicTypeOperations
 
     /* Operations */
 
+    // getUsedTypes () -> ETypeReference []
+    public function getUsedTypes(): array
+    {
+        $usedTypes = [];
+
+        // TODO: To be implemented
+
+        return array_values($usedTypes);
+    }
+
     /**
      * Operation semanticCheck
      */

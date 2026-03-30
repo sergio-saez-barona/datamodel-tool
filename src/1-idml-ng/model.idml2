@@ -36,7 +36,7 @@ package ItiCps.Idmt.Model {
 
         // Options
         transient : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         // dot concatenated parents
         path : EString is derived readonly;
@@ -57,17 +57,19 @@ package ItiCps.Idmt.Model {
 
         // Options
         transient : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         // Indicates if there are operations or derived code
         userCode : EBoolean
-            with eData::prefix = "has";
+            with eData::get = "has";
 
         fullName : EString is derived readonly;
         eType : EString is derived readonly;
 
         isSerializable () : EBoolean;
         getDefaultValue(cardinality -> ElementCardinality) : EString;
+
+        getUsedTypes () -> ETypeReference [];
 
         semanticCheck () is abstract;
         generateText (includeMembers : EBoolean) : EString is abstract;
@@ -95,11 +97,11 @@ package ItiCps.Idmt.Model {
 
         // Options
         abstract : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         final : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         singleton : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         // Elements
         attributes => container : EAttribute { name };
@@ -112,6 +114,8 @@ package ItiCps.Idmt.Model {
         isSerializable () : EBoolean;
         getParentClass () -> EClassType ?;
         instanceOf (parent : EClassType) : EBoolean;
+
+        getUsedTypes () -> ETypeReference [];
 
         findAttribute (name : EString) -> EAttribute ?;
         findReference (name : EString) -> EReference ?;
@@ -129,9 +133,9 @@ package ItiCps.Idmt.Model {
     class EStructuralElement extends EMemberElement is abstract {
         // Options
         transient : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         derived : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         permissionKind : Permission = ReadWrite;
         // Text representation for comments
@@ -140,7 +144,7 @@ package ItiCps.Idmt.Model {
 
     class EAttribute extends EStructuralElement {
         alias : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         aliasMember : EString ?;
         aliasField : EString ?;
 
@@ -165,7 +169,7 @@ package ItiCps.Idmt.Model {
         target : EString ?;
 
         refinement : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         refinedReference : EString ?;
 
         containerClass -> EClassType refines container is readonly;
@@ -182,11 +186,11 @@ package ItiCps.Idmt.Model {
     class EOperation extends EMemberElement {
         // Options
         abstract : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         final : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
         static : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         returnKind : DataKind = none;
 
@@ -214,10 +218,12 @@ package ItiCps.Idmt.Model {
 
         // Options
         virtual : EBoolean
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         // Elements
         operations => container : EOperation { name };
+
+        getUsedTypes () -> ETypeReference [];
 
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;
@@ -233,6 +239,8 @@ package ItiCps.Idmt.Model {
 
         attributeInits => container : EAttributeInit { name };
 
+        getUsedTypes () -> ETypeReference [];
+
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;
     }
@@ -242,6 +250,8 @@ package ItiCps.Idmt.Model {
         kind = BasicType;
 
         representations => ENativeRepresentation { name };
+
+        getUsedTypes () -> ETypeReference [];
 
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;
@@ -287,7 +297,7 @@ package ItiCps.Idmt.Model {
     }
 
     class EElementInitialization extends ENamedElement {
-        container -> EClassifier;
+        container -> EClassifier ?;
     }
 
     // EAttributes
@@ -449,6 +459,7 @@ package ItiCps.Idmt.Model {
 
         values => EObjectValue [1..];
 
+
         semanticCheck (container -> EClassifier);
         generateText () : EString;
     }
@@ -475,7 +486,8 @@ package ItiCps.Idmt.Model {
     // Typed element
 
     class ETypedElement extends EModelElement is abstract {
-        type => ETypeReference;
+        // Type is optional since Operations are ETypedElements but they can be void
+        type => ETypeReference ?;
         cardinality => ElementCardinality;
 
         cardinality <- SingleCardinality {};
@@ -488,7 +500,7 @@ package ItiCps.Idmt.Model {
     class SingleCardinality extends ElementCardinality {
         kind = Single;
         required : EBoolean = true
-            with eData::prefix = "is";
+            with eData::get = "is";
 
         createOptional () -> SingleCardinality is static;
     }

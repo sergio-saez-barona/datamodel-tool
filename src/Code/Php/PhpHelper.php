@@ -36,20 +36,20 @@ class PhpHelper
     public static function getMethodName(string $operation, EStructuralElement $eStructuralElement): string
     {
         $prefix = match ($operation) {
-          "get" => self::getPrefix("get", $eStructuralElement),
-          "set" => "set",
-          "unset" => "unset",
-          "add" => "addTo",
-          "find" => "findIn",
-          "remove" => "removeFrom",
+            "get", "set", "unset" => self::getPrefix($eStructuralElement, $operation),
+            "add" => self::getPrefix($eStructuralElement, $operation, "addTo"),
+            "find" => self::getPrefix($eStructuralElement, $operation, "findIn"),
+            "remove" => self::getPrefix($eStructuralElement, $operation,"removeFrom"),
+            default => $operation
         };
 
         return $prefix . ucfirst($eStructuralElement->getName());
     }
 
-    public static function getPrefix(string $operation, EStructuralElement $eStructuralElement): string
+    public static function getPrefix(EStructuralElement $eStructuralElement, string $operation, string $default = ""): string
     {
-        return ($value = $eStructuralElement->findAnnotationValue("eData", $operation)) ? $value : $operation;
+        $default = $default ?: $operation;
+        return ($value = $eStructuralElement->findAnnotationValue("eData", $operation)) ? $value : $default;
     }
 
     public static function getTraitName(EClassType|EDataType $type): string

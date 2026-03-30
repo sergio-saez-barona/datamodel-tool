@@ -22,6 +22,7 @@ SETTINGS = ${INCLUDES} # -v ${DEBUG}
 # IDML
 
 PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
+CPP_FLAGS = # 
 
 FILES = model.idml2
 
@@ -38,7 +39,7 @@ default: php
 .PHONY : php install-php clean-php clean-target-php all-php
 
 PHP-OUT = php
-PHP-TARGET = ../Model-Test
+PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
@@ -60,29 +61,28 @@ clean-target-php:
 all-php: php clean-target-php install-php
 
 ########################################
-# DOC
+# C++
 ########################################
 
-.PHONY : html clean-html all-html
+.PHONY : cpp clean-cpp
 
-DOC-OUT = doc
+CPP-OUT = cpp
 
-html:
-	@${ITI-DATAMODEL-GEN} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
+cpp: clean-cpp
+	@echo "\n### Generating CPP code ...\n"
+	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o . ${FILES}
 
-clean-html:
-	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true
-	@rm -rf ${DOC-OUT} || true
+clean-cpp:
+	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
+	@rm -rf ${CPP-OUT} || true
 
-all-html: clean-html html
 
 ########################################
 # COMMON
 ########################################
 
-distclean: clean-php clean-html
-	@rm -rvf doc || true
+distclean: clean-php clean-cpp	
 
 install: install-php
 
-all: all-php all-html
+all: all-php cpp

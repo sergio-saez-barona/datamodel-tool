@@ -26,7 +26,7 @@ class PhpAttributeValue extends EAttributeValue
         } else {
             Log::backtrace();
             Log::emergency("Attribute initialization of type '" .
-                AttributeExpressionKind::convertAttributeExpressionKindToString[$kind] . "' not implemented yet!");
+                AttributeExpressionKind::toString($kind) . "' not implemented yet!");
         }
 
         return $value;

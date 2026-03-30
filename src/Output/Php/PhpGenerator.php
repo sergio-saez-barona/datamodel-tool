@@ -17,7 +17,7 @@ class PhpGenerator extends CodeGenerator
         /** @var PhpSpecification $specification */
         $specification = Model::getSpec();
 
-        $this->preparePackageDirectory($specification->getPackage(), "php");
+        $this->preparePackageDirectory($specification->getPackage(), true);
 
         Code::setCurrentLanguage("php");
         CodeView::link($this->getOutputDir(), "root");

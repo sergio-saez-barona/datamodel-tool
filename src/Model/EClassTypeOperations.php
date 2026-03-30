@@ -51,6 +51,44 @@ trait EClassTypeOperations
         return $this->getParentClass()?->instanceOf($parent) ?? false;
     }
 
+    // getUsedTypes () -> ETypeReference []
+    public function getUsedTypes(): array
+    {
+        $usedTypes = [];
+
+        // Super type
+        if ($this->getSuperType()) {
+            $usedTypes[$this->getSuperType()->getFullName()] = $this->getSuperType();
+        }
+
+        // Interfaces
+        foreach ($this->getInterfaces() as $interface) {
+            $usedTypes[$interface->getFullName()] = $interface;
+        }
+
+        // Attribute types
+        foreach ($this->getAttributes() as $attribute) {
+            $usedTypes[$attribute->getType()->getFullName()] = $attribute->getType();
+        }
+
+        // Reference types
+        foreach ($this->getReferences() as $reference) {
+            $usedTypes[$reference->getType()->getFullName()] = $reference->getType();
+        }
+
+        // Operation return types and parameter types
+        foreach ($this->getOperations() as $operation) {
+            if ($operation->getType()) {
+                $usedTypes[$operation->getType()->getFullName()] = $operation->getType();
+            }
+            foreach ($operation->getParameters() as $parameter) {
+                $usedTypes[$parameter->getType()->getFullName()] = $parameter->getType();
+            }
+        }
+
+        return array_values($usedTypes);
+    }
+
     /**
      * Operation findAttribute
      * @param string $name

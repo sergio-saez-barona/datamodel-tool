@@ -42,6 +42,7 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateGetterCode(Node $containerCode): void
     {
+        
         $operation = "get";
         $methodCode = $this->createAccessMethod($operation, $containerCode);
 

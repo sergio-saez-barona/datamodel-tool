@@ -80,6 +80,5 @@ abstract class BaseCommand extends Command
         }
 
         Config::load("idml");
-
     }
 }

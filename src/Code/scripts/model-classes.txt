@@ -4,6 +4,7 @@ EAttributeListValue
 EAttributeValue
 EBasicType
 EClassType
+EClassValue
 EDataType
 EDataTypeValue
 EEnumType

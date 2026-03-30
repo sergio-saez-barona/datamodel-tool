@@ -1,0 +1,99 @@
+<?php
+
+namespace ItiCps\Idmt\Code\Cpp;
+
+use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Facades\CodeView;
+use ItiCps\Idmt\Model\CardinalityKind;
+use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\ParameterDirection;
+use ItiCps\Idmt\Model\SingleCardinality;
+use ItiCps\Idmt\Model\TypeUsage;
+
+class CppDataType extends EDataType implements CodeClassifierInterface
+{
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function generateCode(): void
+    {
+        $this->generateTypeCode();
+
+        /** @var CppAttribute $attribute */
+        foreach ($this->getAttributes() as $attribute) {
+            $attribute->generateCode();
+        }
+
+        /** @var CppOperation $operation */
+        foreach ($this->getOperations() as $operation) {
+            $operation->generateCode();
+        }
+    }
+
+    private function generateTypeCode(): void
+    {
+        $typeName = CppHelper::getDataTypeName($this);
+
+        // --- Header file ---
+        $fileCode = CodeView::at("include")->addHfile($typeName, "hpp");
+        CodeView::link($fileCode, "file");
+
+        // --- Source file ---
+        $srcFile = CodeView::at("src")->addCfile($typeName, "cpp");
+        CodeView::link($srcFile, "source");
+
+        // Generate all includes and using namespace
+        CppHelper::generateImports(
+            $this,
+            $fileCode->at("includes"),
+            $srcFile->at("includes"),
+            $srcFile->at("defs"),
+            null,
+            ["string", "vector"],
+            $fileCode->at("decls")
+        );
+
+        $decls = $fileCode->at("decls");
+        $decls->addCommentBlock($this->generateText(false), true);
+
+        $nsCode = $decls->addNamespace(CppHelper::getNamespace($this->getPackage()));
+        $classCode = $nsCode->addClass($typeName);
+        CodeView::link($classCode, "class");
+
+        // Public: create
+        $publicMethods = $classCode->at("methods.public");
+        $publicMethods->addCommentBlock("Creates a #{$typeName}", true);
+        $publicMethods->addMethod("create")->setReturn("static {$typeName}");
+
+        // Link source defs for implementations
+        CodeView::link($srcFile->at("defs"), "impl");
+
+        // create implementation
+        $impl = CodeView::at("impl");
+        $method = $impl->addMethod("{$typeName}::create", true);
+        $method->setReturn($typeName);
+        $method->addSentence("return {$typeName}()");
+    }
+
+    public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
+    {
+        $typeName = CppHelper::getDataTypeName($this);
+
+        if ($cardinality instanceof SingleCardinality) {
+            if ($use == TypeUsage::Parameter) {
+                return "const {$typeName} &";
+            }
+            return $typeName;
+        }
+
+        return "std::vector<{$typeName}>";
+    }
+
+    function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        return "";
+    }
+}

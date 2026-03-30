@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Commands;
+
+use ItiCps\Support\Facades\Config;
+
+class CppCommand extends GenerateCommand
+{
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->setName("c++");
+        $this->setDescription("Generates C++ code from an IDML description files");
+        $this->setUsage("c++ [options]");
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->loadOptions(Config::get("console.c++.defs"));
+        $this->loadFlags(Config::get("console.c++.flags"));
+    }
+
+    public function execute(): void
+    {
+        $this->setLang("c++");
+
+        $this->setRootDirectory("cpp");
+
+        parent::execute();
+
+        $this->dumpOutput();
+    }
+
+}

@@ -10,7 +10,9 @@ mkdir(__DIR__ . "/Code");
 
 $types_l = file($input_file, FILE_IGNORE_NEW_LINES);
 
-$LANG = "Php";
+sort($types_l);
+
+$LANG = "Cpp";
 $oldPrefix = "E";
 
 $list = [];

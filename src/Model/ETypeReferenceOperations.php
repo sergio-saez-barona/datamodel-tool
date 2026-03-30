@@ -36,7 +36,7 @@ trait ETypeReferenceOperations
      */
     public function getFullName(): string
     {
-        return "{$this->getClassifier()->getFullName()}::{$this->getName()}";
+        return $this->getClassifier()->getFullName();
     }
 
     /* Operations */

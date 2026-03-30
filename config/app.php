@@ -85,12 +85,13 @@ return [
 
         // Required for Model facade (app specific)
         \ItiCps\Idmt\Contracts\ModelInterface::class => \ItiCps\Idmt\Providers\ModelSpec::class,
-        // Required for Dependencies facade (app specific)
-        \ItiCps\Idmt\Contracts\DependenciesInterface::class => \ItiCps\Idmt\Providers\DependencyManager::class,
 
         // Code generators
         "lang.php" => \ItiCps\Idmt\Output\Php\PhpGenerator::class,
         "factory.php" => \ItiCps\Idmt\Code\Php\PhpCodeFactory::class,
+
+        "lang.c++" => \ItiCps\Idmt\Output\Cpp\CppGenerator::class,
+        "factory.c++" => \ItiCps\Idmt\Code\Cpp\CppCodeFactory::class,
     ],
 
     /**
@@ -123,6 +124,7 @@ return [
 
     'providers' => [
         "code.c" => \ItiCps\Code\C\CLangSupport::class,
+        "code.c++" => \ItiCps\Code\Cpp\CppLangSupport::class,
         "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
     ],
 

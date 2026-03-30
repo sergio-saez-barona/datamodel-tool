@@ -18,6 +18,7 @@ class GenerateCommand extends BaseCommand
 {
     private string $lang;
     private ?Directory $root = null;
+    private ?string $rootDirectory = null;
 
     public function getLang(): string
     {
@@ -27,6 +28,11 @@ class GenerateCommand extends BaseCommand
     public function setLang(string $lang): void
     {
         $this->lang = $lang;
+    }
+
+    public function setRootDirectory(?string $rootDirectory): void
+    {
+        $this->rootDirectory = $rootDirectory;
     }
 
     public function boot(): void
@@ -68,8 +74,9 @@ class GenerateCommand extends BaseCommand
         $root = $this->root;
 
         // Actual Code class
+        $rootDirectory = (!empty($this->rootDirectory)) ? $this->rootDirectory : $lang;
         $codeGenerator = app()->resolve("lang.{$lang}");
-        $codeGenerator->initOutputDirectory($root, $lang);
+        $codeGenerator->initOutputDirectory($root, $rootDirectory);
 
         $modelFactory = app("parser")->getModelFactory();
         app()->resolve("factory.{$lang}")->updateFactory($modelFactory);

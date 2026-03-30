@@ -62,6 +62,22 @@ clean-target-php:
 all-php: php clean-target-php install-php
 
 ########################################
+# C++
+########################################
+
+.PHONY : cpp clean-cpp
+
+CPP-OUT = cpp
+
+cpp: clean-cpp
+	@echo "\n### Generating CPP code ...\n"
+	@${ITI-DATAMODEL-GEN} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
+
+clean-cpp:
+	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
+	@rm -rf ${CPP-OUT} || true
+
+########################################
 # DOC
 ########################################
 
@@ -82,7 +98,7 @@ all-html: clean-html html
 # COMMON
 ########################################
 
-distclean: clean-php clean-html
+distclean: clean-php clean-cpp clean-html
 	@rm -rvf doc || true
 
 install: install-php
