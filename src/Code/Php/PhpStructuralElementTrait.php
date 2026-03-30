@@ -2,10 +2,10 @@
 
 namespace ItiCps\Idmt\Code\Php;
 
-use ItiCps\Code\Core\Node;
 use ItiCps\Code\Php\PhpMember;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\AttributeExpressionKind;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EAttribute;
@@ -19,29 +19,30 @@ use ItiCps\Idmt\Model\TypeUsage;
 
 trait PhpStructuralElementTrait
 {
-    private function generateAccessMethods(Node $methods): void
+    private function generateAccessMethods(): void
     {
         if ($this->getPermissionKind() != Permission::WriteOnly) {
-            $this->generateGetterCode($methods);
+            $this->generateGetterCode();
 
             if ($this->getCardinality()->getKind() == CardinalityKind::Map) {
-                $this->generateFindCode($methods);
+                $this->generateFindCode();
             }
         }
 
         if ($this->getPermissionKind() != Permission::ReadOnly) {
             if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
-                $this->generateSetterCode($methods);
+                $this->generateSetterCode();
             } else {
-                $this->generateAddCode($methods);
-                $this->generateRemoveCode($methods);
+                $this->generateAddCode();
+                $this->generateRemoveCode();
             }
-            $this->generateUnsetCode($methods);
+            $this->generateUnsetCode();
         }
     }
 
-    private function generateMember(Node $members): void
+    private function generateMember(): void
     {
+        $members = CodeView::at("class.members");
         // Name
         $memberName = PhpHelper::getMemberName($this);
 
@@ -92,16 +93,19 @@ trait PhpStructuralElementTrait
 
     /**
      * @param string $operation
-     * @param Node $containerCode
      * @return PhpMethod
      */
-    private function createAccessMethod(string $operation, Node $containerCode): PhpMethod
+    private function createAccessMethod(string $operation): PhpMethod
     {
         $methodName = PhpHelper::getMethodName($operation, $this);
 
+        // Derived members go to the trait, normal/alias/refined go to the class
+        $isRef = ($this instanceof EReference);
+        $isDerived = $isRef ? ($this->isDerived() && !$this->isRefinement()) : ($this->isDerived() && !$this->isAlias());
+        $containerCode = $isDerived ? CodeView::at("trait.methods") : CodeView::at("class.methods");
+
         // PHPDoc comment
         $memberName = PhpHelper::getMemberName($this);
-        $isRef = ($this instanceof EReference);
         $kind = $isRef ? "reference" : "attribute";
         $cardinalityKind = $this->getCardinality()->getKind();
         $typeName = $this->getType()->getName();

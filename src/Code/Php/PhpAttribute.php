@@ -27,24 +27,19 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
     public function generateCode(): void
     {
         if (!$this->isDerived() && !$this->isAlias()) {
-            $members = CodeView::at("class.members");
-
-            $this->generateMember($members);
+            $this->generateMember();
         }
 
         if ($this->getVisibility() != Visibility::Internal) {
-            $methods = (!$this->isDerived() || $this->isAlias())
-                ? CodeView::at("class.methods") : CodeView::at("trait.methods");
-
-            $this->generateAccessMethods($methods);
+            $this->generateAccessMethods();
         }
     }
 
-    private function generateGetterCode(Node $containerCode): void
+    private function generateGetterCode(): void
     {
         
         $operation = "get";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         // Return type
         $this->setReturnType($this->getCardinality(), $methodCode);
@@ -67,10 +62,10 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         }
     }
 
-    private function generateSetterCode(Node $containerCode): void
+    private function generateSetterCode(): void
     {
         $operation = "set";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $attributeType = $this->getType()->getClassifier();
 
@@ -96,10 +91,10 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         }
     }
 
-    private function generateUnsetCode(Node $containerCode): void
+    private function generateUnsetCode(): void
     {
         $operation = "unset";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $attributeType = $this->getType()->getClassifier();
 
@@ -121,10 +116,10 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         }
     }
 
-    private function generateFindCode(Node $containerCode): void
+    private function generateFindCode(): void
     {
         $operation = "find";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
@@ -161,10 +156,10 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         }
     }
 
-    private function generateAddCode(Node $containerCode): void
+    private function generateAddCode(): void
     {
         $operation = "add";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
@@ -222,10 +217,10 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         }
     }
 
-    private function generateRemoveCode(Node $containerCode): void
+    private function generateRemoveCode(): void
     {
         $operation = "remove";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();

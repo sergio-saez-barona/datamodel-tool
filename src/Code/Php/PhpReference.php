@@ -29,23 +29,18 @@ class PhpReference extends EReference implements CodeEntityInterface
     public function generateCode(): void
     {
         if (!$this->isDerived() && !$this->isRefinement()) {
-            $members = CodeView::at("class.members");
-
-            $this->generateMember($members);
+            $this->generateMember();
         }
 
         if ($this->getVisibility() != Visibility::Internal) {
-            $methods = (!$this->isDerived() || $this->isRefinement())
-                ? CodeView::at("class.methods") : CodeView::at("trait.methods");
-
-            $this->generateAccessMethods($methods);
+            $this->generateAccessMethods();
         }
     }
 
-    private function generateGetterCode(Node $containerCode): void
+    private function generateGetterCode(): void
     {
         $operation = "get";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         // Return type
         $this->setReturnType($this->getCardinality(), $methodCode);
@@ -70,10 +65,10 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
-    private function generateSetterCode(Node $containerCode): void
+    private function generateSetterCode(): void
     {
         $operation = "set";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getTypeClass();
@@ -114,10 +109,10 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
-    private function generateUnsetCode(Node $containerCode): void
+    private function generateUnsetCode(): void
     {
         $operation = "unset";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getTypeClass();
@@ -171,10 +166,10 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
-    private function generateFindCode(Node $containerCode): void
+    private function generateFindCode(): void
     {
         $operation = "find";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getType()->getClassifier();
@@ -210,10 +205,10 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
-    private function generateAddCode(Node $containerCode): void
+    private function generateAddCode(): void
     {
         $operation = "add";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getTypeClass();
@@ -282,10 +277,10 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
-    private function generateRemoveCode(Node $containerCode): void
+    private function generateRemoveCode(): void
     {
         $operation = "remove";
-        $methodCode = $this->createAccessMethod($operation, $containerCode);
+        $methodCode = $this->createAccessMethod($operation);
 
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getType()->getClassifier();
