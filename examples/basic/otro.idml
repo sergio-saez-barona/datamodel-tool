@@ -1,7 +1,0 @@
-
-package Basic.Otro {
-
-    class Base {
-        nombre : EString;
-    }
-}
