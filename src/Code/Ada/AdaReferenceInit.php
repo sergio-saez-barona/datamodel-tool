@@ -2,7 +2,6 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EReferenceInit;
 
@@ -15,6 +14,6 @@ class AdaReferenceInit extends EReferenceInit implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        // TODO: Ada initialization code generation
     }
 }

@@ -2,12 +2,16 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
+use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EReference;
+use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Model\Visibility;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {
+    use AdaStructuralElementTrait;
+
     public function __construct()
     {
         parent::__construct();
@@ -15,6 +19,89 @@ class AdaReference extends EReference implements CodeEntityInterface
 
     public function generateCode(): void
     {
+        if (!$this->isDerived() && !$this->isRefinement()) {
+            $this->generateField();
+        }
 
+        if ($this->getVisibility() != Visibility::Internal) {
+            $this->generateAccessMethods();
+        }
+    }
+
+    private function generateGetterCode(): void
+    {
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
+        $fieldName = AdaHelper::getMemberName($this);
+
+        [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
+
+        if ($this->isRefinement()) {
+            $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
+            $impl->addCommentLine("Refined reference");
+            $impl->addSentence("return {$returnType} ({$refinedMethod} (Self))");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("raise Program_Error");
+        } else {
+            $impl->addSentence("return Self.{$fieldName}");
+        }
+    }
+
+    private function generateSetterCode(): void
+    {
+        $fieldName = AdaHelper::getMemberName($this);
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $paramType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Parameter);
+        $paramName = "Value";
+
+        [$decl, $impl] = $this->createAccessMethod("set");
+
+        $decl->addParameter($paramName, $paramType);
+        $impl->addParameter($paramName, $paramType);
+
+        if ($this->isRefinement()) {
+            $refinedMethod = AdaHelper::getMethodName("set", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod} (Self, {$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("raise Program_Error");
+        } else {
+            $impl->addSentence("Self.{$fieldName} := {$paramName}");
+        }
+    }
+
+    private function generateUnsetCode(): void
+    {
+        $fieldName = AdaHelper::getMemberName($this);
+
+        [$decl, $impl] = $this->createAccessMethod("unset");
+
+        if ($this->isRefinement()) {
+            $refinedMethod = AdaHelper::getMethodName("unset", $this->findRefinedReference());
+            $impl->addSentence("{$refinedMethod} (Self)");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("raise Program_Error");
+        } else {
+            $impl->addSentence("Self.{$fieldName} := null");
+        }
+    }
+
+    private function generateFindCode(): void
+    {
+        // TODO: Ada map find implementation
+    }
+
+    private function generateAddCode(): void
+    {
+        // TODO: Ada collection add implementation
+    }
+
+    private function generateRemoveCode(): void
+    {
+        // TODO: Ada collection remove implementation
     }
 }

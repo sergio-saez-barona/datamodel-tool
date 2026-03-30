@@ -2,11 +2,16 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Idmt\Contracts\CodeClassifierInterface;
+use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EBasicType;
+use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\ParameterDirection;
+use ItiCps\Idmt\Model\SingleCardinality;
+use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Support\Facades\Log;
 
-class AdaBasicType extends EBasicType implements CodeEntityInterface
+class AdaBasicType extends EBasicType implements CodeClassifierInterface
 {
     public function __construct()
     {
@@ -15,6 +20,31 @@ class AdaBasicType extends EBasicType implements CodeEntityInterface
 
     public function generateCode(): void
     {
+        // Basic types map to native Ada types, no code generation needed
+    }
 
+    public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
+    {
+        $native = $this->findInRepresentations("ada");
+        if (is_null($native)) {
+            Log::warning("No Ada support for basic type '{$this->getName()}'");
+            return "-- unknown type";
+        }
+
+        return $native->getNativeType();
+    }
+
+    public function getDefaultValue(ElementCardinality $cardinality): string
+    {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
+            return "";
+        }
+
+        $native = $this->findInRepresentations("ada");
+        if (is_null($native)) {
+            return "";
+        }
+
+        return $native->getDefaultValue()?->getValue() ?? "";
     }
 }

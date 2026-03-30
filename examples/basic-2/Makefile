@@ -53,6 +53,23 @@ clean-cpp:
 	@rm -rf ${CPP-OUT} || true
 
 ########################################
+# Ada
+########################################
+
+.PHONY : ada clean-ada
+
+ADA-OUT = ada
+
+ada: clean-ada
+	@echo "\n### Generating ADA code ...\n"
+	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o . ${FILES}
+
+clean-ada:
+	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true
+	@rm -rf ${ADA-OUT} || true
+
+
+########################################
 
 clean: clean-cpp clean-php
 

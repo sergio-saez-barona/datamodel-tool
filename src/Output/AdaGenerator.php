@@ -1,25 +1,25 @@
 <?php
 
-namespace ItiCps\Idmt\Output\Php;
+namespace ItiCps\Idmt\Output;
 
 use ItiCps\Code\Facades\Code;
 use ItiCps\Contracts\Config;
-use ItiCps\Idmt\Code\Php\PhpSpecification;
+use ItiCps\Idmt\Code\Ada\AdaSpecification;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Facades\Model;
 use ItiCps\Idmt\Output\CodeGenerator;
 
-class PhpGenerator extends CodeGenerator
+class AdaGenerator extends CodeGenerator
 {
 
     public function run(Config $config): void
     {
-        /** @var PhpSpecification $specification */
+        /** @var AdaSpecification $specification */
         $specification = Model::getSpec();
 
-        $this->preparePackageDirectory($specification->getPackage(), true);
+        $this->preparePackageDirectory($specification->getPackage(), false);
 
-        Code::setCurrentLanguage("php");
+        Code::setCurrentLanguage("ada");
         CodeView::link($this->getOutputDir(), "root");
 
         $specification->generateCode();
@@ -27,6 +27,6 @@ class PhpGenerator extends CodeGenerator
 
     protected function convertDirectoryName(string $dirname): string
     {
-        return ucfirst($dirname);
+        return $dirname;
     }
 }

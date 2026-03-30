@@ -2,7 +2,6 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\ETypeExpressionValue;
 
@@ -15,6 +14,6 @@ class AdaTypeExpressionValue extends ETypeExpressionValue implements CodeEntityI
 
     public function generateCode(): void
     {
-
+        // TODO: Ada initialization code generation
     }
 }

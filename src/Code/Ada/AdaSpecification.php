@@ -2,7 +2,6 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\ESpecification;
 
@@ -15,6 +14,6 @@ class AdaSpecification extends ESpecification implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        $this->getPackage()->generateCode();
     }
 }

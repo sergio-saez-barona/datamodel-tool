@@ -23,6 +23,7 @@ SETTINGS = ${INCLUDES} # -v ${DEBUG}
 
 PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
 CPP_FLAGS = # 
+ADA_FLAGS = #
 
 FILES = model.idml2
 
@@ -78,11 +79,28 @@ clean-cpp:
 
 
 ########################################
+# Ada
+########################################
+
+.PHONY : ada clean-ada
+
+ADA-OUT = ada
+
+ada: clean-ada
+	@echo "\n### Generating ADA code ...\n"
+	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o . ${FILES}
+
+clean-ada:
+	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true
+	@rm -rf ${ADA-OUT} || true
+
+
+########################################
 # COMMON
 ########################################
 
-distclean: clean-php clean-cpp	
+distclean: clean-php clean-cpp clean-ada
 
 install: install-php
 
-all: all-php cpp
+all: all-php cpp ada

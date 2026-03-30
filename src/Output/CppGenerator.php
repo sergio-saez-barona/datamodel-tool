@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Idmt\Output\Cpp;
+namespace ItiCps\Idmt\Output;
 
 use ItiCps\Code\Facades\Code;
 use ItiCps\Contracts\Config;

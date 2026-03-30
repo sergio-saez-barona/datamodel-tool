@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Commands;
+
+use ItiCps\Support\Facades\Config;
+
+class AdaCommand extends GenerateCommand
+{
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->setName("ada");
+        $this->setDescription("Generates Ada code from an IDML description files");
+        $this->setUsage("ada [options]");
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->loadOptions(Config::get("console.ada.defs"));
+        $this->loadFlags(Config::get("console.ada.flags"));
+    }
+
+    public function execute(): void
+    {
+        $this->setLang("ada");
+
+        parent::execute();
+
+        $this->dumpOutput();
+    }
+
+}

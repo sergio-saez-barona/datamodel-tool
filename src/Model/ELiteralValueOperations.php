@@ -17,6 +17,7 @@ namespace ItiCps\Idmt\Model;
 
 use ItiCps\Idmt\Input\IdmlParser;
 use ItiCps\Idmt\Support\Std;
+use ItiCps\Support\Facades\Log;
 
 trait ELiteralValueOperations
 {
@@ -64,7 +65,7 @@ trait ELiteralValueOperations
                 case Std::EBoolean:
                     if ($literalKind != LiteralKind::Boolean) {
                         $errorMessage = "a boolean literal (true or false)";
-                        $literalKind = "Enum?";
+                        $literalKind = LiteralKind::toString($literalKind);
                     }
                     break;
                 // The rest are supposed to be integers
@@ -75,6 +76,7 @@ trait ELiteralValueOperations
             }
 
             if (!empty($errorMessage)) {
+                Log::backtrace();
                 IdmlParser::error($this, "Field type '{$container->getFullName()}' expects $errorMessage.\n" .
                     "   Literal '{$this->getLiteralValue()} ($literalKind)' has been found");
             }

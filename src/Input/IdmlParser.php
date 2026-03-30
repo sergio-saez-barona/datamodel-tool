@@ -214,7 +214,7 @@ class IdmlParser extends Parser
 
     protected function endRuleIdentifierLiteralValue(ELiteralValue $literalValue): void
     {
-        if (in_array($literalValue->getValue() , ["true", "false"])) {
+        if (in_array(strtolower($literalValue->getValue()) , ["true", "false"])) {
             $literalValue->setLiteralKind(LiteralKind::Boolean);
         } else {
             $literalValue->setLiteralKind(LiteralKind::Enumerate);

@@ -2,9 +2,10 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Idmt\Model\AttributeExpressionKind;
 use ItiCps\Idmt\Model\EAttributeValue;
+use ItiCps\Support\Facades\Log;
 
 class AdaAttributeValue extends EAttributeValue implements CodeEntityInterface
 {
@@ -13,8 +14,19 @@ class AdaAttributeValue extends EAttributeValue implements CodeEntityInterface
         parent::__construct();
     }
 
+    public function getValue(): string
+    {
+        $kind = $this->getExpression()->getKind();
+        if ($kind == AttributeExpressionKind::Literal || $kind == AttributeExpressionKind::Typeexp) {
+            return $this->getExpression()->getValue();
+        }
+
+        Log::emergency("Attribute initialization of type '{$kind}' not supported for Ada inline values");
+        return "";
+    }
+
     public function generateCode(): void
     {
-
+        // TODO: Ada initialization code generation
     }
 }

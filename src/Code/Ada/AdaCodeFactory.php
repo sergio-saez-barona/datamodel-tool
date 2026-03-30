@@ -8,7 +8,6 @@ use ItiCps\Idmt\Input\ModelObject;
 class AdaCodeFactory
 {
     private static array $classes = [
-        // Refined objects
         ModelObject::EAttribute => \ItiCps\Idmt\Code\Ada\AdaAttribute::class,
         ModelObject::EAttributeInit => \ItiCps\Idmt\Code\Ada\AdaAttributeInit::class,
         ModelObject::EAttributeListValue => \ItiCps\Idmt\Code\Ada\AdaAttributeListValue::class,
@@ -31,7 +30,7 @@ class AdaCodeFactory
         ModelObject::EReferenceValue => \ItiCps\Idmt\Code\Ada\AdaReferenceValue::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Ada\AdaSpecification::class,
         ModelObject::ETypeExpressionValue => \ItiCps\Idmt\Code\Ada\AdaTypeExpressionValue::class,
-        ModelObject::ETypeReference => \ItiCps\Idmt\Code\Ada\AdaTypeReference::class
+        ModelObject::ETypeReference => \ItiCps\Idmt\Code\Ada\AdaTypeReference::class,
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

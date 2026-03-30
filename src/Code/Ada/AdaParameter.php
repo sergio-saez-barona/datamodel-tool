@@ -2,7 +2,6 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EParameter;
 
@@ -15,6 +14,6 @@ class AdaParameter extends EParameter implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        // Parameters are generated inline by their containing operation
     }
 }

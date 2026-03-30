@@ -87,11 +87,14 @@ return [
         \ItiCps\Idmt\Contracts\ModelInterface::class => \ItiCps\Idmt\Providers\ModelSpec::class,
 
         // Code generators
-        "lang.php" => \ItiCps\Idmt\Output\Php\PhpGenerator::class,
+        "lang.php" => \ItiCps\Idmt\Output\PhpGenerator::class,
         "factory.php" => \ItiCps\Idmt\Code\Php\PhpCodeFactory::class,
 
-        "lang.c++" => \ItiCps\Idmt\Output\Cpp\CppGenerator::class,
+        "lang.c++" => \ItiCps\Idmt\Output\CppGenerator::class,
         "factory.c++" => \ItiCps\Idmt\Code\Cpp\CppCodeFactory::class,
+
+        "lang.ada" => \ItiCps\Idmt\Output\AdaGenerator::class,
+        "factory.ada" => \ItiCps\Idmt\Code\Ada\AdaCodeFactory::class,
     ],
 
     /**
@@ -125,6 +128,7 @@ return [
     'providers' => [
         "code.c" => \ItiCps\Code\C\CLangSupport::class,
         "code.c++" => \ItiCps\Code\Cpp\CppLangSupport::class,
+        "code.ada" => \ItiCps\Code\Ada\AdaLangSupport::class,
         "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
     ],
 
