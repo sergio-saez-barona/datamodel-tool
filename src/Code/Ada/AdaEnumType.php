@@ -7,6 +7,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -33,6 +34,15 @@ class AdaEnumType extends EEnumType implements CodeClassifierInterface
         }
         $definition = "(" . implode(", ", $literals) . ")";
         $spec->addTypeDecl($typeName, $definition);
+
+        // Container instantiations
+        $vecPkg = AdaHelper::getVectorPackageName($this->getName());
+        $mapPkg = AdaHelper::getMapPackageName($this->getName());
+        $spec->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
+            ["Index_Type" => "Natural", "Element_Type" => $typeName]);
+        $spec->addGenericInstance("package", $mapPkg, "Ada.Containers.Ordered_Maps",
+            ["Key_Type" => "Unbounded_String", "Element_Type" => $typeName]);
+
         $spec->addEmptyLine();
     }
 
@@ -44,8 +54,11 @@ class AdaEnumType extends EEnumType implements CodeClassifierInterface
             return $typeName;
         }
 
-        // TODO: Ada vectors/maps for enums
-        return $typeName;
+        if ($cardinality instanceof MapCardinality) {
+            return AdaHelper::getMapPackageName($this->getName()) . ".Map";
+        }
+
+        return AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
     }
 
     function getDefaultValue(ElementCardinality $cardinality): string

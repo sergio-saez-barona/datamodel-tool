@@ -7,6 +7,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -43,6 +44,9 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
         $specFile = $root->addAdsFile($fileName);
         CodeView::link($specFile, "spec-file");
 
+        // With/use clauses for used types
+        AdaHelper::generateImports($this, $specFile->at("withs"));
+
         $specPkg = $specFile->at("types")->addPackageSpec($childPackageName);
         CodeView::link($specPkg, "spec-public");
 
@@ -52,8 +56,16 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
         // IDML description comment
         $specPkg->addCommentLine($this->generateText(false));
 
-        // Public: opaque type declaration
+        // Public: opaque type declaration + container instantiations
         $specPkg->addTypeDecl($typeName, "private");
+
+        $vecPkg = AdaHelper::getVectorPackageName($this->getName());
+        $mapPkg = AdaHelper::getMapPackageName($this->getName());
+        $specPkg->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
+            ["Index_Type" => "Natural", "Element_Type" => $typeName]);
+        $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Ordered_Maps",
+            ["Key_Type" => "Unbounded_String", "Element_Type" => $typeName]);
+
         $specPkg->addEmptyLine();
 
         // Private: actual record with fields
@@ -85,7 +97,11 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
             return $typeName;
         }
 
-        return $typeName;
+        if ($cardinality instanceof MapCardinality) {
+            return AdaHelper::getMapPackageName($this->getName()) . ".Map";
+        }
+
+        return AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
     }
 
     function getDefaultValue(ElementCardinality $cardinality): string

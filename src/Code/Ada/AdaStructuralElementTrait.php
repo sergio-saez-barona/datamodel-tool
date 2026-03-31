@@ -46,11 +46,12 @@ trait AdaStructuralElementTrait
 
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
+        $cardinality = $this->getCardinality();
         $fieldName = AdaHelper::getMemberName($this);
-        $fieldType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Member);
+        $fieldType = $classifier->getTypeString($cardinality, TypeUsage::Member);
 
         $defaultValue = $this->getInitValue()?->getValue()
-            ?? $classifier->getDefaultValue($this->getCardinality());
+            ?? $classifier->getDefaultValue($cardinality);
 
         // IDML description comment
         $fields->addCommentLine($this->generateText());
@@ -68,6 +69,26 @@ trait AdaStructuralElementTrait
         $methodName = AdaHelper::getMethodName($operation, $this);
         $isRef = ($this instanceof EReference);
         $isDerived = $this->isDerived();
+        $memberName = AdaHelper::getMemberName($this);
+        $kind = $isRef ? "reference" : "attribute";
+        $cardinalityKind = $this->getCardinality()->getKind();
+        $typeName = $this->getType()->getName();
+        $collectionKind = ($cardinalityKind == CardinalityKind::Map) ? "map" : "list";
+
+        // Comment
+        $doc = match ($operation) {
+            "get" => ($cardinalityKind == CardinalityKind::Single)
+                ? "Returns {$kind} {$memberName}"
+                : "Returns the {$collectionKind} of {$kind}s in {$memberName}",
+            "set" => "Sets {$kind} {$memberName}",
+            "unset" => ($cardinalityKind == CardinalityKind::Single)
+                ? "Unsets {$kind} {$memberName}"
+                : "Clears the {$collectionKind} of {$kind}s in {$memberName}",
+            "find" => "Finds a {$typeName} in {$collectionKind} {$memberName}",
+            "add" => "Adds a {$typeName} to the {$collectionKind} in {$memberName}",
+            "remove" => "Removes a {$typeName} from the {$collectionKind} in {$memberName}",
+            default => "",
+        };
 
         // Determine the container type name for the Self parameter
         // Access methods use the concrete type (no dispatching needed)
@@ -82,6 +103,10 @@ trait AdaStructuralElementTrait
 
         // Spec declaration
         $spec = CodeView::at("spec-public");
+
+        if (!empty($doc)) {
+            $spec->addCommentLine($doc);
+        }
 
         if ($isFunction) {
             $declMethod = $spec->addFunction($methodName);
@@ -99,6 +124,10 @@ trait AdaStructuralElementTrait
         // Body implementation: template for derived, body for normal
         $implPlace = $isDerived ? "template-code" : "body";
         $impl = CodeView::at($implPlace);
+
+        if (!empty($doc)) {
+            $impl->addCommentLine($doc);
+        }
 
         if ($isFunction) {
             $implMethod = $impl->addFunction($methodName, true);

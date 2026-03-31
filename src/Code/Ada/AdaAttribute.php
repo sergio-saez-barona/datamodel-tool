@@ -42,6 +42,9 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
             $methodName = AdaHelper::getMethodName("get", $this);
             $spec = CodeView::at("spec-public");
 
+            // Comment
+            $spec->addCommentLine("Returns attribute " . AdaHelper::getMemberName($this));
+
             $container = $this->getContainer();
             if ($container instanceof \ItiCps\Idmt\Model\EClassType) {
                 $selfType = AdaHelper::getTypeName($container);
@@ -119,17 +122,79 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateFindCode(): void
     {
-        // TODO: Ada map find implementation
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $returnType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Return);
+        $fieldName = AdaHelper::getMemberName($this);
+        $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+
+        [$decl, $impl] = $this->createAccessMethod("find", true, $returnType);
+
+        $decl->addParameter("Key", "Unbounded_String");
+        $impl->addParameter("Key", "Unbounded_String");
+
+        if ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("raise Program_Error");
+        } else {
+            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find (Self.{$fieldName}, Key)");
+            $impl->addIf("{$mapPkg}.Has_Element (Cursor)")
+                ->addSentence("return {$mapPkg}.Element (Cursor)");
+            // TODO: return default value for else case
+        }
     }
 
     private function generateAddCode(): void
     {
-        // TODO: Ada collection add implementation
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
+        $fieldName = AdaHelper::getMemberName($this);
+        $cardinality = $this->getCardinality();
+
+        [$decl, $impl] = $this->createAccessMethod("add");
+
+        $paramName = "Element";
+        $decl->addParameter($paramName, $paramType);
+        $impl->addParameter($paramName, $paramType);
+
+        if ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+            $decl->addParameter("Key", "Unbounded_String");
+            $impl->addParameter("Key", "Unbounded_String");
+            $impl->addSentence("{$mapPkg}.Insert (Self.{$fieldName}, Key, {$paramName})");
+        } else {
+            $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+            $impl->addSentence("{$vecPkg}.Append (Self.{$fieldName}, {$paramName})");
+        }
     }
 
     private function generateRemoveCode(): void
     {
-        // TODO: Ada collection remove implementation
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
+        $fieldName = AdaHelper::getMemberName($this);
+        $cardinality = $this->getCardinality();
+
+        [$decl, $impl] = $this->createAccessMethod("remove");
+
+        $paramName = "Element";
+        $decl->addParameter($paramName, $paramType);
+        $impl->addParameter($paramName, $paramType);
+
+        if ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+            $decl->addParameter("Key", "Unbounded_String");
+            $impl->addParameter("Key", "Unbounded_String");
+            $impl->addSentence("{$mapPkg}.Delete (Self.{$fieldName}, Key)");
+        } else {
+            $impl->addCommentLine("TODO: Vector remove by value");
+        }
     }
 
     private function getAliasedAttributeInfo(string $operation): array

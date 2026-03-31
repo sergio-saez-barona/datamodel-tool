@@ -6,6 +6,7 @@ use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -31,7 +32,17 @@ class AdaBasicType extends EBasicType implements CodeClassifierInterface
             return "-- unknown type";
         }
 
-        return $native->getNativeType();
+        $typeStr = $native->getNativeType();
+
+        if ($cardinality instanceof SingleCardinality) {
+            return $typeStr;
+        }
+
+        if ($cardinality instanceof MapCardinality) {
+            return AdaHelper::getMapPackageName($this->getName()) . ".Map";
+        }
+
+        return AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
     }
 
     public function getDefaultValue(ElementCardinality $cardinality): string
