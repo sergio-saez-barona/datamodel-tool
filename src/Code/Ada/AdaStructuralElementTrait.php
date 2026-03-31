@@ -34,6 +34,10 @@ trait AdaStructuralElementTrait
             }
             $this->generateUnsetCode();
         }
+
+        // Spec declaration
+        $spec = CodeView::at("spec-public");
+        $spec->addEmptyLine();
     }
 
     private function generateField(): void
@@ -66,10 +70,15 @@ trait AdaStructuralElementTrait
         $isDerived = $this->isDerived();
 
         // Determine the container type name for the Self parameter
+        // Access methods use the concrete type (no dispatching needed)
         $container = $this->getContainer();
-        $selfType = ($container instanceof EClassType)
-            ? AdaHelper::getTypeName($container) . "'Class"
-            : "";
+        if ($container instanceof EClassType) {
+            $selfType = AdaHelper::getTypeName($container);
+        } elseif ($container instanceof EDataType) {
+            $selfType = AdaHelper::getRecordName($container);
+        } else {
+            $selfType = "";
+        }
 
         // Spec declaration
         $spec = CodeView::at("spec-public");

@@ -7,6 +7,7 @@ use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
+use ItiCps\Idmt\Facades\CodeView;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {
@@ -35,17 +36,37 @@ class AdaReference extends EReference implements CodeEntityInterface
         $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
         $fieldName = AdaHelper::getMemberName($this);
 
-        [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
+        if (!$this->isRefinement() && !$this->isDerived()) {
+            // Normal getter: expression function in spec
+            $methodName = AdaHelper::getMethodName("get", $this);
+            $spec = CodeView::at("spec-public");
 
-        if ($this->isRefinement()) {
-            $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
-            $impl->addCommentLine("Refined reference");
-            $impl->addSentence("return {$returnType} ({$refinedMethod} (Self))");
-        } elseif ($this->isDerived()) {
-            $impl->addCommentLine("TODO: To be implemented");
-            $impl->addSentence("raise Program_Error");
+            $container = $this->getContainer();
+            if ($container instanceof \ItiCps\Idmt\Model\EClassType) {
+                $selfType = AdaHelper::getTypeName($container);
+            } elseif ($container instanceof \ItiCps\Idmt\Model\EDataType) {
+                $selfType = AdaHelper::getRecordName($container);
+            } else {
+                $selfType = "";
+            }
+
+            $func = $spec->addFunction($methodName);
+            $func->setReturn($returnType);
+            if (!empty($selfType)) {
+                $func->addParameter("Self", $selfType, "in");
+            }
+            $func->setExpression("Self.{$fieldName}");
         } else {
-            $impl->addSentence("return Self.{$fieldName}");
+            // Refinement or derived: need declaration + body
+            [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
+
+            if ($this->isRefinement()) {
+                $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
+                $impl->addSentence("return {$returnType} ({$refinedMethod} (Self))");
+            } else {
+                $impl->addCommentLine("TODO: To be implemented");
+                $impl->addSentence("raise Program_Error");
+            }
         }
     }
 
@@ -55,7 +76,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Parameter);
-        $paramName = "Value";
+        $paramName = AdaHelper::getMemberName($this);
 
         [$decl, $impl] = $this->createAccessMethod("set");
 

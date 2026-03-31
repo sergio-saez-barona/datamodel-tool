@@ -7,7 +7,6 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -23,17 +22,14 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
     {
         $this->generateTypeCode();
 
-        /** @var AdaAttribute $attribute */
         foreach ($this->getAttributes() as $attribute) {
             $attribute->generateCode();
         }
 
-        /** @var AdaReference $reference */
         foreach ($this->getReferences() as $reference) {
             $reference->generateCode();
         }
 
-        /** @var AdaOperation $operation */
         foreach ($this->getOperations() as $operation) {
             $operation->generateCode();
         }
@@ -43,28 +39,63 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
     {
         $typeName = AdaHelper::getTypeName($this);
         $accessName = AdaHelper::getAccessName($this);
+        $parentPackageName = AdaHelper::getPackageName($this->getPackage());
+        $childPackageName = $parentPackageName . "." . $this->getName();
+        $fileName = AdaHelper::getFileName($childPackageName);
+        $root = CodeView::at("root");
 
-        $spec = CodeView::at("spec-public");
-        $specPrivate = CodeView::at("spec-private");
+        // --- Spec file (.ads) ---
+        $specFile = $root->addAdsFile($fileName);
+        CodeView::link($specFile, "spec-file");
+
+        $specPkg = $specFile->at("types")->addPackageSpec($childPackageName);
+        CodeView::link($specPkg, "spec-public");
+
+        $specPrivate = $specPkg->at("private");
+        CodeView::link($specPrivate, "spec-private");
 
         // IDML description comment
-        $spec->addCommentLine($this->generateText(false));
+        $specPkg->addCommentLine($this->generateText(false));
 
+        // Public: opaque type declaration + access type
         if ($this->getSuperType()) {
-            // Type extension: type Name is [abstract] new Parent with record ... end record;
             $parentType = AdaHelper::getTypeName($this->getParentClass());
-            $typeExt = $spec->addTypeExtension($typeName, $parentType, $this->isAbstract());
+            $abstract = $this->isAbstract() ? "abstract " : "";
+            $specPkg->addTypeDecl($typeName, "{$abstract}new {$parentType} with private");
+        } else {
+            $abstract = $this->isAbstract() ? "abstract " : "";
+            $specPkg->addTypeDecl($typeName, "{$abstract}tagged private");
+        }
+
+        $specPkg->addTypeDecl($accessName, "access all {$typeName}'Class");
+        $specPkg->addEmptyLine();
+
+        // Private: actual record definition with fields
+        if ($this->getSuperType()) {
+            $parentType = AdaHelper::getTypeName($this->getParentClass());
+            $typeExt = $specPrivate->addTypeExtension($typeName, $parentType, $this->isAbstract());
             CodeView::link($typeExt, "record-fields");
         } else {
-            // Root tagged type: type Name is [abstract] tagged [limited] record ... end record;
-            $recordCode = $spec->addRecord($typeName, true, $this->isAbstract());
+            $recordCode = $specPrivate->addRecord($typeName, true, $this->isAbstract());
             CodeView::link($recordCode, "record-fields");
         }
 
-        // Access type in private section
-        $specPrivate->addTypeDecl($accessName, "access all {$typeName}'Class");
+        $specPrivate->addEmptyLine();
 
-        $spec->addEmptyLine();
+        // --- Body file (.adb) ---
+        $bodyFile = $root->addAdbFile($fileName);
+        CodeView::link($bodyFile, "body-file");
+
+        $bodyPkg = $bodyFile->at("code")->addPackageBody($childPackageName);
+        CodeView::link($bodyPkg, "body");
+
+        // --- Template file for user code ---
+        if ($this->hasUserCode()) {
+            $templateFileName = $fileName . "-operations";
+            $templateFile = $root->addAdbFile($templateFileName);
+            CodeView::link($templateFile, "template-file");
+            CodeView::link($templateFile->at("code"), "template-code");
+        }
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
@@ -75,7 +106,6 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             return $accessName;
         }
 
-        // TODO: Ada vectors/maps for access types
         return $accessName;
     }
 

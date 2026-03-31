@@ -4,6 +4,7 @@ namespace ItiCps\Idmt\Code\Ada;
 
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
+use ItiCps\Idmt\Model\ClassifierKind;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Support\Facades\Log;
 
@@ -18,16 +19,17 @@ class AdaPackage extends EPackage implements CodeEntityInterface
     {
         Log::info("Generating Ada code for package '{$this->getFullName()}' ...");
 
-        $this->generatePackageFiles();
+        // Root package for enums and basic types
+        $this->generateRootPackage();
 
-        // Generate code for each type
+        // Each class type and datatype gets its own child package
         foreach ($this->getTypes() as $type) {
             /** @var CodeEntityInterface $type */
             $type->generateCode();
         }
     }
 
-    private function generatePackageFiles(): void
+    private function generateRootPackage(): void
     {
         $packageName = AdaHelper::getPackageName($this);
         $fileName = AdaHelper::getFileName($packageName);
@@ -35,22 +37,14 @@ class AdaPackage extends EPackage implements CodeEntityInterface
 
         // --- Spec file (.ads) ---
         $specFile = $root->addAdsFile($fileName);
-        CodeView::link($specFile, "spec-file");
+        CodeView::link($specFile, "root-spec-file");
 
         // Package spec
         $specPkg = $specFile->at("types")->addPackageSpec($packageName);
-        CodeView::link($specPkg, "spec");
-        CodeView::link($specPkg, "spec-public");
+        CodeView::link($specPkg, "root-spec");
 
-        // Private section
-        CodeView::link($specPkg->at("private"), "spec-private");
-
-        // --- Body file (.adb) ---
-        $bodyFile = $root->addAdbFile($fileName);
-        CodeView::link($bodyFile, "body-file");
-
-        // Package body
-        $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
-        CodeView::link($bodyPkg, "body");
+        // These places are used by enums and basic types
+        CodeView::link($specPkg, "root-spec");
+        CodeView::link($specPkg->at("private"), "root-spec-private");
     }
 }

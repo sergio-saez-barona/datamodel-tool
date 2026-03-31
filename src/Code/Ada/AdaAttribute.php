@@ -8,6 +8,7 @@ use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
+use ItiCps\Idmt\Facades\CodeView;
 
 class AdaAttribute extends EAttribute implements CodeEntityInterface
 {
@@ -36,16 +37,37 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
         $fieldName = AdaHelper::getMemberName($this);
 
-        [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
+        if (!$this->isAlias() && !$this->isDerived()) {
+            // Normal getter: expression function in spec, no body needed
+            $methodName = AdaHelper::getMethodName("get", $this);
+            $spec = CodeView::at("spec-public");
 
-        if ($this->isAlias()) {
-            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("get");
-            $impl->addSentence("return {$refMethod} (Self).{$attrMethod}");
-        } elseif ($this->isDerived()) {
-            $impl->addCommentLine("TODO: To be implemented");
-            $impl->addSentence("raise Program_Error");
+            $container = $this->getContainer();
+            if ($container instanceof \ItiCps\Idmt\Model\EClassType) {
+                $selfType = AdaHelper::getTypeName($container);
+            } elseif ($container instanceof \ItiCps\Idmt\Model\EDataType) {
+                $selfType = AdaHelper::getRecordName($container);
+            } else {
+                $selfType = "";
+            }
+
+            $func = $spec->addFunction($methodName);
+            $func->setReturn($returnType);
+            if (!empty($selfType)) {
+                $func->addParameter("Self", $selfType, "in");
+            }
+            $func->setExpression("Self.{$fieldName}");
         } else {
-            $impl->addSentence("return Self.{$fieldName}");
+            // Alias or derived: need declaration + body
+            [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
+
+            if ($this->isAlias()) {
+                [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("get");
+                $impl->addSentence("return {$refMethod} (Self)");
+            } else {
+                $impl->addCommentLine("TODO: To be implemented");
+                $impl->addSentence("raise Program_Error");
+            }
         }
     }
 
@@ -55,7 +77,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
         $fieldName = AdaHelper::getMemberName($this);
-        $paramName = "Value";
+        $paramName = $fieldName;
 
         [$decl, $impl] = $this->createAccessMethod("set");
 
