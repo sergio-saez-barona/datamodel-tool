@@ -219,64 +219,62 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateRemoveCode(): void
     {
-        $operation = "remove";
-        $methodCode = $this->createAccessMethod($operation);
-
+        $methodCode = $this->createAccessMethod("remove");
         $attributeCardinality = $this->getCardinality();
         $attributeType = $this->getType()->getClassifier();
-
-        // Parameters
-
-        // Element to be removed
-        if ($attributeType->getKind() == ClassifierKind::BasicType) {
-            $paramName = "value";
-        } else {
-            $paramName = lcfirst($this->getType()->getName());
-        }
-
-        $inputType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
-        $methodCode->addParameter($paramName, $inputType);
-
-        // Key parameter
-        if ($attributeCardinality instanceof MapCardinality) {
-            $keyName = "_key";
-            if (!empty($attributeCardinality->getUsedIndex())) {
-                $methodCode->addParameter($keyName, "string", "", true);
-            } else {
-                $methodCode->addParameter($keyName, "string");
-            }
-        }
-
-        // Code
         $memberName = PhpHelper::getMemberName($this);
-        if ($this->isAlias()) {
-            // Aliased attribute access
-            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo($operation);
-            $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$$paramName, \$$keyName)");
-        } elseif ($this->isDerived()) {
-            // Code template
-            $methodCode->addCommentLine("// TODO");
-            $methodCode->addEmptyLine();
-        } else {
-            // Actual code
-            if ($attributeCardinality->getKind() == CardinalityKind::Map) {
-                if ($attributeType->getKind() == ClassifierKind::DataType) {
-                    $methodName = $this->getIndexMethodName();
-                    $ifCode = $methodCode->addIf("\$$keyName === ''");
-                    $ifCode->addSentence("unset(\$this->{$memberName}[\$$paramName->{$methodName}()])");
-                    $ifCode->at("else")->addSentence("unset(\$this->{$memberName}[\$$keyName])");
-                } else {
-                    $methodCode->addSentence("unset(\$this->{$memberName}[\$$keyName])");
-                }
+
+        if ($attributeCardinality->getKind() == CardinalityKind::Map) {
+            // Map: remove by key
+            $methodCode->addParameter("_key", "string");
+
+            if ($this->isAlias()) {
+                list($memberMethod, $methodName) = $this->getAliasedAttributeInfo("remove");
+                $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\$_key)");
+            } elseif ($this->isDerived()) {
+                $methodCode->addCommentLine("// TODO");
             } else {
-                $methodCode->addSentence("\$_key = array_search(\$$paramName, \$this->{$memberName})");
+                $methodCode->addSentence("unset(\$this->{$memberName}[\$_key])");
+            }
+        } else {
+            // Array: remove by value
+            $paramName = ($attributeType->getKind() == ClassifierKind::BasicType) ? "value" : lcfirst($this->getType()->getName());
+            $inputType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
+            $methodCode->addParameter($paramName, $inputType);
+
+            if ($this->isAlias()) {
+                list($memberMethod, $methodName) = $this->getAliasedAttributeInfo("remove");
+                $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\${$paramName})");
+            } elseif ($this->isDerived()) {
+                $methodCode->addCommentLine("// TODO");
+            } else {
+                $methodCode->addSentence("\$_key = array_search(\${$paramName}, \$this->{$memberName})");
                 $ifCode = $methodCode->addIf("\$_key !== false");
                 $ifCode->addSentence("unset(\$this->{$memberName}[\$_key])");
             }
         }
     }
 
-    //***************************************************************
+    private function generateDeleteCode(): void
+    {
+        $methodCode = $this->createAccessMethod("delete");
+        $attributeType = $this->getType()->getClassifier();
+
+        $paramName = ($attributeType->getKind() == ClassifierKind::BasicType) ? "value" : lcfirst($this->getType()->getName());
+        $inputType = $attributeType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
+        $methodCode->addParameter($paramName, $inputType);
+
+        if ($this->isAlias()) {
+            list($memberMethod, $methodName) = $this->getAliasedAttributeInfo("delete");
+            $methodCode->addSentence("\$this->{$memberMethod}()->{$methodName}(\${$paramName})");
+        } elseif ($this->isDerived()) {
+            $methodCode->addCommentLine("// TODO");
+        } else {
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = PhpHelper::getMethodName("remove", $this);
+            $methodCode->addSentence("\$this->{$removeMethodName}(\${$paramName}->{$indexMethodName}())");
+        }
+    }
     // Helper methods
     //***************************************************************
 

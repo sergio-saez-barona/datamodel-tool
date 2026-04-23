@@ -269,13 +269,20 @@ class EClassType extends EClassifier
     /**
      * Removes a #EAttribute from the map in #_attributes
      */
-    public final function removeFromAttributes(EAttribute $eAttribute, string $_key = ''): void
+    public final function removeFromAttributes(string $_key): void
     {
-        $_key = ($_key === '') ? $eAttribute->getName() : $_key;
         if (array_key_exists($_key, $this->_attributes)) {
+            $this->_attributes[$_key]->unsetContainer();
             unset($this->_attributes[$_key]);
-            $eAttribute->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EAttribute from the map in #_attributes
+     */
+    public final function deleteFromAttributes(EAttribute $eAttribute): void
+    {
+        $this->removeFromAttributes($eAttribute->getName());
     }
 
     /**
@@ -323,13 +330,20 @@ class EClassType extends EClassifier
     /**
      * Removes a #EReference from the map in #_references
      */
-    public final function removeFromReferences(EReference $eReference, string $_key = ''): void
+    public final function removeFromReferences(string $_key): void
     {
-        $_key = ($_key === '') ? $eReference->getName() : $_key;
         if (array_key_exists($_key, $this->_references)) {
+            $this->_references[$_key]->unsetContainer();
             unset($this->_references[$_key]);
-            $eReference->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EReference from the map in #_references
+     */
+    public final function deleteFromReferences(EReference $eReference): void
+    {
+        $this->removeFromReferences($eReference->getName());
     }
 
     /**
@@ -377,13 +391,20 @@ class EClassType extends EClassifier
     /**
      * Removes a #EOperation from the map in #_operations
      */
-    public final function removeFromOperations(EOperation $eOperation, string $_key = ''): void
+    public final function removeFromOperations(string $_key): void
     {
-        $_key = ($_key === '') ? $eOperation->getName() : $_key;
         if (array_key_exists($_key, $this->_operations)) {
+            $this->_operations[$_key]->unsetContainer();
             unset($this->_operations[$_key]);
-            $eOperation->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EOperation from the map in #_operations
+     */
+    public final function deleteFromOperations(EOperation $eOperation): void
+    {
+        $this->removeFromOperations($eOperation->getName());
     }
 
     /**
@@ -431,13 +452,20 @@ class EClassType extends EClassifier
     /**
      * Removes a #EAttributeInit from the map in #_attributeInits
      */
-    public final function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $_key = ''): void
+    public final function removeFromAttributeInits(string $_key): void
     {
-        $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         if (array_key_exists($_key, $this->_attributeInits)) {
+            $this->_attributeInits[$_key]->unsetContainer();
             unset($this->_attributeInits[$_key]);
-            $eAttributeInit->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EAttributeInit from the map in #_attributeInits
+     */
+    public final function deleteFromAttributeInits(EAttributeInit $eAttributeInit): void
+    {
+        $this->removeFromAttributeInits($eAttributeInit->getName());
     }
 
     /**
@@ -485,13 +513,20 @@ class EClassType extends EClassifier
     /**
      * Removes a #EReferenceInit from the map in #_referenceInits
      */
-    public final function removeFromReferenceInits(EReferenceInit $eReferenceInit, string $_key = ''): void
+    public final function removeFromReferenceInits(string $_key): void
     {
-        $_key = ($_key === '') ? $eReferenceInit->getName() : $_key;
         if (array_key_exists($_key, $this->_referenceInits)) {
+            $this->_referenceInits[$_key]->unsetContainer();
             unset($this->_referenceInits[$_key]);
-            $eReferenceInit->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EReferenceInit from the map in #_referenceInits
+     */
+    public final function deleteFromReferenceInits(EReferenceInit $eReferenceInit): void
+    {
+        $this->removeFromReferenceInits($eReferenceInit->getName());
     }
 
     /**

@@ -77,12 +77,19 @@ class EAnnotation extends ENamedElement
     /**
      * Removes a #EDetail from the map in #_details
      */
-    public final function removeFromDetails(EDetail $eDetail, string $_key = ''): void
+    public final function removeFromDetails(string $_key): void
     {
-        $_key = ($_key === '') ? $eDetail->getKey() : $_key;
         if (array_key_exists($_key, $this->_details)) {
             unset($this->_details[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EDetail from the map in #_details
+     */
+    public final function deleteFromDetails(EDetail $eDetail): void
+    {
+        $this->removeFromDetails($eDetail->getKey());
     }
 
     /**

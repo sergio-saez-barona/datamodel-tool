@@ -33,6 +33,11 @@ trait CppStructuralElementTrait
             } else {
                 $this->generateAddCode();
                 $this->generateRemoveCode();
+
+                if ($this->getCardinality() instanceof MapCardinality &&
+                    !empty($this->getCardinality()->getUsedIndex())) {
+                    $this->generateDeleteCode();
+                }
             }
             $this->generateUnsetCode();
         }
@@ -83,6 +88,7 @@ trait CppStructuralElementTrait
             "find" => "Finds a #{$typeName} in {$collectionKind} #{$memberName}, nullptr otherwise",
             "add" => "Adds a #{$typeName} to the {$collectionKind} in #{$memberName}",
             "remove" => "Removes a #{$typeName} from the {$collectionKind} in #{$memberName}",
+            "delete" => "Deletes a #{$typeName} from the {$collectionKind} in #{$memberName}",
             default => "",
         };
 

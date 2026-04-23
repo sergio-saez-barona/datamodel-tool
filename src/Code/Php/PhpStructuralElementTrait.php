@@ -14,6 +14,7 @@ use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\EReference;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\TypeUsage;
 
@@ -35,6 +36,12 @@ trait PhpStructuralElementTrait
             } else {
                 $this->generateAddCode();
                 $this->generateRemoveCode();
+
+                // deleteFrom: removes by element using usedIndex (maps only)
+                if ($this->getCardinality() instanceof MapCardinality &&
+                    !empty($this->getCardinality()->getUsedIndex())) {
+                    $this->generateDeleteCode();
+                }
             }
             $this->generateUnsetCode();
         }
@@ -122,6 +129,7 @@ trait PhpStructuralElementTrait
             "find" => "Finds a #{$typeName} in {$collectionKind} #{$memberName}, null otherwise",
             "add" => "Adds a #{$typeName} to the {$collectionKind} in #{$memberName}",
             "remove" => "Removes a #{$typeName} from the {$collectionKind} in #{$memberName}",
+            "delete" => "Deletes a #{$typeName} from the {$collectionKind} in #{$memberName}",
             default => "",
         };
 

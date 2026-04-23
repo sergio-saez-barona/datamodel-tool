@@ -40,8 +40,8 @@ class AdaEnumType extends EEnumType implements CodeClassifierInterface
         $mapPkg = AdaHelper::getMapPackageName($this->getName());
         $spec->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
             ["Index_Type" => "Natural", "Element_Type" => $typeName]);
-        $spec->addGenericInstance("package", $mapPkg, "Ada.Containers.Ordered_Maps",
-            ["Key_Type" => "Unbounded_String", "Element_Type" => $typeName]);
+        $spec->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
+            ["Key_Type" => "String", "Element_Type" => $typeName]);
 
         $spec->addEmptyLine();
     }

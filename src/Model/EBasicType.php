@@ -82,12 +82,19 @@ class EBasicType extends EClassifier
     /**
      * Removes a #ENativeRepresentation from the map in #_representations
      */
-    public final function removeFromRepresentations(ENativeRepresentation $eNativeRepresentation, string $_key = ''): void
+    public final function removeFromRepresentations(string $_key): void
     {
-        $_key = ($_key === '') ? $eNativeRepresentation->getName() : $_key;
         if (array_key_exists($_key, $this->_representations)) {
             unset($this->_representations[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #ENativeRepresentation from the map in #_representations
+     */
+    public final function deleteFromRepresentations(ENativeRepresentation $eNativeRepresentation): void
+    {
+        $this->removeFromRepresentations($eNativeRepresentation->getName());
     }
 
     /**

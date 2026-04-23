@@ -105,12 +105,19 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     /**
      * Removes a #ImportSpec from the map in #_imports
      */
-    public final function removeFromImports(ImportSpec $importSpec, string $_key = ''): void
+    public final function removeFromImports(string $_key): void
     {
-        $_key = ($_key === '') ? $importSpec->getAlias() : $_key;
         if (array_key_exists($_key, $this->_imports)) {
             unset($this->_imports[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #ImportSpec from the map in #_imports
+     */
+    public final function deleteFromImports(ImportSpec $importSpec): void
+    {
+        $this->removeFromImports($importSpec->getAlias());
     }
 
     /**
@@ -154,12 +161,19 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     /**
      * Removes a #ExtensionSpec from the map in #_extensions
      */
-    public final function removeFromExtensions(ExtensionSpec $extensionSpec, string $_key = ''): void
+    public final function removeFromExtensions(string $_key): void
     {
-        $_key = ($_key === '') ? $extensionSpec->getName() : $_key;
         if (array_key_exists($_key, $this->_extensions)) {
             unset($this->_extensions[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #ExtensionSpec from the map in #_extensions
+     */
+    public final function deleteFromExtensions(ExtensionSpec $extensionSpec): void
+    {
+        $this->removeFromExtensions($extensionSpec->getName());
     }
 
     /**
@@ -203,12 +217,19 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     /**
      * Removes a #EPackage from the map in #_loadedPackages
      */
-    public final function removeFromLoadedPackages(EPackage $ePackage, string $_key = ''): void
+    public final function removeFromLoadedPackages(string $_key): void
     {
-        $_key = ($_key === '') ? $ePackage->getName() : $_key;
         if (array_key_exists($_key, $this->_loadedPackages)) {
             unset($this->_loadedPackages[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EPackage from the map in #_loadedPackages
+     */
+    public final function deleteFromLoadedPackages(EPackage $ePackage): void
+    {
+        $this->removeFromLoadedPackages($ePackage->getName());
     }
 
     /**
@@ -252,12 +273,19 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     /**
      * Removes a #EClassifier from the map in #_importedTypes
      */
-    public final function removeFromImportedTypes(EClassifier $eClassifier, string $_key = ''): void
+    public final function removeFromImportedTypes(string $_key): void
     {
-        $_key = ($_key === '') ? $eClassifier->getName() : $_key;
         if (array_key_exists($_key, $this->_importedTypes)) {
             unset($this->_importedTypes[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EClassifier from the map in #_importedTypes
+     */
+    public final function deleteFromImportedTypes(EClassifier $eClassifier): void
+    {
+        $this->removeFromImportedTypes($eClassifier->getName());
     }
 
     /**

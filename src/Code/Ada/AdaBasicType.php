@@ -35,6 +35,10 @@ class AdaBasicType extends EBasicType implements CodeClassifierInterface
         $typeStr = $native->getNativeType();
 
         if ($cardinality instanceof SingleCardinality) {
+            // For parameters and returns, use String instead of Unbounded_String
+            if ($typeStr === "Unbounded_String" && $use != TypeUsage::Member) {
+                return "String";
+            }
             return $typeStr;
         }
 

@@ -22,7 +22,7 @@ trait EDataTypeOperations
 
     /* Operations */
 
-    // getUsedTypes () -> ETypeReference []
+    // getUsedTypes () -> ETypeReference {fullName}
     public function getUsedTypes(): array
     {
         $usedTypes = [];
@@ -42,7 +42,7 @@ trait EDataTypeOperations
             }
         }
 
-        return array_values($usedTypes);
+        return $usedTypes;
     }
 
     /**

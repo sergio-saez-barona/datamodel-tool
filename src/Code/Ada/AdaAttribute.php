@@ -51,7 +51,12 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->addSentence("return {$target}.{$fieldName}");
+            $needsConversion = AdaHelper::needsStringConversion($classifier);
+            if ($needsConversion) {
+                $impl->addSentence("return To_String ({$target}.{$fieldName})");
+            } else {
+                $impl->addSentence("return {$target}.{$fieldName}");
+            }
         }
     }
 
@@ -61,7 +66,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
         $fieldName = AdaHelper::getFieldName($this);
-        $paramName = AdaHelper::getMemberName($this);
+        $paramName = AdaHelper::getParamName($this);
 
         [$decl, $impl] = $this->createAccessMethod("set");
 
@@ -77,7 +82,12 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$target}.{$fieldName} := {$paramName}");
+            $needsConversion = AdaHelper::needsStringConversion($classifier);
+            if ($needsConversion) {
+                $impl->addSentence("{$target}.{$fieldName} := To_Unbounded_String ({$paramName})");
+            } else {
+                $impl->addSentence("{$target}.{$fieldName} := {$paramName}");
+            }
         }
     }
 
@@ -126,17 +136,19 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
 
         [$decl, $impl] = $this->createAccessMethod("find", true, $returnType);
 
-        $decl->addParameter("Key", "Unbounded_String");
-        $impl->addParameter("Key", "Unbounded_String");
+        $decl->addParameter("Key", "String");
+        $impl->addParameter("Key", "String");
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find ({$target}.{$fieldName}, Key)");
-            $impl->addIf("{$mapPkg}.Has_Element (Cursor)")
-                ->addSentence("return {$mapPkg}.Element (Cursor)");
+            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor",
+                "{$mapPkg}.Find ({$target}.{$fieldName}, Key)");
+            $ifCode = $impl->addIf("{$mapPkg}.Has_Element (Cursor)");
+            $ifCode->addSentence("return {$mapPkg}.Element (Cursor)");
+            $ifCode->at("else")->addSentence("raise Constraint_Error with \"Key not found\"");
         }
     }
 
@@ -159,9 +171,19 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
-            $decl->addParameter("Key", "Unbounded_String");
-            $impl->addParameter("Key", "Unbounded_String");
-            $impl->addSentence("{$mapPkg}.Insert ({$target}.{$fieldName}, Key, {$paramName})");
+            $usedIndex = $cardinality->getUsedIndex();
+
+            $decl->addParameter("Key", "String", "", "", true);
+            $impl->addParameter("Key", "String", "", "", true);
+
+            if (!empty($usedIndex)) {
+                $indexMethod = $this->getIndexMethodName();
+                $impl->at("decls")->addVarDecl("Actual_Key", "constant String",
+                    "(if Key /= \"\" then Key else {$indexMethod} ({$paramName}))");
+                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Actual_Key, {$paramName})");
+            } else {
+                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Key, {$paramName})");
+            }
         } else {
             $target = $this->getTargetPrefix();
             $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
@@ -179,20 +201,46 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
 
         [$decl, $impl] = $this->createAccessMethod("remove");
 
-        $paramName = "Element";
-        $decl->addParameter($paramName, $paramType);
-        $impl->addParameter($paramName, $paramType);
-
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
-            $decl->addParameter("Key", "Unbounded_String");
-            $impl->addParameter("Key", "Unbounded_String");
+            $decl->addParameter("Key", "String");
+            $impl->addParameter("Key", "String");
             $impl->addSentence("{$mapPkg}.Delete ({$target}.{$fieldName}, Key)");
         } else {
-            $impl->addCommentLine("TODO: Vector remove by value");
+            $target = $this->getTargetPrefix();
+            $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+            $decl->addParameter("Index", "Natural");
+            $impl->addParameter("Index", "Natural");
+            $impl->addSentence("{$vecPkg}.Delete ({$target}.{$fieldName}, Index)");
+        }
+    }
+
+    private function generateDeleteCode(): void
+    {
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
+
+        [$decl, $impl] = $this->createAccessMethod("delete");
+
+        $paramName = "Element";
+        $decl->addParameter($paramName, $paramType);
+        $impl->addParameter($paramName, $paramType);
+
+        if ($this->isAlias()) {
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("delete");
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$attrMethod} ({$refMethod} ({$target}), {$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = AdaHelper::getMethodName("remove", $this);
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$removeMethodName} ({$target}, {$indexMethodName} ({$paramName}))");
         }
     }
 

@@ -184,13 +184,20 @@ class EOperation extends EMemberElement
     /**
      * Removes a #EParameter from the map in #_parameters
      */
-    public final function removeFromParameters(EParameter $eParameter, string $_key = ''): void
+    public final function removeFromParameters(string $_key): void
     {
-        $_key = ($_key === '') ? $eParameter->getName() : $_key;
         if (array_key_exists($_key, $this->_parameters)) {
+            $this->_parameters[$_key]->unsetOperation();
             unset($this->_parameters[$_key]);
-            $eParameter->unsetOperation();
         }
+    }
+
+    /**
+     * Deletes a #EParameter from the map in #_parameters
+     */
+    public final function deleteFromParameters(EParameter $eParameter): void
+    {
+        $this->removeFromParameters($eParameter->getName());
     }
 
     /**

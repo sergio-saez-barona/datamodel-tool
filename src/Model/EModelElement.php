@@ -74,12 +74,19 @@ abstract class EModelElement extends ENamedElement
     /**
      * Removes a #EAnnotation from the map in #_annotations
      */
-    public final function removeFromAnnotations(EAnnotation $eAnnotation, string $_key = ''): void
+    public final function removeFromAnnotations(string $_key): void
     {
-        $_key = ($_key === '') ? $eAnnotation->getName() : $_key;
         if (array_key_exists($_key, $this->_annotations)) {
             unset($this->_annotations[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EAnnotation from the map in #_annotations
+     */
+    public final function deleteFromAnnotations(EAnnotation $eAnnotation): void
+    {
+        $this->removeFromAnnotations($eAnnotation->getName());
     }
 
     /**

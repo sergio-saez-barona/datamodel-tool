@@ -69,7 +69,7 @@ package ItiCps.Idmt.Model {
         isSerializable () : EBoolean;
         getDefaultValue(cardinality -> ElementCardinality) : EString;
 
-        getUsedTypes () -> ETypeReference [];
+        getUsedTypes () -> ETypeReference { fullName };
 
         semanticCheck () is abstract;
         generateText (includeMembers : EBoolean) : EString is abstract;
@@ -115,7 +115,7 @@ package ItiCps.Idmt.Model {
         getParentClass () -> EClassType ?;
         instanceOf (parent : EClassType) : EBoolean;
 
-        getUsedTypes () -> ETypeReference [];
+        getUsedTypes () -> ETypeReference { fullName };
 
         findAttribute (name : EString) -> EAttribute ?;
         findReference (name : EString) -> EReference ?;
@@ -225,7 +225,7 @@ package ItiCps.Idmt.Model {
         // Elements
         operations => container : EOperation { name };
 
-        getUsedTypes () -> ETypeReference [];
+        getUsedTypes () -> ETypeReference { fullName };
 
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;
@@ -241,7 +241,7 @@ package ItiCps.Idmt.Model {
 
         attributeInits => container : EAttributeInit { name };
 
-        getUsedTypes () -> ETypeReference [];
+        getUsedTypes () -> ETypeReference { fullName };
 
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;
@@ -253,7 +253,7 @@ package ItiCps.Idmt.Model {
 
         representations => ENativeRepresentation { name };
 
-        getUsedTypes () -> ETypeReference [];
+        getUsedTypes () -> ETypeReference { fullName };
 
         semanticCheck ();
         generateText (includeMembers : EBoolean) : EString;

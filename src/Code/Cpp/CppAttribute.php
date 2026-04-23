@@ -160,11 +160,57 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
     private function generateRemoveCode(): void
     {
+        $memberName = CppHelper::getMemberName($this);
+
+        [$decl, $impl] = $this->createAccessMethod("remove");
+
+        if ($this->getCardinality() instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            // Map: remove by key
+            $decl->setReturn("void");
+            $decl->addParameter("key", "const std::string &");
+
+            $impl->setReturn("void");
+            $impl->addParameter("key", "const std::string &");
+
+            if ($this->isAlias()) {
+                [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("remove");
+                $impl->addSentence("{$refMethod}()->{$attrMethod}(key)");
+            } elseif ($this->isDerived()) {
+                $impl->addCommentLine("TODO: To be implemented");
+            } else {
+                $impl->addSentence("{$memberName}.erase(key)");
+            }
+        } else {
+            // Array: remove by value
+            /** @var CodeClassifierInterface $classifier */
+            $classifier = $this->getType()->getClassifier();
+            $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
+
+            $decl->setReturn("void");
+            $decl->addParameter("value", $paramType);
+
+            $impl->setReturn("void");
+            $impl->addParameter("value", $paramType);
+
+            if ($this->isAlias()) {
+                [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("remove");
+                $impl->addSentence("{$refMethod}()->{$attrMethod}(value)");
+            } elseif ($this->isDerived()) {
+                $impl->addCommentLine("TODO: To be implemented");
+            } else {
+                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), value)");
+                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            }
+        }
+    }
+
+    private function generateDeleteCode(): void
+    {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
 
-        [$decl, $impl] = $this->createAccessMethod("remove");
+        [$decl, $impl] = $this->createAccessMethod("delete");
 
         $decl->setReturn("void");
         $decl->addParameter("value", $paramType);
@@ -173,18 +219,14 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         $impl->addParameter("value", $paramType);
 
         if ($this->isAlias()) {
-            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("remove");
+            [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("delete");
             $impl->addSentence("{$refMethod}()->{$attrMethod}(value)");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $memberName = CppHelper::getMemberName($this);
-            if ($this->getCardinality() instanceof \ItiCps\Idmt\Model\MapCardinality) {
-                $impl->addSentence("{$memberName}.erase(key)");
-            } else {
-                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), value)");
-                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
-            }
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = CppHelper::getMethodName("remove", $this);
+            $impl->addSentence("{$removeMethodName}(value.{$indexMethodName}())");
         }
     }
 

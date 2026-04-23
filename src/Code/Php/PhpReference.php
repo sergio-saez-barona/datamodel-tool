@@ -277,77 +277,88 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
+
     private function generateRemoveCode(): void
     {
-        $operation = "remove";
-        $methodCode = $this->createAccessMethod($operation);
-
+        $methodCode = $this->createAccessMethod("remove");
         $referenceCardinality = $this->getCardinality();
         $referenceType = $this->getType()->getClassifier();
+        $memberName = PhpHelper::getMemberName($this);
 
-        // Parameters
+        if ($referenceCardinality->getKind() == CardinalityKind::Map) {
+            // Map: remove by key
+            $methodCode->addParameter("_key", "string");
 
-        // Element to be removed
+            if ($this->isRefinement()) {
+                $memberMethod = PhpHelper::getMethodName("remove", $this->findRefinedReference());
+                $methodCode->addSentence("\$this->{$memberMethod}(\$_key)");
+            } elseif ($this->isDerived()) {
+                $methodCode->addCommentLine("// TODO");
+            } else {
+                $ifCode = $methodCode->addIf("array_key_exists(\$_key, \$this->{$memberName})");
+                // Unlink target before removing
+                $this->addTargetUnlinkCode($ifCode, "\$this->{$memberName}[\$_key]");
+                $ifCode->addSentence("unset(\$this->{$memberName}[\$_key])");
+            }
+        } else {
+            // Array: remove by element
+            $paramName = lcfirst($this->getType()->getName());
+            $inputType = $referenceType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
+            $methodCode->addParameter($paramName, $inputType);
+
+            if ($this->isRefinement()) {
+                $memberMethod = PhpHelper::getMethodName("remove", $this->findRefinedReference());
+                $methodCode->addSentence("\$this->{$memberMethod}(\${$paramName})");
+            } elseif ($this->isDerived()) {
+                $methodCode->addCommentLine("// TODO");
+            } else {
+                $methodCode->addSentence("\$_key = array_search(\${$paramName}, \$this->{$memberName})");
+                $ifCode = $methodCode->addIf("\$_key !== false");
+                $this->addTargetUnlinkCode($ifCode, "\${$paramName}");
+                $ifCode->addSentence("unset(\$this->{$memberName}[\$_key])");
+            }
+        }
+    }
+
+    private function generateDeleteCode(): void
+    {
+        $methodCode = $this->createAccessMethod("delete");
+        $referenceType = $this->getType()->getClassifier();
+
         $paramName = lcfirst($this->getType()->getName());
-
         $inputType = $referenceType->getTypeString(SingleCardinality::create(), TypeUsage::Parameter, ParameterDirection::In);
         $methodCode->addParameter($paramName, $inputType);
 
-        // Key parameter
-        if ($referenceCardinality instanceof MapCardinality) {
-            $keyName = "_key";
-            if (!empty($referenceCardinality->getUsedIndex())) {
-                $methodCode->addParameter($keyName, "string", "", true);
-            } else {
-                $methodCode->addParameter($keyName, "string");
-            }
-        }
-
-        // Code
-        $memberName = PhpHelper::getMemberName($this);
         if ($this->isRefinement()) {
-            // Refined reference access
-            $baseClass = PhpHelper::getClassName($this->findRefinedReference()->getTypeClass());
-            $memberMethod = PhpHelper::getMethodName($operation, $this->findRefinedReference());
-
-            $ifCode = $methodCode->addIf("\$$paramName instanceof {$baseClass}");
-            if ($referenceCardinality->getKind() == CardinalityKind::Map) {
-                $ifCode->addSentence("\$this->{$memberMethod}(\$$paramName, \$$keyName)");
-            } else {
-                $ifCode->addSentence("\$this->{$memberMethod}(\$$paramName)");
-            }
+            $memberMethod = PhpHelper::getMethodName("delete", $this->findRefinedReference());
+            $methodCode->addSentence("\$this->{$memberMethod}(\${$paramName})");
         } elseif ($this->isDerived()) {
-            // Code template
             $methodCode->addCommentLine("// TODO");
-            $methodCode->addEmptyLine();
         } else {
-            // Actual code
-            if ($referenceCardinality instanceof MapCardinality) {
-                if (!empty($referenceCardinality->getUsedIndex())) {
-                    $methodName = $this->getIndexMethodName();
-                    $methodCode->addSentence("\${$keyName} = (\$$keyName === '') ? \$$paramName->{$methodName}() : \$$keyName");
-                }
-                $ifCode = $methodCode->addIf("array_key_exists(\${$keyName}, \$this->{$memberName})");
-                $ifCode->addSentence("unset(\$this->{$memberName}[\$$keyName])");
-            } else {
-                $methodCode->addSentence("\$_key = array_search(\$$paramName, \$this->{$memberName})");
-                $ifCode = $methodCode->addIf("\$_key !== false");
-                $ifCode->addSentence("unset(\$this->{$memberName}[\$_key])");
-            }
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = PhpHelper::getMethodName("remove", $this);
+            $methodCode->addSentence("\$this->{$removeMethodName}(\${$paramName}->{$indexMethodName}())");
+        }
+    }
 
-            // Default container and target links
-            switch ($this->getRelationKind()) {
-                case ReferenceRelationship::Containment:
-                    if ($referenceType->isSerializable()) {
-                        $ifCode->addSentence("\${$paramName}->unsetEContainer()");
-                    }
-                case ReferenceRelationship::Owner:
-                    if (!empty($target = $this->getTarget())) {
-                        $counterpart = $referenceType->findReference($target);
-                        $memberMethod = PhpHelper::getMethodName("unset", $counterpart);
-                        $ifCode->addSentence("\${$paramName}->{$memberMethod}()");
-                    }
-            }
+    /**
+     * Adds target unlink code for containment/owner relationships
+     */
+    private function addTargetUnlinkCode($code, string $elementExpr): void
+    {
+        $referenceType = $this->getType()->getClassifier();
+
+        switch ($this->getRelationKind()) {
+            case ReferenceRelationship::Containment:
+                if ($referenceType->isSerializable()) {
+                    $code->addSentence("{$elementExpr}->unsetEContainer()");
+                }
+            case ReferenceRelationship::Owner:
+                if (!empty($target = $this->getTarget())) {
+                    $counterpart = $referenceType->findReference($target);
+                    $memberMethod = PhpHelper::getMethodName("unset", $counterpart);
+                    $code->addSentence("{$elementExpr}->{$memberMethod}()");
+                }
         }
     }
 

@@ -22,14 +22,14 @@ trait EBasicTypeOperations
 
     /* Operations */
 
-    // getUsedTypes () -> ETypeReference []
+    // getUsedTypes () -> ETypeReference {fullName}
     public function getUsedTypes(): array
     {
         $usedTypes = [];
 
         // TODO: To be implemented
 
-        return array_values($usedTypes);
+        return $usedTypes;
     }
 
     /**

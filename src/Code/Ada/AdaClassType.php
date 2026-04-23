@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Utilities\Str;
 use ItiCps\Support\Facades\Log;
 
 class AdaClassType extends EClassType implements CodeClassifierInterface
@@ -47,7 +48,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
     {
         $typeName = AdaHelper::getTypeName($this);
         $parentPackageName = AdaHelper::getPackageName($this->getPackage());
-        $packageName = $parentPackageName . "." . $this->getName();
+        $packageName = $parentPackageName . "." . Str::pascal($this->getName());
         $fileName = AdaHelper::getFileName($packageName);
         $root = CodeView::at("root");
 
@@ -107,7 +108,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $parentPackageName = AdaHelper::getPackageName($this->getPackage());
 
         if (AdaHelper::isSplitPackages()) {
-            $packageName = $parentPackageName . "." . $this->getName();
+            $packageName = $parentPackageName . "." . Str::pascal($this->getName());
         } else {
             $packageName = $parentPackageName;
         }
@@ -160,8 +161,8 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $mapPkg = AdaHelper::getMapPackageName($this->getName());
         $specPkg->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
             ["Index_Type" => "Natural", "Element_Type" => $accessName]);
-        $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Ordered_Maps",
-            ["Key_Type" => "Unbounded_String", "Element_Type" => $accessName]);
+        $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
+            ["Key_Type" => "String", "Element_Type" => $accessName]);
 
         $specPkg->addEmptyLine();
 
@@ -216,7 +217,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
 
         $typeName = AdaHelper::getTypeName($this);
         $accessName = AdaHelper::getAccessName($this);
-        $createName = "Create_" . $this->getName();
+        $createName = "Create_" . Str::pascal($this->getName());
 
         // Spec declaration
         $spec = CodeView::at("spec-public");
@@ -236,7 +237,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             ["Object" => "{$typeName}'Class", "Name" => $accessName]);
 
         // Destroy procedure (public)
-        $destroyName = "Destroy_" . $this->getName();
+        $destroyName = "Destroy_" . Str::pascal($this->getName());
         $spec->addCommentLine("Destroys an instance of " . $this->getName());
         $destroyDecl = $spec->addProcedure($destroyName);
         $destroyDecl->addParameter("Object", "in out {$accessName}");
@@ -265,19 +266,15 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $proc->setOverriding(true);
         $proc->addParameter("Self", "in out {$typeName}");
 
-        // Nullify all reference fields
+        // Release all references via their Unset methods
         $empty = true;
         foreach ($this->getReferences() as $reference) {
             if ($reference->isDerived() || $reference->isRefinement()) {
                 continue;
             }
-            $fieldName = AdaHelper::getFieldName($reference);
-            if ($reference->getCardinality()->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
-                $proc->addSentence("Self.{$fieldName} := null");
-                $empty = false;
-            } else {
-                $proc->addCommentLine("TODO: Clear collection {$fieldName}");
-            }
+            $unsetMethod = AdaHelper::getMethodName("unset", $reference);
+            $proc->addSentence("{$unsetMethod} (Self)");
+            $empty = false;
         }
 
         if ($empty) {

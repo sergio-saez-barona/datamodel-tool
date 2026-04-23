@@ -10,6 +10,7 @@ use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Support\Std;
+use ItiCps\Utilities\Str;
 
 class AdaOperation extends EOperation implements CodeEntityInterface
 {
@@ -89,7 +90,7 @@ class AdaOperation extends EOperation implements CodeEntityInterface
             return $parentPackageName;
         }
 
-        return $parentPackageName . "." . $container->getName();
+        return $parentPackageName . "." . Str::pascal($container->getName());
     }
 
     private function addSelfParameter($subprogram): void

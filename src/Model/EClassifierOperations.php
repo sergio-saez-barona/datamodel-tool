@@ -63,7 +63,7 @@ trait EClassifierOperations
         return "";
     }
 
-    // getUsedTypes () -> ETypeReference []
+    // getUsedTypes () -> ETypeReference {fullName}
     public function getUsedTypes(): array
     {
         // Default implementation

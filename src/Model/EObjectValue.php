@@ -122,12 +122,19 @@ class EObjectValue extends EReferenceExpression
     /**
      * Removes a #EAttributeInit from the map in #_attributeInits
      */
-    public final function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $_key = ''): void
+    public final function removeFromAttributeInits(string $_key): void
     {
-        $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         if (array_key_exists($_key, $this->_attributeInits)) {
             unset($this->_attributeInits[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EAttributeInit from the map in #_attributeInits
+     */
+    public final function deleteFromAttributeInits(EAttributeInit $eAttributeInit): void
+    {
+        $this->removeFromAttributeInits($eAttributeInit->getName());
     }
 
     /**
@@ -171,12 +178,19 @@ class EObjectValue extends EReferenceExpression
     /**
      * Removes a #EReferenceInit from the map in #_referenceInits
      */
-    public final function removeFromReferenceInits(EReferenceInit $eReferenceInit, string $_key = ''): void
+    public final function removeFromReferenceInits(string $_key): void
     {
-        $_key = ($_key === '') ? $eReferenceInit->getName() : $_key;
         if (array_key_exists($_key, $this->_referenceInits)) {
             unset($this->_referenceInits[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EReferenceInit from the map in #_referenceInits
+     */
+    public final function deleteFromReferenceInits(EReferenceInit $eReferenceInit): void
+    {
+        $this->removeFromReferenceInits($eReferenceInit->getName());
     }
 
     /**

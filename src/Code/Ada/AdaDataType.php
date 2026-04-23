@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Utilities\Str;
 use ItiCps\Support\Facades\Log;
 
 class AdaDataType extends EDataType implements CodeClassifierInterface
@@ -37,22 +38,37 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
     {
         $typeName = AdaHelper::getRecordName($this);
         $parentPackageName = AdaHelper::getPackageName($this->getPackage());
-        $childPackageName = $parentPackageName . "." . $this->getName();
-        $fileName = AdaHelper::getFileName($childPackageName);
+
+        if (AdaHelper::isSplitPackages()) {
+            $packageName = $parentPackageName . "." . Str::pascal($this->getName());
+        } else {
+            $packageName = $parentPackageName;
+        }
+
+        $fileName = AdaHelper::getFileName($packageName);
         $root = CodeView::at("root");
 
         // --- Spec file (.ads) ---
-        $specFile = $root->addAdsFile($fileName);
-        CodeView::link($specFile, "spec-file");
+        if (AdaHelper::isSplitPackages()) {
+            $specFile = $root->addAdsFile($fileName);
+            CodeView::link($specFile, "spec-file");
 
-        // With/use clauses for used types
-        AdaHelper::generateImports($this, $specFile->at("withs"));
+            AdaHelper::generateImports($this, $specFile->at("withs"));
 
-        $specPkg = $specFile->at("types")->addPackageSpec($childPackageName);
-        CodeView::link($specPkg, "spec-public");
+            $specPkg = $specFile->at("types")->addPackageSpec($packageName);
+            CodeView::link($specPkg, "spec-public");
 
-        $specPrivate = $specPkg->at("private");
-        CodeView::link($specPrivate, "spec-private");
+            $specPrivate = $specPkg->at("private");
+            CodeView::link($specPrivate, "spec-private");
+        } else {
+            $specFile = CodeView::at("root-spec-file");
+            AdaHelper::generateImports($this, $specFile->at("withs"));
+
+            $specPkg = CodeView::at("root-spec-public");
+            $specPrivate = CodeView::at("root-spec-private");
+            CodeView::link($specPkg, "spec-public");
+            CodeView::link($specPrivate, "spec-private");
+        }
 
         // IDML description comment
         $specPkg->addCommentLine($this->generateText(false));
@@ -64,8 +80,8 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
         $mapPkg = AdaHelper::getMapPackageName($this->getName());
         $specPkg->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
             ["Index_Type" => "Natural", "Element_Type" => $typeName]);
-        $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Ordered_Maps",
-            ["Key_Type" => "Unbounded_String", "Element_Type" => $typeName]);
+        $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
+            ["Key_Type" => "String", "Element_Type" => $typeName]);
 
         $specPkg->addEmptyLine();
 
@@ -75,13 +91,17 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
         $specPrivate->addEmptyLine();
 
         // --- Body file (.adb) ---
-        $bodyFile = $root->addAdbFile($fileName);
+        if (AdaHelper::isSplitPackages()) {
+            $bodyFile = $root->addAdbFile($fileName);
+            $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
+        } else {
+            $bodyFile = CodeView::at("root-body-file");
+            $bodyPkg = CodeView::at("root-body");
+        }
         CodeView::link($bodyFile, "body-file");
-
-        $bodyPkg = $bodyFile->at("code")->addPackageBody($childPackageName);
         CodeView::link($bodyPkg, "body");
 
-        // --- Template file for user code ---
+        // --- Template file for user code ---        // --- Template file for user code ---
         if ($this->hasUserCode()) {
             if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
                 $templateFileName = $fileName . "-operations";

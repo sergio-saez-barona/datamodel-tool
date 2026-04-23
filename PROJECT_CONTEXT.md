@@ -84,14 +84,6 @@ Custom code generation library with language-specific constructs:
 - createAccessMethod() decides the target place (normal code vs template) based on isDerived
 - generateText() methods on model classes produce IDML2 syntax for comments
 
-## Current State / TODO
-- Ada: containers (Vectors/Maps) instantiated but collection methods partially implemented
-- Ada: Finalize only nullifies single references, collections need Clear
-- Ada: Vector remove by value not implemented
-- C++: needs testing with actual compilation
-- Ada: needs testing with actual compilation
-- All: init value code generation (attributeInits, referenceInits) partially implemented
-
 ## Configuration
 - `config/app.php` - Providers, generators, factories for each language
 - `config/console.php` - Commands and flags (split-packages for Ada)

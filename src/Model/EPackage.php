@@ -144,13 +144,20 @@ class EPackage extends ENamedElement
     /**
      * Removes a #EClassifier from the map in #_types
      */
-    public final function removeFromTypes(EClassifier $eClassifier, string $_key = ''): void
+    public final function removeFromTypes(string $_key): void
     {
-        $_key = ($_key === '') ? $eClassifier->getName() : $_key;
         if (array_key_exists($_key, $this->_types)) {
+            $this->_types[$_key]->unsetPackage();
             unset($this->_types[$_key]);
-            $eClassifier->unsetPackage();
         }
+    }
+
+    /**
+     * Deletes a #EClassifier from the map in #_types
+     */
+    public final function deleteFromTypes(EClassifier $eClassifier): void
+    {
+        $this->removeFromTypes($eClassifier->getName());
     }
 
     /**

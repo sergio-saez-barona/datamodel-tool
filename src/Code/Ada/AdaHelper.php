@@ -58,6 +58,7 @@ class AdaHelper
             "add" => self::getPrefix($eStructuralElement, $operation, "addTo"),
             "find" => self::getPrefix($eStructuralElement, $operation, "findIn"),
             "remove" => self::getPrefix($eStructuralElement, $operation, "removeFrom"),
+            "delete" => self::getPrefix($eStructuralElement, $operation, "deleteFrom"),
             default => $operation
         };
 
@@ -75,12 +76,27 @@ class AdaHelper
         $path = $package->getParents();
         $path[] = $package->getName();
 
-        return implode(".", $path);
+        return implode(".", array_map([Str::class, 'pascal'], $path));
     }
 
     public static function getMemberName(EStructuralElement $member): string
     {
         return Str::pascal($member->getName());
+    }
+
+    /**
+     * Returns the parameter name for access methods with suffix to avoid keyword conflicts.
+     * Attributes: Name_Value, References: Name_Reference
+     */
+    public static function getParamName(EStructuralElement $member): string
+    {
+        $baseName = Str::pascal($member->getName());
+
+        if ($member instanceof \ItiCps\Idmt\Model\EReference) {
+            return $baseName . "_Reference";
+        }
+
+        return $baseName . "_Value";
     }
 
     /**
@@ -121,6 +137,19 @@ class AdaHelper
     public static function getFileName(string $packageName): string
     {
         return strtolower(str_replace(".", "-", $packageName));
+    }
+
+    /**
+     * Returns true if the native Ada type needs String<->Unbounded_String conversion
+     * in getters/setters
+     */
+    public static function needsStringConversion(\ItiCps\Idmt\Model\EClassifier $classifier): bool
+    {
+        if ($classifier->getKind() != \ItiCps\Idmt\Model\ClassifierKind::BasicType) {
+            return false;
+        }
+        $native = $classifier->findInRepresentations("ada");
+        return $native && $native->getNativeType() === "Unbounded_String";
     }
 
     /**
@@ -184,12 +213,16 @@ class AdaHelper
                 }
             }
 
-            // ClassType or DataType: with their child package
+            // ClassType or DataType: with their child package (or root package if not split)
             $usedPackageName = self::getPackageName($usedClassifier->getPackage());
             $usedPackage = (self::isSplitPackages()) ?
-                $usedPackageName . "." . $usedClassifier->getName() : $usedPackageName;
+                $usedPackageName . "." . Str::pascal($usedClassifier->getName()) : $usedPackageName;
 
-            if (!isset($addedWiths[$usedPackage]) && $usedPackageName !== $ownPackageName) {
+            // Don't import ourselves
+            $selfPackage = (self::isSplitPackages()) ?
+                $ownPackageName . "." . Str::pascal($classifier->getName()) : $ownPackageName;
+
+            if (!isset($addedWiths[$usedPackage]) && $usedPackage !== $selfPackage) {
                 $withs->addWith($usedPackage, true);
                 $addedWiths[$usedPackage] = true;
             }
@@ -198,7 +231,8 @@ class AdaHelper
         // Add Ada.Containers if needed (we'll refine this later)
         if ($needContainers) {
             $withs->addWith("Ada.Containers.Vectors");
-            $withs->addWith("Ada.Containers.Ordered_Maps");
+            $withs->addWith("Ada.Containers.Indefinite_Ordered_Maps");
+            $withs->addWith("Ada.Strings.Unbounded", true);
         }
     }
 }

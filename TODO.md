@@ -1,63 +1,83 @@
-# Generación de código en PHP
 
-## Flag `transient`
+# PHP code generation
 
-Este *flag* está relacionado con la cualidad de no ser transferible o serializable. 
+## `transient` flag
 
-### Soporte a paquetes `transient`
+This *flag* is related to the non-transferable or non-serializable quality.
 
-Indica que todos los tipos del paquete son `transient`
+### Transient package support
 
-[X] Poder especificar que el paquete es `transient`. 
+Indicates that all types in the package are `transient`.
 
-### Soporte a tipos `transient`
+[X] Allow specifying that the package is `transient`.
 
-Indica que ese tipo no se puede transmitir. 
-  
-[ ] No se genera código para su serialización. 
+### Transient type support
 
-[X] Si el paquete que lo contiene es `transient` no será necesario especificar que el tipo es `transient`.
+Indicates that the type cannot be transmitted.
 
-[ ] Las clases pueden ser `transient` de forma explícita o por heredar de una clase `transient`. 
+[ ] No serialization code is generated.
 
-### Soporte a miembros `transient`
+[X] If the containing package is `transient`, it is not necessary to specify that the type is `transient`.
 
-[ ] Un atributo o referencia `transient` no se serializará. 
-  
-[?] Los atributos y referencias de un tipo `transient` deberán ser `transient` a su vez para indicar que no se pueden transferir/serializar.
-[?] Si el tipo que lo contiene es `transient` o no serializable no será necesario especificar que el atributo o referencia es `transient`.
+[ ] Classes can be `transient` explicitly or by inheriting from a `transient` class.
 
-[ ] Sólo los miembros `transient` pueden ser `readonly` o `readwrite`. Todos los miembros serializables deben poderse leer y escribir mediante los métodos oportunos.
+### Transient member support
 
-## Métodos de acceso a atributos y referencias
+[ ] A `transient` attribute or reference will not be serialized.
 
-[ ] Los métodos de acceso (getters/setters) se deben declarar final para que nadie lso sobreescriba
+[?] Attributes and references of a `transient` type should also be `transient` to indicate they cannot be transferred/serialized.
+[?] If the containing type is `transient` or non-serializable, it should not be necessary to specify that the attribute or reference is `transient`.
 
-## Código de inicialización de clases
+[ ] Only `transient` members can be `readonly` or `readwrite`. All serializable members must be readable and writable through the appropriate methods.
 
-### Código de inicialización de atributos
+## Attribute and reference access methods
 
-[x] Inicialización inline con tipos básicos y enumerados.
+[x] Access methods (getters/setters) should be declared final so that nobody overrides them.
+    - In Ada this behaviour is hard to achieve. 
 
-[x] Inicialización explicita con data types definidos *in situ*.
+## Class initialization code
 
-[x] Un atributo sólo se puede inicializar *inline* o mediante una inicialización explicita, pero no ambas.
+### Attribute initialization code
 
-[x] Los atributos de tipo DatType que tengan una inicialización explicita no inicializarán el miembro a null
+[x] Inline initialization with basic types and enumerations.
 
-### Código de inicialización de referencias
+[x] Explicit initialization with data types defined *in situ*.
 
-Las referencias se pueden inicializar para *apuntar* a una clase nueva (vacía) o a un objeto inicializado.
+[x] An attribute can only be initialized *inline* or through an explicit initialization, but not both.
 
-[x] Inicialización *inline* con instancias vacías.
+[x] DataType attributes with explicit initialization will not initialize the member to null.
 
-[x] Una referencia sólo se puede inicializar *inline* o mediante una inicialización explicita, pero no ambas.
+### Reference initialization code
 
-[x] Las referencias que tengan una inicialización *inline* o explicita no inicializarán el miembro a null
+References can be initialized to *point* to a new (empty) class or to an initialized object.
 
-[x] Inicialización explicita con objetos definidos *in situ*. 
+[x] *Inline* initialization with empty instances.
 
-[x] En una relación bidireccional sólo se puede inicializar el lado del contenedor o del propietario.
+[x] A reference can only be initialized *inline* or through an explicit initialization, but not both.
 
-[x] Inicialización de listas de objetos.
+[x] References with *inline* or explicit initialization will not initialize the member to null.
+
+[x] Explicit initialization with objects defined *in situ*.
+
+[x] In a bidirectional relationship, only the container or owner side can be initialized.
+
+[x] Initialization of object lists.
+
+
+# Cross-language improvements
+
+## Map removeFrom / deleteFrom refactoring
+
+[x] `removeFrom` should receive the Key (String) and remove by key in all languages
+[x] Add `deleteFrom` that receives the Element, extracts the key via usedIndex getter, and calls removeFrom
+[x] `deleteFrom` only generated when usedIndex is defined
+[x] Apply to PHP, C++ and Ada
+
+## Current State / TODO
+[x] Ada: containers (Vectors/Maps) instantiated but collection methods partially implemented
+[x] Ada: Finalize only nullifies single references, collections need Clear
+[x] Ada: Vector remove by value not implemented
+[ ] C++: needs testing with actual compilation
+[ ] Ada: needs testing with actual compilation
+[ ] All: init value code generation (attributeInits, referenceInits) partially implemented
 

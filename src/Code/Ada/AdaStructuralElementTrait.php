@@ -9,6 +9,7 @@ use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EReference;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -32,6 +33,11 @@ trait AdaStructuralElementTrait
             } else {
                 $this->generateAddCode();
                 $this->generateRemoveCode();
+
+                if ($this->getCardinality() instanceof MapCardinality &&
+                    !empty($this->getCardinality()->getUsedIndex())) {
+                    $this->generateDeleteCode();
+                }
             }
             $this->generateUnsetCode();
         }
@@ -92,6 +98,7 @@ trait AdaStructuralElementTrait
             "find" => "Finds a {$typeName} in {$collectionKind} {$memberName}",
             "add" => "Adds a {$typeName} to the {$collectionKind} in {$memberName}",
             "remove" => "Removes a {$typeName} from the {$collectionKind} in {$memberName}",
+            "delete" => "Deletes a {$typeName} from the {$collectionKind} in {$memberName}",
             default => "",
         };
 

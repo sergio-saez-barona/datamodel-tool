@@ -5,6 +5,7 @@ namespace ItiCps\Idmt\Code\Ada;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Model\EReference;
+use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
 use ItiCps\Idmt\Facades\CodeView;
@@ -54,13 +55,32 @@ class AdaReference extends EReference implements CodeEntityInterface
         }
     }
 
+    /**
+     * Returns the counterpart set/unset method name if this reference has a target, null otherwise
+     */
+    private function getTargetMethodName(string $operation): ?string
+    {
+        $target = $this->getTarget();
+        if (empty($target)) {
+            return null;
+        }
+
+        $relation = $this->getRelationKind();
+        if ($relation != ReferenceRelationship::Containment && $relation != ReferenceRelationship::Owner) {
+            return null;
+        }
+
+        $counterpart = $this->getTypeClass()->findReference($target);
+        return AdaHelper::getMethodName($operation, $counterpart);
+    }
+
     private function generateSetterCode(): void
     {
         $fieldName = AdaHelper::getFieldName($this);
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Parameter);
-        $paramName = AdaHelper::getMemberName($this);
+        $paramName = AdaHelper::getParamName($this);
 
         [$decl, $impl] = $this->createAccessMethod("set");
 
@@ -77,6 +97,12 @@ class AdaReference extends EReference implements CodeEntityInterface
         } else {
             $target = $this->getTargetPrefix();
             $impl->addSentence("{$target}.{$fieldName} := {$paramName}");
+
+            // Set target back-reference
+            $targetSetMethod = $this->getTargetMethodName("set");
+            if ($targetSetMethod) {
+                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+            }
         }
     }
 
@@ -96,13 +122,27 @@ class AdaReference extends EReference implements CodeEntityInterface
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
+            $targetUnsetMethod = $this->getTargetMethodName("unset");
+
             if ($cardinality->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
+                if ($targetUnsetMethod) {
+                    $impl->addIf("{$target}.{$fieldName} /= null")
+                        ->addSentence("{$targetUnsetMethod} ({$target}.{$fieldName}.all)");
+                }
                 $impl->addSentence("{$target}.{$fieldName} := null");
             } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
                 $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+                if ($targetUnsetMethod) {
+                    $forCode = $impl->addFor("Cursor", "{$mapPkg}.Iterate ({$target}.{$fieldName})");
+                    $forCode->addSentence("{$targetUnsetMethod} ({$mapPkg}.Element (Cursor).all)");
+                }
                 $impl->addSentence("{$mapPkg}.Clear ({$target}.{$fieldName})");
             } else {
                 $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+                if ($targetUnsetMethod) {
+                    $forCode = $impl->addFor("Elem", "{$target}.{$fieldName}");
+                    $forCode->addSentence("{$targetUnsetMethod} (Elem.all)");
+                }
                 $impl->addSentence("{$vecPkg}.Clear ({$target}.{$fieldName})");
             }
         }
@@ -118,8 +158,8 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         [$decl, $impl] = $this->createAccessMethod("find", true, $returnType);
 
-        $decl->addParameter("Key", "Unbounded_String");
-        $impl->addParameter("Key", "Unbounded_String");
+        $decl->addParameter("Key", "String");
+        $impl->addParameter("Key", "String");
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
@@ -127,9 +167,9 @@ class AdaReference extends EReference implements CodeEntityInterface
         } else {
             $target = $this->getTargetPrefix();
             $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find ({$target}.{$fieldName}, Key)");
-            $impl->addIf("{$mapPkg}.Has_Element (Cursor)")
-                ->addSentence("return {$mapPkg}.Element (Cursor)");
-            $impl->addSentence("return null");
+            $ifCode = $impl->addIf("{$mapPkg}.Has_Element (Cursor)");
+            $ifCode->addSentence("return {$mapPkg}.Element (Cursor)");
+            $ifCode->at("else")->addSentence("return null");
         }
     }
 
@@ -152,40 +192,101 @@ class AdaReference extends EReference implements CodeEntityInterface
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
-            $decl->addParameter("Key", "Unbounded_String");
-            $impl->addParameter("Key", "Unbounded_String");
-            $impl->addSentence("{$mapPkg}.Insert ({$target}.{$fieldName}, Key, {$paramName})");
+            $usedIndex = $cardinality->getUsedIndex();
+
+            $decl->addParameter("Key", "String", "", "", true);
+            $impl->addParameter("Key", "String", "", "", true);
+
+            if (!empty($usedIndex)) {
+                $indexMethod = $this->getIndexMethodName();
+                $impl->at("decls")->addVarDecl("Actual_Key", "constant String",
+                    "(if Key /= \"\" then Key else {$indexMethod} ({$paramName}.all))");
+                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Actual_Key, {$paramName})");
+            } else {
+                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Key, {$paramName})");
+            }
+
+            // Set target back-reference
+            $targetSetMethod = $this->getTargetMethodName("set");
+            if ($targetSetMethod) {
+                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+            }
         } else {
             $target = $this->getTargetPrefix();
             $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
             $impl->addSentence("{$vecPkg}.Append ({$target}.{$fieldName}, {$paramName})");
+
+            // Set target back-reference
+            $targetSetMethod = $this->getTargetMethodName("set");
+            if ($targetSetMethod) {
+                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+            }
         }
     }
 
     private function generateRemoveCode(): void
     {
-        /** @var CodeClassifierInterface $classifier */
-        $classifier = $this->getType()->getClassifier();
-        $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
         $fieldName = AdaHelper::getFieldName($this);
         $cardinality = $this->getCardinality();
 
         [$decl, $impl] = $this->createAccessMethod("remove");
-
-        $paramName = "Element";
-        $decl->addParameter($paramName, $paramType);
-        $impl->addParameter($paramName, $paramType);
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
-            $decl->addParameter("Key", "Unbounded_String");
-            $impl->addParameter("Key", "Unbounded_String");
+            $decl->addParameter("Key", "String");
+            $impl->addParameter("Key", "String");
+
+            // Unlink target back-reference before removing
+            $targetUnsetMethod = $this->getTargetMethodName("unset");
+            if ($targetUnsetMethod) {
+                $impl->at("decls")->addVarDecl("Elem", $mapPkg . ".Constant_Reference_Type",
+                    "{$mapPkg}.Constant_Reference ({$target}.{$fieldName}, Key)");
+                $impl->addSentence("{$targetUnsetMethod} (Elem.Element.all)");
+            }
+
             $impl->addSentence("{$mapPkg}.Delete ({$target}.{$fieldName}, Key)");
         } else {
-            $impl->addCommentLine("TODO: Vector remove by value");
+            $target = $this->getTargetPrefix();
+            $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+            $decl->addParameter("Index", "Natural");
+            $impl->addParameter("Index", "Natural");
+
+            // Unlink target back-reference before removing
+            $targetUnsetMethod = $this->getTargetMethodName("unset");
+            if ($targetUnsetMethod) {
+                $impl->addSentence("{$targetUnsetMethod} ({$vecPkg}.Element ({$target}.{$fieldName}, Index).all)");
+            }
+
+            $impl->addSentence("{$vecPkg}.Delete ({$target}.{$fieldName}, Index)");
+        }
+    }
+
+    private function generateDeleteCode(): void
+    {
+        /** @var CodeClassifierInterface $classifier */
+        $classifier = $this->getType()->getClassifier();
+        $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
+
+        [$decl, $impl] = $this->createAccessMethod("delete");
+
+        $paramName = "Element";
+        $decl->addParameter($paramName, $paramType);
+        $impl->addParameter($paramName, $paramType);
+
+        if ($this->isRefinement()) {
+            $refinedMethod = AdaHelper::getMethodName("delete", $this->findRefinedReference());
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$refinedMethod} ({$target}, {$paramName})");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+        } else {
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = AdaHelper::getMethodName("remove", $this);
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$removeMethodName} ({$target}, {$indexMethodName} ({$paramName}.all))");
         }
     }
 }

@@ -141,13 +141,20 @@ class EInterfaceType extends EClassifier
     /**
      * Removes a #EOperation from the map in #_operations
      */
-    public final function removeFromOperations(EOperation $eOperation, string $_key = ''): void
+    public final function removeFromOperations(string $_key): void
     {
-        $_key = ($_key === '') ? $eOperation->getName() : $_key;
         if (array_key_exists($_key, $this->_operations)) {
+            $this->_operations[$_key]->unsetContainer();
             unset($this->_operations[$_key]);
-            $eOperation->unsetContainer();
         }
+    }
+
+    /**
+     * Deletes a #EOperation from the map in #_operations
+     */
+    public final function deleteFromOperations(EOperation $eOperation): void
+    {
+        $this->removeFromOperations($eOperation->getName());
     }
 
     /**

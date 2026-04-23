@@ -82,12 +82,19 @@ class EDataTypeValue extends EAttributeSingleValue
     /**
      * Removes a #EAttributeInit from the map in #_attributeInits
      */
-    public final function removeFromAttributeInits(EAttributeInit $eAttributeInit, string $_key = ''): void
+    public final function removeFromAttributeInits(string $_key): void
     {
-        $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         if (array_key_exists($_key, $this->_attributeInits)) {
             unset($this->_attributeInits[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EAttributeInit from the map in #_attributeInits
+     */
+    public final function deleteFromAttributeInits(EAttributeInit $eAttributeInit): void
+    {
+        $this->removeFromAttributeInits($eAttributeInit->getName());
     }
 
     /**

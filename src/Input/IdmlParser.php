@@ -503,10 +503,11 @@ class IdmlParser extends Parser
 
         if (!empty($usedIndex)) {
             /* Current member is only set in references and attributes */
-            if (is_null($this->getCurrentAttribute()) && is_null($this->getCurrentReference())) {
+            /* if (is_null($this->getCurrentAttribute()) && is_null($this->getCurrentReference())) {
                 $this->semanticError($mapCardinality,
                     "Map index specification is not allowed outside attribute or reference definition");
             }
+            */
         }
     }
 

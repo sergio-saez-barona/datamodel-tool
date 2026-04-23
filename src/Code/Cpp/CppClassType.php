@@ -10,7 +10,6 @@ use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\ReferenceRelationship;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
@@ -28,9 +27,6 @@ class CppClassType extends EClassType implements CodeClassifierInterface
 
         // Constructor, destructor, create, etc.
         $this->generateConstructor();
-
-        // Cleanup method
-        $this->generateCleanup();
 
         // User code template (Operations file)
         if ($this->hasUserCode()) {
@@ -142,10 +138,18 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $initHeader->addCommentLine("Initialization code");
         CodeView::link($initCode, "init-code");
 
-        // Destructor
-        $impl->addCommentBlock("Empty destructor", true);
+        // Destructor — releases all references via unset methods
+        $impl->addCommentBlock("Destructor — releases internal references", true);
         $dtor = $impl->addMethod("{$typeName}::~{$typeName}", true);
         $dtor->setReturn("");
+
+        foreach ($this->getReferences() as $reference) {
+            if ($reference->isDerived() || $reference->isRefinement()) {
+                continue;
+            }
+            $unsetMethod = CppHelper::getMethodName("unset", $reference);
+            $dtor->addSentence("{$unsetMethod}()");
+        }
 
         // getSharedThis
         $impl->addCommentBlock("Returns a shared pointer to this object", true);
@@ -160,110 +164,6 @@ class CppClassType extends EClassType implements CodeClassifierInterface
             $method->setReturn($ptrType);
             $method->addSentence("{$ptrType} elem = std::shared_ptr<{$typeName}>(new {$typeName}())");
             $method->addSentence("return elem");
-        }
-    }
-
-    private function generateCleanup(): void
-    {
-        $typeName = CppHelper::getClassName($this);
-        $superClass = $this->getSuperType()
-            ? CppHelper::getClassName($this->getParentClass())
-            : "";
-
-        // Collect references by relationship kind
-        $containmentRefs = [];
-        $ownerRefs = [];
-        $normalRefs = [];
-        foreach ($this->getReferences() as $reference) {
-            if ($reference->isDerived() || $reference->isRefinement()) {
-                continue;
-            }
-            match ($reference->getRelationKind()) {
-                ReferenceRelationship::Containment => $containmentRefs[] = $reference,
-                ReferenceRelationship::Owner => $ownerRefs[] = $reference,
-                default => $normalRefs[] = $reference,
-            };
-        }
-
-        if (empty($containmentRefs) && empty($ownerRefs) && empty($normalRefs) && empty($superClass)) {
-            return;
-        }
-
-        // Header declaration
-        $publicMethods = CodeView::at("class.methods.public");
-        $publicMethods->addCommentBlock("Remove internal references recursively\nObjects are useless after this method has been invoked", true);
-        $publicMethods->addMethod("cleanup")->setReturn("virtual void");
-
-        // Source implementation
-        $impl = CodeView::at("impl");
-        $impl->addCommentBlock("Remove internal references recursively", true);
-        $method = $impl->addMethod("{$typeName}::cleanup", true);
-        $method->setReturn("void");
-
-        if (!empty($superClass)) {
-            $method->addSentence("{$superClass}::cleanup()");
-            $method->addEmptyLine();
-        }
-
-        // Containment: cleanup recursively
-        foreach ($containmentRefs as $reference) {
-            $memberName = CppHelper::getMemberName($reference);
-            $method->addCommentLine("Cleanup {$reference->generateText()}");
-            $this->addCleanupBlock($method, $reference, "elem->cleanup()");
-        }
-
-        // Owner: unlink target
-        foreach ($ownerRefs as $reference) {
-            $memberName = CppHelper::getMemberName($reference);
-            $target = $reference->getTarget();
-
-            if (!empty($target)) {
-                $counterpart = $reference->getTypeClass()->findReference($target);
-                $unsetMethod = CppHelper::getMethodName("unset", $counterpart);
-
-                $method->addCommentLine("Unlink {$reference->generateText()}");
-                $this->addCleanupBlock($method, $reference, "elem->{$unsetMethod}()");
-            } else {
-                $method->addCommentLine("Release {$reference->generateText()}");
-                $this->addNullify($method, $reference);
-                $method->addEmptyLine();
-            }
-        }
-
-        // Normal: just nullify
-        if (!empty($normalRefs)) {
-            $method->addCommentLine("Release normal references");
-            foreach ($normalRefs as $reference) {
-                $this->addNullify($method, $reference);
-            }
-        }
-    }
-
-    private function addCleanupBlock($method, CppReference $reference, string $action): void
-    {
-        $memberName = CppHelper::getMemberName($reference);
-
-        if ($reference->getCardinality()->getKind() == CardinalityKind::Single) {
-            $ifCode = $method->addIf($memberName);
-            $ifCode->addSentence("{$memberName}->" . substr($action, strlen("elem->")));
-            $ifCode->addSentence("{$memberName} = nullptr");
-        } else {
-            $forCode = $method->addForEach("& elem", "auto", $memberName);
-            $forCode->addSentence($action);
-            $method->addSentence("{$memberName}.clear()");
-        }
-
-        $method->addEmptyLine();
-    }
-
-    private function addNullify($method, CppReference $reference): void
-    {
-        $memberName = CppHelper::getMemberName($reference);
-
-        if ($reference->getCardinality()->getKind() == CardinalityKind::Single) {
-            $method->addSentence("{$memberName} = nullptr");
-        } else {
-            $method->addSentence("{$memberName}.clear()");
         }
     }
 

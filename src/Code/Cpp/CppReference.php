@@ -216,10 +216,64 @@ class CppReference extends EReference implements CodeEntityInterface
     {
         $memberName = CppHelper::getMemberName($this);
         $ptrType = CppHelper::getPtrType($this->getType()->getName());
-        $paramName = lcfirst($this->getType()->getName());
         $cardinality = $this->getCardinality();
 
         [$decl, $impl] = $this->createAccessMethod("remove");
+
+        if ($cardinality instanceof MapCardinality) {
+            // Map: remove by key
+            $decl->setReturn("void");
+            $decl->addParameter("key", "const std::string &");
+
+            $impl->setReturn("void");
+            $impl->addParameter("key", "const std::string &");
+
+            if ($this->isRefinement()) {
+                $refinedMethod = CppHelper::getMethodName("remove", $this->findRefinedReference());
+                $impl->addSentence("{$refinedMethod}(key)");
+            } elseif ($this->isDerived()) {
+                $impl->addCommentLine("TODO: To be implemented");
+            } else {
+                // Unlink target before removing
+                $targetUnsetMethod = $this->getTargetMethodName("unset");
+                if ($targetUnsetMethod) {
+                    $impl->addSentence("auto it = {$memberName}.find(key)");
+                    $impl->addSentence("if (it != {$memberName}.end()) it->second->{$targetUnsetMethod}()");
+                }
+                $impl->addSentence("{$memberName}.erase(key)");
+            }
+        } else {
+            // Array: remove by element
+            $paramName = lcfirst($this->getType()->getName());
+
+            $decl->setReturn("void");
+            $decl->addParameter($paramName, $ptrType);
+
+            $impl->setReturn("void");
+            $impl->addParameter($paramName, $ptrType);
+
+            if ($this->isRefinement()) {
+                $refinedMethod = CppHelper::getMethodName("remove", $this->findRefinedReference());
+                $impl->addSentence("{$refinedMethod}({$paramName})");
+            } elseif ($this->isDerived()) {
+                $impl->addCommentLine("TODO: To be implemented");
+            } else {
+                $targetUnsetMethod = $this->getTargetMethodName("unset");
+                if ($targetUnsetMethod) {
+                    $impl->addSentence("{$paramName}->{$targetUnsetMethod}()");
+                }
+                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), {$paramName})");
+                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
+            }
+        }
+    }
+
+    private function generateDeleteCode(): void
+    {
+        $ptrType = CppHelper::getPtrType($this->getType()->getName());
+        $paramName = lcfirst($this->getType()->getName());
+
+        [$decl, $impl] = $this->createAccessMethod("delete");
 
         $decl->setReturn("void");
         $decl->addParameter($paramName, $ptrType);
@@ -228,22 +282,14 @@ class CppReference extends EReference implements CodeEntityInterface
         $impl->addParameter($paramName, $ptrType);
 
         if ($this->isRefinement()) {
-            $refinedMethod = CppHelper::getMethodName("remove", $this->findRefinedReference());
+            $refinedMethod = CppHelper::getMethodName("delete", $this->findRefinedReference());
             $impl->addSentence("{$refinedMethod}({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $targetUnsetMethod = $this->getTargetMethodName("unset");
-            if ($targetUnsetMethod) {
-                $impl->addSentence("{$paramName}->{$targetUnsetMethod}()");
-            }
-
-            if ($cardinality instanceof MapCardinality) {
-                $impl->addSentence("{$memberName}.erase({$paramName}->getName())");
-            } else {
-                $impl->addSentence("auto it = std::find({$memberName}.begin(), {$memberName}.end(), {$paramName})");
-                $impl->addSentence("if (it != {$memberName}.end()) {$memberName}.erase(it)");
-            }
+            $indexMethodName = $this->getIndexMethodName();
+            $removeMethodName = CppHelper::getMethodName("remove", $this);
+            $impl->addSentence("{$removeMethodName}({$paramName}->{$indexMethodName}())");
         }
     }
 }

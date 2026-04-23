@@ -40,6 +40,7 @@ class PhpHelper
             "add" => self::getPrefix($eStructuralElement, $operation, "addTo"),
             "find" => self::getPrefix($eStructuralElement, $operation, "findIn"),
             "remove" => self::getPrefix($eStructuralElement, $operation,"removeFrom"),
+            "delete" => self::getPrefix($eStructuralElement, $operation,"deleteFrom"),
             default => $operation
         };
 

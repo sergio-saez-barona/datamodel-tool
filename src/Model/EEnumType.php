@@ -82,12 +82,19 @@ class EEnumType extends EClassifier
     /**
      * Removes a #EEnumLiteral from the map in #_literals
      */
-    public final function removeFromLiterals(EEnumLiteral $eEnumLiteral, string $_key = ''): void
+    public final function removeFromLiterals(string $_key): void
     {
-        $_key = ($_key === '') ? $eEnumLiteral->getName() : $_key;
         if (array_key_exists($_key, $this->_literals)) {
             unset($this->_literals[$_key]);
         }
+    }
+
+    /**
+     * Deletes a #EEnumLiteral from the map in #_literals
+     */
+    public final function deleteFromLiterals(EEnumLiteral $eEnumLiteral): void
+    {
+        $this->removeFromLiterals($eEnumLiteral->getName());
     }
 
     /**
