@@ -53,7 +53,7 @@ install-php:
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
-	@rm -rf ${PHP-OUT} || true
+	@rm -rf ${PHP-OUT} php-old || true
 
 clean-target-php:
 	@echo "\n### Cleaning previous PHP code ...\n"

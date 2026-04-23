@@ -9,6 +9,8 @@ use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Idmt\Model\Visibility;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\SingleCardinality;
+use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\EDataType;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {
@@ -35,48 +37,26 @@ class AdaReference extends EReference implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
 
-        if (!$this->isRefinement() && !$this->isDerived()) {
-            // Normal getter: expression function in spec
-            $methodName = AdaHelper::getMethodName("get", $this);
-            $spec = CodeView::at("spec-public");
+        [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
 
-            // Comment
-            $spec->addCommentLine("Returns reference " . AdaHelper::getMemberName($this));
-
-            $container = $this->getContainer();
-            if ($container instanceof \ItiCps\Idmt\Model\EClassType) {
-                $selfType = AdaHelper::getTypeName($container);
-            } elseif ($container instanceof \ItiCps\Idmt\Model\EDataType) {
-                $selfType = AdaHelper::getRecordName($container);
-            } else {
-                $selfType = "";
-            }
-
-            $func = $spec->addFunction($methodName);
-            $func->setReturn($returnType);
-            if (!empty($selfType)) {
-                $func->addParameter("Self", $selfType, "in");
-            }
-            $func->setExpression("Self.{$fieldName}");
+        if ($this->isRefinement()) {
+            $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("return {$returnType} ({$refinedMethod} ({$target}))");
+        } elseif ($this->isDerived()) {
+            $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("raise Program_Error");
         } else {
-            // Refinement or derived: need declaration + body
-            [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
-
-            if ($this->isRefinement()) {
-                $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
-                $impl->addSentence("return {$returnType} ({$refinedMethod} (Self))");
-            } else {
-                $impl->addCommentLine("TODO: To be implemented");
-                $impl->addSentence("raise Program_Error");
-            }
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("return {$target}.{$fieldName}");
         }
     }
 
     private function generateSetterCode(): void
     {
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Parameter);
@@ -89,29 +69,42 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("set", $this->findRefinedReference());
-            $impl->addSentence("{$refinedMethod} (Self, {$paramName})");
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$refinedMethod} ({$target}, {$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
         } else {
-            $impl->addSentence("Self.{$fieldName} := {$paramName}");
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$target}.{$fieldName} := {$paramName}");
         }
     }
 
     private function generateUnsetCode(): void
     {
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
+        $cardinality = $this->getCardinality();
 
         [$decl, $impl] = $this->createAccessMethod("unset");
 
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("unset", $this->findRefinedReference());
-            $impl->addSentence("{$refinedMethod} (Self)");
+            $target = $this->getTargetPrefix();
+            $impl->addSentence("{$refinedMethod} ({$target})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
         } else {
-            $impl->addSentence("Self.{$fieldName} := null");
+            $target = $this->getTargetPrefix();
+            if ($cardinality->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
+                $impl->addSentence("{$target}.{$fieldName} := null");
+            } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+                $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+                $impl->addSentence("{$mapPkg}.Clear ({$target}.{$fieldName})");
+            } else {
+                $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+                $impl->addSentence("{$vecPkg}.Clear ({$target}.{$fieldName})");
+            }
         }
     }
 
@@ -120,7 +113,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $returnType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Return);
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
         $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
 
         [$decl, $impl] = $this->createAccessMethod("find", true, $returnType);
@@ -132,7 +125,8 @@ class AdaReference extends EReference implements CodeEntityInterface
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
         } else {
-            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find (Self.{$fieldName}, Key)");
+            $target = $this->getTargetPrefix();
+            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find ({$target}.{$fieldName}, Key)");
             $impl->addIf("{$mapPkg}.Has_Element (Cursor)")
                 ->addSentence("return {$mapPkg}.Element (Cursor)");
             $impl->addSentence("return null");
@@ -144,7 +138,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
         $cardinality = $this->getCardinality();
 
         [$decl, $impl] = $this->createAccessMethod("add");
@@ -156,13 +150,15 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $decl->addParameter("Key", "Unbounded_String");
             $impl->addParameter("Key", "Unbounded_String");
-            $impl->addSentence("{$mapPkg}.Insert (Self.{$fieldName}, Key, {$paramName})");
+            $impl->addSentence("{$mapPkg}.Insert ({$target}.{$fieldName}, Key, {$paramName})");
         } else {
+            $target = $this->getTargetPrefix();
             $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
-            $impl->addSentence("{$vecPkg}.Append (Self.{$fieldName}, {$paramName})");
+            $impl->addSentence("{$vecPkg}.Append ({$target}.{$fieldName}, {$paramName})");
         }
     }
 
@@ -171,7 +167,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $paramType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Parameter);
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
         $cardinality = $this->getCardinality();
 
         [$decl, $impl] = $this->createAccessMethod("remove");
@@ -183,10 +179,11 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $decl->addParameter("Key", "Unbounded_String");
             $impl->addParameter("Key", "Unbounded_String");
-            $impl->addSentence("{$mapPkg}.Delete (Self.{$fieldName}, Key)");
+            $impl->addSentence("{$mapPkg}.Delete ({$target}.{$fieldName}, Key)");
         } else {
             $impl->addCommentLine("TODO: Vector remove by value");
         }

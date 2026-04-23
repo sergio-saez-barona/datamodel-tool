@@ -106,6 +106,7 @@ class Rules
     const OBJECT_VALUE = 'ObjectValue';
     const OBJECT_INIT = 'ObjectInit';
     const REFERENCE_LIST_VALUE = 'ReferenceListValue';
+    const PARAMETER_INLINE_VALUE = 'ParameterInlineValue';
     const ANNOTATIONS_LIST = 'AnnotationsList';
     const ANNOTATION_SPEC = 'AnnotationSpec';
     const DETAIL_SPEC = 'DetailSpec';

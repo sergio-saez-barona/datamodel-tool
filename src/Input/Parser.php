@@ -37,6 +37,7 @@ use ItiCps\Idmt\Model\EObjectValue;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\EParameter;
+use ItiCps\Idmt\Model\EParameterValue;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\EReferenceExpression;
 use ItiCps\Idmt\Model\EReferenceInit;
@@ -1493,7 +1494,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * parameter_spec ::=
-     *     [ direction=direction_kind ] name=IDENT data_kind=data_kind element_type .
+     *     [ direction=direction_kind ] name=IDENT data_kind=data_kind element_type [ default_value=parameter_inline_value ] .
      */
     private function parseParameterSpec(): EParameter
     {
@@ -1516,6 +1517,11 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $_eParameter->setDataKind($_dataKind);
 
         $this->parseElementType($_eParameter);
+
+        if ($stream->test(Token::SYMBOL, '=')) {
+            $_defaultValue = $this->parseParameterInlineValue();
+            $_eParameter->setDefaultValue($_defaultValue);
+        }
 
         $this->endRule(Rules::PARAMETER_SPEC, $_eParameter, "EParameter", true);
 
@@ -2953,6 +2959,28 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
         $this->endRule(Rules::REFERENCE_LIST_VALUE, $_eReferenceListValue, "EReferenceListValue", true);
 
         return $_eReferenceListValue;
+    }
+
+    /*
+     * @rule:
+     * parameter_inline_value ::=
+     *     '=' expression=literal_value .
+     */
+    private function parseParameterInlineValue(): EParameterValue
+    {
+        $stream = $this->getStream();
+
+        $_eParameterValue = $this->createObject(ModelObject::EParameterValue);
+        $this->beginRule(Rules::PARAMETER_INLINE_VALUE, $_eParameterValue, "EParameterValue", true);
+
+        $stream->expect(Token::SYMBOL, '=');
+
+        $_expression = $this->parseLiteralValue();
+        $_eParameterValue->setExpression($_expression);
+
+        $this->endRule(Rules::PARAMETER_INLINE_VALUE, $_eParameterValue, "EParameterValue", true);
+
+        return $_eParameterValue;
     }
 
     /*

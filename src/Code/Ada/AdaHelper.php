@@ -3,33 +3,47 @@
 namespace ItiCps\Idmt\Code\Ada;
 
 use ItiCps\Idmt\Model\EClassType;
+use ItiCps\Idmt\Model\EClassifier;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EEnumLiteral;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\EStructuralElement;
 use ItiCps\Utilities\Str;
+use ItiCps\Code\Core\TextBlock;
 
 class AdaHelper
 {
+    private static bool $splitPackages = true;
+
+    public static function setSplitPackages(bool $split): void
+    {
+        self::$splitPackages = $split;
+    }
+
+    public static function isSplitPackages(): bool
+    {
+        return self::$splitPackages;
+    }
+
     public static function getTypeName(EClassType $classType): string
     {
-        return $classType->getName() . "_Type";
+        return Str::pascal($classType->getName()) . "_Type";
     }
 
     public static function getAccessName(EClassType $classType): string
     {
-        return $classType->getName() . "_Access";
+        return Str::pascal($classType->getName()) . "_Access";
     }
 
     public static function getRecordName(EDataType $dataType): string
     {
-        return $dataType->getName();
+        return Str::pascal($dataType->getName());
     }
 
     public static function getEnumName(EEnumType $enumType): string
     {
-        return $enumType->getName();
+        return Str::pascal($enumType->getName());
     }
 
     public static function getEnumIdentifier(EEnumLiteral $literal): string
@@ -43,7 +57,7 @@ class AdaHelper
             "get", "set", "unset" => self::getPrefix($eStructuralElement, $operation),
             "add" => self::getPrefix($eStructuralElement, $operation, "addTo"),
             "find" => self::getPrefix($eStructuralElement, $operation, "findIn"),
-            "remove" => self::getPrefix($eStructuralElement, $operation,"removeFrom"),
+            "remove" => self::getPrefix($eStructuralElement, $operation, "removeFrom"),
             default => $operation
         };
 
@@ -67,6 +81,41 @@ class AdaHelper
     public static function getMemberName(EStructuralElement $member): string
     {
         return Str::pascal($member->getName());
+    }
+
+    /**
+     * Returns the record field name with suffix to avoid Ada keyword conflicts.
+     * Attributes: Name_Field, Name_Field_Array, Name_Field_Map
+     * References: Name_Ref, Name_Ref_Array, Name_Ref_Map
+     */
+    public static function getFieldName(EStructuralElement $member): string
+    {
+        $baseName = Str::pascal($member->getName());
+
+        if ($member instanceof \ItiCps\Idmt\Model\EReference) {
+            $suffix = "_Ref";
+        } else {
+            $suffix = "_Field";
+        }
+
+        $cardinality = $member->getCardinality();
+        if ($cardinality instanceof \ItiCps\Idmt\Model\ArrayCardinality) {
+            $suffix .= "_Array";
+        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            $suffix .= "_Map";
+        }
+
+        return $baseName . $suffix;
+    }
+
+    public static function getOperationName(\ItiCps\Idmt\Model\EOperation $operation): string
+    {
+        return Str::pascal($operation->getName());
+    }
+
+    public static function getParameterName(\ItiCps\Idmt\Model\EParameter $parameter): string
+    {
+        return Str::pascal($parameter->getName());
     }
 
     public static function getFileName(string $packageName): string
@@ -96,13 +145,12 @@ class AdaHelper
      * Generates with/use clauses for a classifier's used types.
      */
     public static function generateImports(
-        \ItiCps\Idmt\Model\EClassifier $classifier,
-        \ItiCps\Code\Core\Node $withs
+        EClassifier $classifier,
+        TextBlock   $withs,
+        bool        $needContainers = true
     ): void
     {
         $ownPackageName = self::getPackageName($classifier->getPackage());
-        $needsVectors = false;
-        $needsMaps = false;
         $addedWiths = [];
 
         foreach ($classifier->getUsedTypes() as $typeRef) {
@@ -138,24 +186,19 @@ class AdaHelper
 
             // ClassType or DataType: with their child package
             $usedPackageName = self::getPackageName($usedClassifier->getPackage());
-            $childPackage = $usedPackageName . "." . $usedClassifier->getName();
+            $usedPackage = (self::isSplitPackages()) ?
+                $usedPackageName . "." . $usedClassifier->getName() : $usedPackageName;
 
-            if (!isset($addedWiths[$childPackage])) {
-                $withs->addWith($childPackage, true);
-                $addedWiths[$childPackage] = true;
+            if (!isset($addedWiths[$usedPackage]) && $usedPackageName !== $ownPackageName) {
+                $withs->addWith($usedPackage, true);
+                $addedWiths[$usedPackage] = true;
             }
         }
 
-        // Check if we need container packages
-        foreach ($classifier->getUsedTypes() as $typeRef) {
-            $usedClassifier = $typeRef->getClassifier();
-            // Check all members that use this type for array/map cardinality
-            // For now, always add containers if there are any non-single cardinalities
-        }
-
         // Add Ada.Containers if needed (we'll refine this later)
-        $withs->addWith("Ada.Containers.Vectors");
-        $withs->addWith("Ada.Containers.Ordered_Maps");
-        $withs->addWith("Ada.Strings.Unbounded", true);
+        if ($needContainers) {
+            $withs->addWith("Ada.Containers.Vectors");
+            $withs->addWith("Ada.Containers.Ordered_Maps");
+        }
     }
 }

@@ -40,6 +40,7 @@ class ModelObject
     const EClassValue = 'EClassValue';
     const EObjectValue = 'EObjectValue';
     const EReferenceListValue = 'EReferenceListValue';
+    const EParameterValue = 'EParameterValue';
     const EModelElement = 'EModelElement';
     const EAnnotation = 'EAnnotation';
     const EDetail = 'EDetail';

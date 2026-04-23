@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Support\Facades\Log;
 
 class AdaDataType extends EDataType implements CodeClassifierInterface
 {
@@ -82,10 +83,17 @@ class AdaDataType extends EDataType implements CodeClassifierInterface
 
         // --- Template file for user code ---
         if ($this->hasUserCode()) {
-            $templateFileName = $fileName . "-operations";
-            $templateFile = $root->addAdbFile($templateFileName);
-            CodeView::link($templateFile, "template-file");
-            CodeView::link($templateFile->at("code"), "template-code");
+            if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
+                $templateFileName = $fileName . "-operations";
+                $templateFile = $root->addAdaSeparateFile($templateFileName);
+
+                if (!AdaHelper::isSplitPackages()) {
+                    CodeView::link($templateFile, "root-template-file");
+                    CodeView::link($templateFile->at("code"), "root-template-code");
+                }
+                CodeView::link($templateFile, "template-file");
+                CodeView::link($templateFile->at("code"), "template-code");
+            }
         }
     }
 

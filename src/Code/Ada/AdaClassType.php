@@ -11,6 +11,7 @@ use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Support\Facades\Log;
 
 class AdaClassType extends EClassType implements CodeClassifierInterface
 {
@@ -21,10 +22,13 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
-        $this->generateTypeCode();
-
-        $this->generateCreateFunction();
-        $this->generateFinalize();
+        if ($this->isSingleton()) {
+            $this->generateSingletonCode();
+        } else {
+            $this->generateTypeCode();
+            $this->generateCreateFunction();
+            $this->generateFinalize();
+        }
 
         foreach ($this->getAttributes() as $attribute) {
             $attribute->generateCode();
@@ -39,18 +43,93 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         }
     }
 
+    private function generateSingletonCode(): void
+    {
+        $typeName = AdaHelper::getTypeName($this);
+        $parentPackageName = AdaHelper::getPackageName($this->getPackage());
+        $packageName = $parentPackageName . "." . $this->getName();
+        $fileName = AdaHelper::getFileName($packageName);
+        $root = CodeView::at("root");
+
+        // --- Spec file (.ads) --- only subprogram declarations, no type visible
+        $specFile = $root->addAdsFile($fileName);
+        CodeView::link($specFile, "spec-file");
+
+        AdaHelper::generateImports($this, $specFile->at("withs"), false);
+
+        $specPkg = $specFile->at("types")->addPackageSpec($packageName);
+        CodeView::link($specPkg, "spec-public");
+
+        // IDML description comment
+        $specPkg->addCommentLine($this->generateText(false) . " (singleton)");
+        $specPkg->addEmptyLine();
+
+        // No type declaration in spec — access methods will be package-level
+
+        // --- Body file (.adb) --- type + instance + implementations
+        $bodyFile = $root->addAdbFile($fileName);
+        CodeView::link($bodyFile, "body-file");
+
+        $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
+        CodeView::link($bodyPkg, "body");
+
+        // Internal type declaration in body
+        $bodyPkg->addCommentLine("Internal singleton type");
+        if ($this->getSuperType()) {
+            $parentType = AdaHelper::getTypeName($this->getParentClass());
+            $typeExt = $bodyPkg->addTypeExtension($typeName, $parentType);
+            CodeView::link($typeExt, "record-fields");
+        } else {
+            $recordCode = $bodyPkg->addRecord($typeName);
+            CodeView::link($recordCode, "record-fields");
+        }
+
+        $bodyPkg->addEmptyLine();
+
+        // The singleton instance
+        $bodyPkg->addCommentLine("Singleton instance");
+        $bodyPkg->addVarDecl("Instance", $typeName);
+        $bodyPkg->addEmptyLine();
+
+        // --- Template file for user code ---
+        if ($this->hasUserCode()) {
+            $templateFileName = $fileName . "-operations";
+            $templateFile = $root->addAdaSeparateFile($templateFileName);
+            CodeView::link($templateFile, "template-file");
+            CodeView::link($templateFile->at("code"), "template-code");
+        }
+    }
+
     private function generateTypeCode(): void
     {
         $typeName = AdaHelper::getTypeName($this);
         $accessName = AdaHelper::getAccessName($this);
         $parentPackageName = AdaHelper::getPackageName($this->getPackage());
-        $childPackageName = $parentPackageName . "." . $this->getName();
-        $fileName = AdaHelper::getFileName($childPackageName);
+
+        if (AdaHelper::isSplitPackages()) {
+            $packageName = $parentPackageName . "." . $this->getName();
+        } else {
+            $packageName = $parentPackageName;
+        }
+
         $root = CodeView::at("root");
 
+        $fileName = AdaHelper::getFileName($packageName);
+
         // --- Spec file (.ads) ---
-        $specFile = $root->addAdsFile($fileName);
+        if (AdaHelper::isSplitPackages()) {
+            $specFile = $root->addAdsFile($fileName);
+            $specPkg = $specFile->at("types")->addPackageSpec($packageName);
+            $specPrivate = $specPkg->at("private");
+        } else {
+            $specFile = CodeView::at("root-spec-file");
+            $specPkg = CodeView::at("root-spec-public");
+            $specPrivate = CodeView::at("root-spec-private");
+        }
+
         CodeView::link($specFile, "spec-file");
+        CodeView::link($specPkg, "spec-public");
+        CodeView::link($specPrivate, "spec-private");
 
         // With/use clauses for used types
         AdaHelper::generateImports($this, $specFile->at("withs"));
@@ -60,16 +139,8 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             $specFile->at("withs")->addWith("Ada.Finalization", true);
         }
 
-        // Unchecked_Deallocation for Free procedure
-        $specFile->at("withs")->addWith("Ada.Unchecked_Deallocation");
-
-        $specPkg = $specFile->at("types")->addPackageSpec($childPackageName);
-        CodeView::link($specPkg, "spec-public");
-
-        $specPrivate = $specPkg->at("private");
-        CodeView::link($specPrivate, "spec-private");
-
         // IDML description comment
+        $specPkg->addEmptyLine();
         $specPkg->addCommentLine($this->generateText(false));
 
         // Public: opaque type declaration + access type
@@ -108,18 +179,32 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $specPrivate->addEmptyLine();
 
         // --- Body file (.adb) ---
-        $bodyFile = $root->addAdbFile($fileName);
+        if (AdaHelper::isSplitPackages()) {
+            $bodyFile = $root->addAdbFile($fileName);
+            $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
+        } else {
+            $bodyFile = CodeView::at("root-body-file");
+            $bodyPkg = CodeView::at("root-body");
+        }
         CodeView::link($bodyFile, "body-file");
-
-        $bodyPkg = $bodyFile->at("code")->addPackageBody($childPackageName);
         CodeView::link($bodyPkg, "body");
+
+        // Unchecked_Deallocation needed in body for Free
+        $bodyFile->at("withs")->addWith("Ada.Unchecked_Deallocation");
 
         // --- Template file for user code ---
         if ($this->hasUserCode()) {
-            $templateFileName = $fileName . "-operations";
-            $templateFile = $root->addAdbFile($templateFileName);
-            CodeView::link($templateFile, "template-file");
-            CodeView::link($templateFile->at("code"), "template-code");
+            if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
+                $templateFileName = $fileName . "-operations";
+                $templateFile = $root->addAdaSeparateFile($templateFileName);
+
+                if (!AdaHelper::isSplitPackages()) {
+                    CodeView::link($templateFile, "root-template-file");
+                    CodeView::link($templateFile->at("code"), "root-template-code");
+                }
+                CodeView::link($templateFile, "template-file");
+                CodeView::link($templateFile->at("code"), "template-code");
+            }
         }
     }
 
@@ -145,11 +230,21 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $func->setReturn($accessName);
         $func->addSentence("return new {$typeName}");
 
-        // Free procedure for deallocation
-        $freeName = "Free_" . $this->getName();
-        $spec->addCommentLine("Deallocates an instance of " . $this->getName());
-        $spec->addGenericInstance("procedure", $freeName, "Ada.Unchecked_Deallocation",
-            ["Object" => $typeName, "Name" => $accessName]);
+        // Free procedure (internal, in body) via Unchecked_Deallocation
+        $freeName = "Free";
+        $body->addGenericInstance("procedure", $freeName, "Ada.Unchecked_Deallocation",
+            ["Object" => "{$typeName}'Class", "Name" => $accessName]);
+
+        // Destroy procedure (public)
+        $destroyName = "Destroy_" . $this->getName();
+        $spec->addCommentLine("Destroys an instance of " . $this->getName());
+        $destroyDecl = $spec->addProcedure($destroyName);
+        $destroyDecl->addParameter("Object", "in out {$accessName}");
+
+        $body->addCommentLine("Destroys an instance of " . $this->getName());
+        $destroyImpl = $body->addProcedure($destroyName, true);
+        $destroyImpl->addParameter("Object", "in out {$accessName}");
+        $destroyImpl->addSentence("Free (Object)");
     }
 
     private function generateFinalize(): void
@@ -160,25 +255,33 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $spec = CodeView::at("spec-public");
         $spec->addCommentLine("Releases internal references");
         $proc = $spec->addProcedure("Finalize");
+        $proc->setOverriding(true);
         $proc->addParameter("Self", "in out {$typeName}");
 
         // Body implementation
         $body = CodeView::at("body");
         $body->addCommentLine("Releases internal references");
         $proc = $body->addProcedure("Finalize", true);
+        $proc->setOverriding(true);
         $proc->addParameter("Self", "in out {$typeName}");
 
         // Nullify all reference fields
+        $empty = true;
         foreach ($this->getReferences() as $reference) {
             if ($reference->isDerived() || $reference->isRefinement()) {
                 continue;
             }
-            $fieldName = AdaHelper::getMemberName($reference);
+            $fieldName = AdaHelper::getFieldName($reference);
             if ($reference->getCardinality()->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
                 $proc->addSentence("Self.{$fieldName} := null");
+                $empty = false;
             } else {
                 $proc->addCommentLine("TODO: Clear collection {$fieldName}");
             }
+        }
+
+        if ($empty) {
+            $proc->addSentence("null");
         }
     }
 

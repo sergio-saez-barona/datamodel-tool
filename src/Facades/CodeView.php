@@ -12,7 +12,7 @@ use ItiCps\Support\Facades\Facade;
  * @method static Node at(string $name)
  * @method static Node|null getPlace(string $name, bool $ignoreError = false)
  * @method static void setPlace(Node $node, string $name, bool $modifyPlaceName = true)
- * @method static View link(Node $node, string $name)
+ * @method static View link(Node $node, string $name, bool $overwrite = true)
  */
 class CodeView extends Facade
 {

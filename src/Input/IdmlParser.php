@@ -12,6 +12,7 @@ use ItiCps\Idmt\Model\EAttributeListValue;
 use ItiCps\Idmt\Model\EAttributeValue;
 use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\EClassifier;
+use ItiCps\Idmt\Model\EParameterValue;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EDataType;
 use ItiCps\Idmt\Model\EDataTypeValue;
@@ -432,6 +433,11 @@ class IdmlParser extends Parser
     }
 
     protected function checkEReferenceValue(EReferenceValue $eReferenceValue): void
+    {
+
+    }
+
+    protected function checkEParameterValue(EParameterValue $EParameterValue): void
     {
 
     }

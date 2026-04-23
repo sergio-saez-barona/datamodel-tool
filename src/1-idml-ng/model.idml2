@@ -206,6 +206,8 @@ package ItiCps.Idmt.Model {
         direction : ParameterDirection = in;
         dataKind : DataKind;
 
+        defaultValue => parameter : EParameterValue ?;
+
         semanticCheck ();
         generateText () : EString;
     }
@@ -461,6 +463,18 @@ package ItiCps.Idmt.Model {
 
 
         semanticCheck (container -> EClassifier);
+        generateText () : EString;
+    }
+
+    // EParameter
+
+    class EParameterValue extends EElementInitValue {
+        // Reference to the EParameter to be initialized
+        parameter -> EParameter;
+
+        // Only basic types are supported
+        expression => ELiteralValue;
+
         generateText () : EString;
     }
 

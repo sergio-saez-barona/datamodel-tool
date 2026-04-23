@@ -59,6 +59,7 @@ clean-cpp:
 .PHONY : ada clean-ada
 
 ADA-OUT = ada
+ADA_FLAGS = --no-split-packages
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
@@ -71,6 +72,6 @@ clean-ada:
 
 ########################################
 
-clean: clean-cpp clean-php
+clean: clean-cpp clean-php clean-ada
 
-all: cpp php
+all: cpp php ada

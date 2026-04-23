@@ -24,6 +24,7 @@ class AdaCodeFactory
         ModelObject::EOperation => \ItiCps\Idmt\Code\Ada\AdaOperation::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Ada\AdaPackage::class,
         ModelObject::EParameter => \ItiCps\Idmt\Code\Ada\AdaParameter::class,
+        ModelObject::EParameterValue => \ItiCps\Idmt\Code\Ada\AdaParameterValue::class,
         ModelObject::EReference => \ItiCps\Idmt\Code\Ada\AdaReference::class,
         ModelObject::EReferenceInit => \ItiCps\Idmt\Code\Ada\AdaReferenceInit::class,
         ModelObject::EReferenceListValue => \ItiCps\Idmt\Code\Ada\AdaReferenceListValue::class,

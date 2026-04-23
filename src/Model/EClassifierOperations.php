@@ -70,5 +70,11 @@ trait EClassifierOperations
         return [];
     }
 
+    // getUsedCardinalities () -> CardinalityKind []
+    public function getUsedCardinalities(): array
+    {
+        // Default implementation
+        return [];
+    }
 }
 

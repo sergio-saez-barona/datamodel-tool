@@ -25,6 +25,7 @@ class PhpCodeFactory
         ModelObject::EOperation => \ItiCps\Idmt\Code\Php\PhpOperation::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Php\PhpPackage::class,
         ModelObject::EParameter => \ItiCps\Idmt\Code\Php\PhpParameter::class,
+        ModelObject::EParameterValue => \ItiCps\Idmt\Code\Php\PhpParameterValue::class,
         ModelObject::EReference => \ItiCps\Idmt\Code\Php\PhpReference::class,
         ModelObject::EReferenceInit => \ItiCps\Idmt\Code\Php\PhpReferenceInit::class,
         ModelObject::EReferenceListValue => \ItiCps\Idmt\Code\Php\PhpReferenceListValue::class,

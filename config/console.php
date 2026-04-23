@@ -26,6 +26,7 @@ return [
         "defs" => [
         ],
         "flags" => [
+            "split-packages" => [true, "Generate each class/datatype in its own child package (default: true)"],
         ],
     ],
 ];

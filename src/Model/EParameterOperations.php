@@ -43,6 +43,11 @@ trait EParameterOperations
         // cardinality
         $text .= $this->generateCardinalityText();
 
+        $defaultValue = $this->getDefaultValue();
+        if (!empty($defaultValue)) {
+            $text .= " = " . $defaultValue->generateText();
+        }
+
         return $text;
     }
 

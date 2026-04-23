@@ -167,7 +167,8 @@ parameter_list<&e_operation> ::=
     '(' [ parameter=?name+ parameter_spec { ',' parameter=?name+ parameter_spec }* ] ')' .
 
 parameter_spec<e_parameter> ::=
-    [ direction= direction_kind ] name= IDENT data_kind= data_kind element_type .
+    [ direction= direction_kind ] name= IDENT data_kind= data_kind element_type
+    [ default_value= parameter_inline_value ].
 
 direction_kind<int|parameter_direction> ::=
     in= "in" | inout= "inout" | out= "out" .
@@ -367,6 +368,14 @@ object_init<&e_object_value> ::=
 
 reference_list_value<e_reference_list_value> ::=
     '[' value=+ object_value { ',' value=+ object_value }* ']' .
+
+
+--
+-- Parameter Init
+--
+
+parameter_inline_value<e_parameter_value> ::=
+    '=' expression= literal_value .
 
 -------------------------------
 -- Extension Spec

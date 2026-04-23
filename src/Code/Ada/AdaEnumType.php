@@ -22,7 +22,7 @@ class AdaEnumType extends EEnumType implements CodeClassifierInterface
     public function generateCode(): void
     {
         $typeName = AdaHelper::getEnumName($this);
-        $spec = CodeView::at("root-spec");
+        $spec = CodeView::at("root-spec-public");
 
         // IDML description comment
         $spec->addCommentLine($this->generateText(false));

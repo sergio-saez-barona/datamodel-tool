@@ -8,6 +8,7 @@ use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Support\Std;
 
 class PhpOperation extends EOperation implements CodeEntityInterface
 {
@@ -45,7 +46,10 @@ class PhpOperation extends EOperation implements CodeEntityInterface
             $classifier = $parameter->getType()->getClassifier();
             $paramType = $classifier->getTypeString($parameter->getCardinality(), TypeUsage::Parameter,
                 $parameter->getDirection());
-            $methodCode->addParameter($parameter->getName(), $paramType);
+            $parameterCode = $methodCode->addParameter($parameter->getName(), $paramType);
+            if ($parameter->getDefaultValue() !== null) {
+                $parameterCode->seValue($parameter->getDefaultValue()->getValue(), $classifier->getEType() == Std::EString);
+            }
         }
 
         if ($this->isAbstract()) {

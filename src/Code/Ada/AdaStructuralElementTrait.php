@@ -12,6 +12,7 @@ use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\Permission;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Support\Std;
 
 trait AdaStructuralElementTrait
 {
@@ -47,7 +48,7 @@ trait AdaStructuralElementTrait
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $cardinality = $this->getCardinality();
-        $fieldName = AdaHelper::getMemberName($this);
+        $fieldName = AdaHelper::getFieldName($this);
         $fieldType = $classifier->getTypeString($cardinality, TypeUsage::Member);
 
         $defaultValue = $this->getInitValue()?->getValue()
@@ -56,7 +57,11 @@ trait AdaStructuralElementTrait
         // IDML description comment
         $fields->addCommentLine($this->generateText());
 
-        $value = (!empty($defaultValue)) ? $defaultValue : null;
+        $value = (!empty($defaultValue) || $this->getInitValue() !== null) ? $defaultValue : null;
+        if ($value !== null && $classifier->getFullName() === Std::EString) {
+            $value = "To_Unbounded_String ($value)";
+        }
+
         $fields->addVarDecl($fieldName, $fieldType, $value);
     }
 
@@ -91,9 +96,13 @@ trait AdaStructuralElementTrait
         };
 
         // Determine the container type name for the Self parameter
-        // Access methods use the concrete type (no dispatching needed)
+        // Singletons don't use Self — they access Instance directly
         $container = $this->getContainer();
-        if ($container instanceof EClassType) {
+        $isSingleton = ($container instanceof EClassType && $container->isSingleton());
+
+        if ($isSingleton) {
+            $selfType = "";
+        } elseif ($container instanceof EClassType) {
             $selfType = AdaHelper::getTypeName($container);
         } elseif ($container instanceof EDataType) {
             $selfType = AdaHelper::getRecordName($container);
@@ -121,28 +130,90 @@ trait AdaStructuralElementTrait
             $declMethod->addParameter("Self", $selfType, $selfMode);
         }
 
-        // Body implementation: template for derived, body for normal
-        $implPlace = $isDerived ? "template-code" : "body";
-        $impl = CodeView::at($implPlace);
+        // Body: for derived, generate 'is separate' stub; for normal, full implementation
+        if ($isDerived) {
+            // Separate stub in body
+            $body = CodeView::at("body");
+            if ($isFunction) {
+                $stubMethod = $body->addFunction($methodName);
+                $stubMethod->setReturn($returnType);
+                $stubMethod->setSeparate(true);
+            } else {
+                $stubMethod = $body->addProcedure($methodName);
+                $stubMethod->setSeparate(true);
+            }
+            if (!empty($selfType)) {
+                $selfMode = $isFunction ? "in" : "in out";
+                $stubMethod->addParameter("Self", $selfType, $selfMode);
+            }
 
-        if (!empty($doc)) {
-            $impl->addCommentLine($doc);
-        }
+            // Actual implementation in template with 'separate' prefix
+            $template = CodeView::at("template-code");
+            $packageName = $this->getContainerPackageName();
+            $template->addText("separate ({$packageName})");
 
-        if ($isFunction) {
-            $implMethod = $impl->addFunction($methodName, true);
-            $implMethod->setReturn($returnType);
+            if (!empty($doc)) {
+                $template->addCommentLine($doc);
+            }
+
+            if ($isFunction) {
+                $implMethod = $template->addFunction($methodName, true);
+                $implMethod->setReturn($returnType);
+            } else {
+                $implMethod = $template->addProcedure($methodName, true);
+            }
+            if (!empty($selfType)) {
+                $selfMode = $isFunction ? "in" : "in out";
+                $implMethod->addParameter("Self", $selfType, $selfMode);
+            }
         } else {
-            $implMethod = $impl->addProcedure($methodName, true);
-        }
+            // Normal: full implementation in body
+            $impl = CodeView::at("body");
 
-        // Add Self parameter to implementation too
-        if (!empty($selfType)) {
-            $selfMode = $isFunction ? "in" : "in out";
-            $implMethod->addParameter("Self", $selfType, $selfMode);
+            if (!empty($doc)) {
+                $impl->addCommentLine($doc);
+            }
+
+            if ($isFunction) {
+                $implMethod = $impl->addFunction($methodName, true);
+                $implMethod->setReturn($returnType);
+            } else {
+                $implMethod = $impl->addProcedure($methodName, true);
+            }
+            if (!empty($selfType)) {
+                $selfMode = $isFunction ? "in" : "in out";
+                $implMethod->addParameter("Self", $selfType, $selfMode);
+            }
         }
 
         return [$declMethod, $implMethod];
+    }
+
+    /**
+     * Returns the full Ada package name for the container classifier
+     */
+    private function getContainerPackageName(): string
+    {
+        $container = $this->getContainer();
+        $parentPackageName = AdaHelper::getPackageName($container->getPackage());
+
+        if ($container instanceof EClassType && !AdaHelper::isSplitPackages() && !$container->isSingleton()) {
+            return $parentPackageName;
+        }
+
+        return $parentPackageName . "." . $container->getName();
+    }
+
+    /**
+     * Returns 'Instance' for singletons, 'Self' otherwise
+     */
+    private function getTargetPrefix(): string
+    {
+        $container = $this->getContainer();
+        if ($container instanceof EClassType && $container->isSingleton()) {
+            return "Instance";
+        }
+        return "Self";
     }
 
     /**

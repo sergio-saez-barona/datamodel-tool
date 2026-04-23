@@ -41,6 +41,7 @@ class ModelFactory extends \ItiCps\Input\Parser\ModelFactoryBase
         ModelObject::EClassValue => \ItiCps\Idmt\Model\EClassValue::class,
         ModelObject::EObjectValue => \ItiCps\Idmt\Model\EObjectValue::class,
         ModelObject::EReferenceListValue => \ItiCps\Idmt\Model\EReferenceListValue::class,
+        ModelObject::EParameterValue => \ItiCps\Idmt\Model\EParameterValue::class,
         ModelObject::EModelElement => \ItiCps\Idmt\Model\EModelElement::class,
         ModelObject::EAnnotation => \ItiCps\Idmt\Model\EAnnotation::class,
         ModelObject::EDetail => \ItiCps\Idmt\Model\EDetail::class,

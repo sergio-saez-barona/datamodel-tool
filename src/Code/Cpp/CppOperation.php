@@ -8,6 +8,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\DataKind;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Support\Std;
 
 class CppOperation extends EOperation implements CodeEntityInterface
 {
@@ -33,7 +34,11 @@ class CppOperation extends EOperation implements CodeEntityInterface
                 TypeUsage::Parameter,
                 $parameter->getDirection()
             );
-            $declMethod->addParameter($parameter->getName(), $paramType);
+            $paramCode = $declMethod->addParameter($parameter->getName(), $paramType);
+            if ($parameter->getDefaultValue() !== null) {
+                $paramCode->setDefaultValue($parameter->getDefaultValue()->getValue(),
+                    $classifier->getFullName() == Std::EString);
+            }
         }
 
         // Template implementation (non-abstract only)
@@ -45,6 +50,7 @@ class CppOperation extends EOperation implements CodeEntityInterface
             $implMethod = $templateCode->addMethod("{$className}::{$this->getName()}", true);
             $implMethod->setReturn($returnType);
 
+            // No default values in implementation
             foreach ($this->getParameters() as $parameter) {
                 /** @var CodeClassifierInterface $classifier */
                 $classifier = $parameter->getType()->getClassifier();

@@ -6,8 +6,10 @@ use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\DataKind;
+use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\TypeUsage;
+use ItiCps\Idmt\Support\Std;
 
 class AdaOperation extends EOperation implements CodeEntityInterface
 {
@@ -19,37 +21,87 @@ class AdaOperation extends EOperation implements CodeEntityInterface
     public function generateCode(): void
     {
         $spec = CodeView::at("spec-public");
+        $returnType = $this->getReturnTypeString();
+        $opName = AdaHelper::getOperationName($this);
 
         // IDML description comment
         $spec->addCommentLine($this->generateText(true));
 
-        $returnType = $this->getReturnTypeString();
+        // Spec declaration
+        if (empty($returnType)) {
+            $specDecl = $spec->addProcedure($opName);
+        } else {
+            $specDecl = $spec->addFunction($opName);
+            $specDecl->setReturn($returnType);
+        }
+        $this->addSelfParameter($specDecl);
+        $this->addParameters($specDecl, true);
+
+        // Non-abstract: separate stub in body + implementation in template
+        if (!$this->isAbstract()) {
+            $this->generateSeparateStub($opName, $returnType);
+            $this->generateTemplateImplementation($opName, $returnType);
+        }
+    }
+
+    private function generateSeparateStub(string $opName, string $returnType): void
+    {
+        $body = CodeView::at("body");
 
         if (empty($returnType)) {
-            // Procedure
-            $procDecl = $spec->addProcedure($this->getName());
-            $this->addSelfParameter($procDecl);
-            $this->addParameters($procDecl);
+            $stub = $body->addProcedure($opName);
         } else {
-            // Function
-            $funcDecl = $spec->addFunction($this->getName());
-            $funcDecl->setReturn($returnType);
-            $this->addSelfParameter($funcDecl);
-            $this->addParameters($funcDecl);
+            $stub = $body->addFunction($opName);
+            $stub->setReturn($returnType);
         }
+        $stub->setSeparate(true);
+        $this->addSelfParameter($stub);
+        $this->addParameters($stub, true);
+    }
+
+    private function generateTemplateImplementation(string $opName, string $returnType): void
+    {
+        $template = CodeView::at("template-code");
+        $packageName = $this->getContainerPackageName();
+
+        $template->addText("separate ({$packageName})");
+        $template->addCommentLine($this->generateText(true));
+
+        if (empty($returnType)) {
+            $impl = $template->addProcedure($opName, true);
+        } else {
+            $impl = $template->addFunction($opName, true);
+            $impl->setReturn($returnType);
+        }
+        $this->addSelfParameter($impl);
+        $this->addParameters($impl);
+
+        $impl->addCommentLine("TODO: To be implemented");
+        $impl->addSentence("null");
+    }
+
+    private function getContainerPackageName(): string
+    {
+        $container = $this->getContainer();
+        $parentPackageName = AdaHelper::getPackageName($container->getPackage());
+
+        if ($container instanceof EClassType && !AdaHelper::isSplitPackages() && !$container->isSingleton()) {
+            return $parentPackageName;
+        }
+
+        return $parentPackageName . "." . $container->getName();
     }
 
     private function addSelfParameter($subprogram): void
     {
-        // In Ada, tagged type operations need a Self parameter
         $container = $this->getContainer();
-        if ($container instanceof \ItiCps\Idmt\Model\EClassType) {
+        if ($container instanceof EClassType && !$container->isSingleton()) {
             $typeName = AdaHelper::getTypeName($container);
             $subprogram->addParameter("Self", "{$typeName}'Class", "in out");
         }
     }
 
-    private function addParameters($subprogram): void
+    private function addParameters($subprogram, bool $withDefaults = false): void
     {
         foreach ($this->getParameters() as $parameter) {
             /** @var CodeClassifierInterface $classifier */
@@ -59,7 +111,13 @@ class AdaOperation extends EOperation implements CodeEntityInterface
                 TypeUsage::Parameter,
                 $parameter->getDirection()
             );
-            $subprogram->addParameter($parameter->getName(), $paramType);
+
+            $paramName = AdaHelper::getParameterName($parameter);
+            $paramCode = $subprogram->addParameter($paramName, $paramType);
+            if ($withDefaults && $parameter->getDefaultValue() !== null) {
+                $paramCode->setDefaultValue($parameter->getDefaultValue()->getValue(),
+                    $classifier->getFullName() == Std::EString);
+            }
         }
     }
 

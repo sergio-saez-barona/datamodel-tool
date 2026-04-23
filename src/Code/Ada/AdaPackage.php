@@ -2,6 +2,8 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
+use ItiCps\Code\Ada\AdaWith;
+use ItiCps\Code\Core\TextBlock;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\ClassifierKind;
@@ -27,6 +29,35 @@ class AdaPackage extends EPackage implements CodeEntityInterface
             /** @var CodeEntityInterface $type */
             $type->generateCode();
         }
+
+        // Removes duplicated imports
+        if (!AdaHelper::isSplitPackages()) {
+            /** @var TextBlock $specWiths */
+            $specWiths = CodeView::at("root-spec-file.withs");
+            $this->optimizeImports($specWiths);
+
+            /** @var TextBlock $bodyWiths */
+            $bodyWiths = CodeView::at("root-body-file.withs");
+            $this->optimizeImports($bodyWiths);
+        }
+    }
+
+    private function optimizeImports(TextBlock $withs): void {
+        if ($withs->hasContents()) {
+            $imports = $withs->getContents();
+            $optimized = [];
+            foreach ($imports as $import) {
+                /** @var AdaWith $import */
+                $previous = $optimized[$import->getPackageName()] ?? false;
+                $optimized[$import->getPackageName()] = $previous || $import->isUseClause();
+            }
+            ksort($optimized);
+
+            $withs->setContents([]);
+            foreach ($optimized as $packageName => $useClause) {
+                $withs->addWith($packageName, $useClause);
+            }
+        }
     }
 
     private function generateRootPackage(): void
@@ -41,10 +72,18 @@ class AdaPackage extends EPackage implements CodeEntityInterface
 
         // Package spec
         $specPkg = $specFile->at("types")->addPackageSpec($packageName);
-        CodeView::link($specPkg, "root-spec");
-
         // These places are used by enums and basic types
-        CodeView::link($specPkg, "root-spec");
+        CodeView::link($specPkg, "root-spec-public");
         CodeView::link($specPkg->at("private"), "root-spec-private");
+
+        // Package body
+        if (!AdaHelper::isSplitPackages()) {
+            $bodyFile = $root->addAdbFile($fileName);
+            CodeView::link($bodyFile, "root-body-file");
+
+            $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
+            CodeView::link($bodyPkg, "root-body");
+        }
+
     }
 }

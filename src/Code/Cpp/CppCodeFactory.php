@@ -25,6 +25,7 @@ class CppCodeFactory
         ModelObject::EOperation => \ItiCps\Idmt\Code\Cpp\CppOperation::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Cpp\CppPackage::class,
         ModelObject::EParameter => \ItiCps\Idmt\Code\Cpp\CppParameter::class,
+        ModelObject::EParameterValue => \ItiCps\Idmt\Code\Cpp\CppParameterValue::class,
         ModelObject::EReference => \ItiCps\Idmt\Code\Cpp\CppReference::class,
         ModelObject::EReferenceInit => \ItiCps\Idmt\Code\Cpp\CppReferenceInit::class,
         ModelObject::EReferenceListValue => \ItiCps\Idmt\Code\Cpp\CppReferenceListValue::class,

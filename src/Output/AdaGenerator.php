@@ -4,6 +4,7 @@ namespace ItiCps\Idmt\Output;
 
 use ItiCps\Code\Facades\Code;
 use ItiCps\Contracts\Config;
+use ItiCps\Idmt\Code\Ada\AdaHelper;
 use ItiCps\Idmt\Code\Ada\AdaSpecification;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Facades\Model;
@@ -21,6 +22,9 @@ class AdaGenerator extends CodeGenerator
 
         Code::setCurrentLanguage("ada");
         CodeView::link($this->getOutputDir(), "root");
+
+        // Configure Ada generation options
+        AdaHelper::setSplitPackages($config->get("split-packages", true));
 
         $specification->generateCode();
     }
