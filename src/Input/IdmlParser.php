@@ -142,7 +142,10 @@ class IdmlParser extends Parser
         // Update the specification into Model facade
         Model::setSpec($specification);
 
-        if (!in_array($specification->getTokenFilename(), Config::get("idml.imports"))) {
+        $basename = basename($specification->getTokenFilename());
+
+        if (!in_array($basename, Config::get("idml.imports"))) {
+            echo "File: " . $specification->getTokenFilename() . "\n";
             // Import standard packages
             foreach (Config::get("idml.imports") as $alias => $filename) {
                 $import = ImportSpec::create();
@@ -186,6 +189,7 @@ class IdmlParser extends Parser
 
         if ($this->getCurrentPackage()->isTransient()) {
             $classType->setTransient(true);
+            echo "Class: {$classType->getName()} Package: {$this->getCurrentPackage()->getName()}\n";
         }
 
         if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
@@ -244,7 +248,7 @@ class IdmlParser extends Parser
     protected function checkESpecification(ESpecification $specification): void
     {
         // Resolve type references
-        $i_count = 0;
+        // $i_count = 0;
         foreach ($specification->getUsedTypes() as $typeReference) {
             $packageAlias = $typeReference->getPackageAlias();
             if ($specification->getPackage()->getName() === $packageAlias) {
@@ -259,7 +263,7 @@ class IdmlParser extends Parser
                     "Type '{$typeReference->getName()}' not found in '$packageAlias'");
             }
 
-            $i_count++;
+            // $i_count++;
             // Log::info("{$i_count}: Type reference '{$typeReference->getFullName()}' -> '{$classifier->getFullName()}'");
             $typeReference->setClassifier($classifier);
         }
