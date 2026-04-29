@@ -1,158 +1,184 @@
-package ECore {
+package ECore is transient {
 
     type EBoolean {
         in "ada" as "Boolean" = false;
         in "c++" as "bool" = false;
-        in "java" as "boolean" = false;
         in "php" as "bool" = false;
-        in "plantuml" as "EBoolean" = false;
-        in "python" as "bool" = false;
-        in "ts" as "boolean" = false;
     }
 
     type EByte {
         in "ada" as "Interfaces.Integer_8" = 0 requires "Interfaces";
         in "c++" as "std::int8_t" = 0;
-        in "java" as "byte" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EByte" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EUByte {
         in "ada" as "Interfaces.Unsigned_8" = 0 requires "Interfaces";
         in "c++" as "std::uint8_t" = 0;
-        in "java" as "byte" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EUByte" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EShort {
         in "ada" as "Interfaces.Integer_16" = 0 requires "Interfaces";
         in "c++" as "std::int16_t" = 0;
-        in "java" as "short" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EShort" = 0;
-        in "python" as "" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EUShort {
         in "ada" as "Interfaces.Unsigned_16" = 0 requires "Interfaces";
         in "c++" as "std::uint16_t" = 0;
-        in "java" as "short" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EUShort" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EInt {
         in "ada" as "Integer" = 0;
         in "c++" as "std::int32_t" = 0;
-        in "java" as "int" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EInt" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EUInt {
         in "ada" as "Natural" = 0;
         in "c++" as "std::uint32_t" = 0;
-        in "java" as "int" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EUInt" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type ELong {
         in "ada" as "Interfaces.Integer_64" = 0 requires "Interfaces";
         in "c++" as "std::int64_t" = 0;
-        in "java" as "long" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "ELong" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EULong {
         in "ada" as "Interfaces.Unsigned_64" = 0 requires "Interfaces";
         in "c++" as "std::uint64_t" = 0;
-        in "java" as "long" = 0;
         in "php" as "int" = 0;
-        in "plantuml" as "EULong" = 0;
-        in "python" as "int" = 0;
-        in "ts" as "number" = 0;
     }
 
     type EFloat {
         in "ada" as "Float" = "0.0";
         in "c++" as "float" = "0.0";
-        in "java" as "float" = "0.0";
         in "php" as "float" = "0.0";
-        in "plantuml" as "EFloat" = "0.0";
-        in "python" as "float" = "0.0";
-        in "ts" as "number" = "0.0";
     }
 
     type EDouble {
         in "ada" as "Long_Float" = "0.0";
         in "c++" as "double" = "0.0";
-        in "java" as "double" = "0.0";
         in "php" as "float" = "0.0";
-        in "plantuml" as "EDouble" = "0.0";
-        in "python" as "float" = "0.0";
-        in "ts" as "number" = "0.0";
     }
 
     type EString {
         in "ada" as "Unbounded_String" = "" requires "Ada.Strings.Unbounded";
         in "c++" as "std::string" = "" is reference;
-        in "java" as "String" = "";
         in "php" as "string" = "";
-        in "plantuml" as "EString" = "";
-        in "python" as "string" = "";
-        in "ts" as "string" = "";
     }
+
+    class EClass {
+        eId : EString;
+        eType : EString;
+        eContainer -> EClass ?;
+        eResource -> EResource;
+    }
+
+    class EResource {
+        URI : EString;
+        contents => eResource : EClass { eId };
+        // resourceSet -> eResources : EResourceSet;
+    }
+
+    class EPackageFactory is abstract {
+        prefix : EString;
+        create(typeName : EString, eId: EString, eResource -> EResource) -> EClass is abstract;
+    }
+
+    class EFactoryRegistry is singleton {
+        eResource -> EResource; 
+        factories -> EPackageFactory { prefix };
+
+        create (eType: EString, eId: EString) -> EClass;
+    }
+
+    class EWriter is abstract {
+        prefix : EString;
+        serializer -> writers : ESerializer;
+    }
+
+    class EReader is abstract {
+        prefix : EString;
+        deserializer -> readers : EDeserializer;
+    }
+
+    class ESerializer is abstract {
+        writers => serializer : EWriter { prefix };
+
+        write (obj -> EClass) : EString is abstract;
+    }
+
+    class PendingReference is abstract {
+        referenceKey : EString;
+    }
+
+    class SingleReference extends PendingReference {
+        referenceValue : EString;
+    }
+
+    class ArrayReference extends PendingReference {
+        referenceArrayValues : EString [];
+    }
+
+    class MapReference extends PendingReference {
+        referenceMapValues : EString {};
+    }
+
+    class EDeserializer is abstract {
+        pendingRefs => PendingReference { referenceKey } is private;
+        registry -> EFactoryRegistry;
+
+        readers => deserializer : EReader { prefix };
+
+        resolveReference(eId : EString, strict : EBoolean) -> EClass ?;
+
+        addSinglePendingReference (key : EString, eId : EString);
+        addArrayPendingReference (key : EString, eId : EString);
+        addMapPendingReference (key : EString, index: EString, eId : EString);
+        findPendingReference (key : EString) -> PendingReference ?;
+
+        read (inputString : EString, strict : EBoolean) -> EClass is abstract;
+        resolveReferences(obj -> EClass) is abstract;
+    }
+
+    // JSON support
 
     type EJSONInput {
         in "c++" as "ecore::JSONInput" is reference requires "ECoreJSONReader.hpp";
-        in "java" as "String";
-        in "php" as "string";
-        in "plantuml" as "EJSONInput";
-        in "python" as "string";
-        in "ts" as "string";
+        in "php" as "array";
     }
 
-    type EOfstream {
-        in "c++" as "std::ofstream" is reference requires "fstream";
-        in "java" as "String";
-        in "php" as "string";
-        in "plantuml" as "EOfstream";
-        in "python" as "string";
-        in "ts" as "string";
+    type EJSONOutput {
+        in "c++" as "ecore::JSONOutput" is reference requires "ECoreJSONWriter.hpp";
+        in "php" as "array";
     }
 
-    class EClass is transient  {
-        eId : EString;
-        eType : EString;
-        eContainer -> EClass ? is transient;
-        eResource -> EResource is transient;
+    class JsonWriter extends EWriter {
+        jsonSerializer -> JsonSerializer refines serializer;
+        writeObject (obj -> EClass) : EJSONOutput;
     }
 
-    class EResourceSet is transient {
-        eResources => resourceSet : EResource [];
+    class JsonReader extends EReader {
+        jsonDeserializer -> JsonDeserializer refines deserializer;
+        readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass;
     }
 
-    class EResource is transient {
-        URI : EString;
-        contents => eResource : EClass [];
-        resourceSet -> eResources : EResourceSet;
+    class JsonSerializer extends ESerializer is singleton {
+
+        write (obj -> EClass) : EString;
+        writeObject (obj -> EClass) : EJSONOutput;
+    }
+
+    class JsonDeserializer extends EDeserializer is singleton {
+
+        read (inputString : EString, strict : EBoolean) -> EClass;
+        readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass;
+        resolveReferences(obj -> EClass);
     }
 
 }
