@@ -2,12 +2,14 @@
 
 namespace ItiCps\Idmt\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Code\Core\Node;
+use ItiCps\Idmt\Contracts\CodeExpressionInterface;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ELiteralValue;
+use ItiCps\Idmt\Model\EStructuralElement;
 use ItiCps\Idmt\Model\LiteralKind;
 
-class CppLiteralValue extends ELiteralValue implements CodeEntityInterface
+class CppLiteralValue extends ELiteralValue implements CodeExpressionInterface
 {
     public function __construct()
     {
@@ -34,8 +36,14 @@ class CppLiteralValue extends ELiteralValue implements CodeEntityInterface
         return "{$typeName}::" . CppHelper::getEnumIdentifier($literal);
     }
 
-    public function generateCode(): void
+    public function generateCode(Node $code, string $target, EStructuralElement $element, bool $multiple = false): void
     {
-        // TODO: C++ initialization code generation not yet implemented
+        $methodName = CppHelper::getMethodName(($multiple) ? "add" : "set", $element);
+        $value = $this->getValue();
+        if ($target === "this") {
+            $code->addSentence("{$methodName}({$value})");
+        } else {
+            $code->addSentence("{$target}.{$methodName}({$value})");
+        }
     }
 }

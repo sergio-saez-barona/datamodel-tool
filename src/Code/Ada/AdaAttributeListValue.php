@@ -2,18 +2,22 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Code\Core\Node;
+use ItiCps\Idmt\Contracts\CodeExpressionInterface;
 use ItiCps\Idmt\Model\EAttributeListValue;
+use ItiCps\Idmt\Model\EStructuralElement;
 
-class AdaAttributeListValue extends EAttributeListValue implements CodeEntityInterface
+class AdaAttributeListValue extends EAttributeListValue implements CodeExpressionInterface
 {
     public function __construct()
     {
         parent::__construct();
     }
 
-    public function generateCode(): void
+    public function generateCode(Node $code, string $target, EStructuralElement $element, bool $multiple = false): void
     {
-        // TODO: Ada initialization code generation
+        foreach ($this->getValues() as $expression) {
+            $expression->generateCode($code, $target, $element, true);
+        }
     }
 }

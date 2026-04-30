@@ -28,6 +28,9 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         // Constructor, destructor, create, etc.
         $this->generateConstructor();
 
+        // Initialization code (attribute inits, reference inits)
+        $this->generateInitializationCode();
+
         // User code template (Operations file)
         if ($this->hasUserCode()) {
             $this->generateUserCode();
@@ -86,6 +89,12 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $classCode = $nsCode->addClass($typeName, $superclasses);
         CodeView::link($classCode, "class");
 
+        // eType constant for serializable types
+        if ($this->isSerializable()) {
+            $constants = $classCode->at("constants");
+            $constants->addText("static const std::string eType;");
+        }
+
         // Link source defs for implementations
         CodeView::link($srcFile->at("defs"), "impl");
     }
@@ -121,11 +130,23 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         // --- Source implementations ---
         $impl = CodeView::at("impl");
 
+        // eType constant definition for serializable types
+        if ($this->isSerializable()) {
+            $impl->addText("const std::string {$typeName}::eType = \"{$this->getEType()}\";");
+            $impl->addEmptyLine();
+        }
+
         // Constructor
         $impl->addCommentBlock("Internal constructor", true);
         $ctor = $impl->addMethod("{$typeName}::{$typeName}", true);
         $ctor->setReturn("");
-        if (!empty($superClass)) {
+        if ($this->isSerializable()) {
+            if ($this->getSuperType()->getLocalName() == \ItiCps\Idmt\Support\Std::EClass) {
+                $ctor->addCommentLine("Root serializable class");
+            } else {
+                $ctor->addSentence("{$superClass}::{$superClass}()");
+            }
+        } elseif (!empty($superClass)) {
             $ctor->addSentence("{$superClass}::{$superClass}()");
         }
 
@@ -163,7 +184,36 @@ class CppClassType extends EClassType implements CodeClassifierInterface
             $method = $impl->addMethod("{$typeName}::create", true);
             $method->setReturn($ptrType);
             $method->addSentence("{$ptrType} elem = std::shared_ptr<{$typeName}>(new {$typeName}())");
+            if ($this->isSerializable()) {
+                $method->addSentence("elem->setEType(eType)");
+            }
             $method->addSentence("return elem");
+        }
+    }
+
+    private function generateInitializationCode(): void
+    {
+        // Attribute initialization
+        if (!empty($this->getAttributeInits())) {
+            foreach ($this->getAttributeInits() as $attributeInit) {
+                $attributeInit->generateCode();
+            }
+        }
+
+        // Reference inline initialization
+        foreach ($this->getReferences() as $reference) {
+            if (!is_null($reference->getInitValue())) {
+                $initCode = CodeView::at("init-code");
+                $inlineValue = $reference->getInitValue()->getExpression();
+                $inlineValue->generateCode($initCode, "this", $reference);
+            }
+        }
+
+        // Reference initialization
+        if (!empty($this->getReferenceInits())) {
+            foreach ($this->getReferenceInits() as $referenceInit) {
+                $referenceInit->generateCode();
+            }
         }
     }
 

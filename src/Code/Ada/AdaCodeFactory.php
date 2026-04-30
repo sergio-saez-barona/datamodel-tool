@@ -31,7 +31,6 @@ class AdaCodeFactory
         ModelObject::EReferenceValue => \ItiCps\Idmt\Code\Ada\AdaReferenceValue::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Ada\AdaSpecification::class,
         ModelObject::ETypeExpressionValue => \ItiCps\Idmt\Code\Ada\AdaTypeExpressionValue::class,
-        ModelObject::ETypeReference => \ItiCps\Idmt\Code\Ada\AdaTypeReference::class,
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

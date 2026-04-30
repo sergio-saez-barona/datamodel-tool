@@ -45,7 +45,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         if ($this->isAlias()) {
             [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("get");
             $target = $this->getTargetPrefix();
-            $impl->addSentence("return {$refMethod} ({$target})");
+            $impl->addSentence("return {$target}.{$refMethod}.{$attrMethod}");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -76,7 +76,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         if ($this->isAlias()) {
             [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("set");
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$attrMethod} ({$refMethod} ({$target}), {$paramName})");
+            $impl->addSentence("{$target}.{$refMethod}.{$attrMethod} ({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -103,7 +103,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         if ($this->isAlias()) {
             [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("unset");
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$attrMethod} ({$refMethod} ({$target}))");
+            $impl->addSentence("{$target}.{$refMethod}.{$attrMethod}");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -233,14 +233,14 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         if ($this->isAlias()) {
             [$refMethod, $attrMethod] = $this->getAliasedAttributeInfo("delete");
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$attrMethod} ({$refMethod} ({$target}), {$paramName})");
+            $impl->addSentence("{$target}.{$refMethod}.{$attrMethod} ({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
             $indexMethodName = $this->getIndexMethodName();
             $removeMethodName = AdaHelper::getMethodName("remove", $this);
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$removeMethodName} ({$target}, {$indexMethodName} ({$paramName}))");
+            $impl->addSentence("{$target}.{$removeMethodName} ({$indexMethodName} ({$paramName}))");
         }
     }
 

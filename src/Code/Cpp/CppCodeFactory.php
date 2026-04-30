@@ -32,7 +32,6 @@ class CppCodeFactory
         ModelObject::EReferenceValue => \ItiCps\Idmt\Code\Cpp\CppReferenceValue::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Cpp\CppSpecification::class,
         ModelObject::ETypeExpressionValue => \ItiCps\Idmt\Code\Cpp\CppTypeExpressionValue::class,
-        ModelObject::ETypeReference => \ItiCps\Idmt\Code\Cpp\CppTypeReference::class
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

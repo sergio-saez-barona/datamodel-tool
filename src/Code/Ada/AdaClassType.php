@@ -28,6 +28,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         } else {
             $this->generateTypeCode();
             $this->generateCreateFunction();
+            $this->generateInitializationCode();
             $this->generateFinalize();
         }
 
@@ -164,6 +165,14 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
             ["Key_Type" => "String", "Element_Type" => $accessName]);
 
+        // eType constant for non-abstract serializable types (used by Create)
+        if ($this->isSerializable() && !$this->isAbstract()) {
+            $specPkg->addEmptyLine();
+            $eTypeConstName = Str::pascal($this->getName()) . "_E_Type";
+            $ePackageConstName = Str::pascal($this->getPackage()->getName()) . "_E_Package";
+            $specPkg->addVarDecl($eTypeConstName, "constant String", $ePackageConstName . ' & "/' . $this->getName() . '"');
+        }
+
         $specPkg->addEmptyLine();
 
         // Private: actual record definition with fields
@@ -211,41 +220,119 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
 
     private function generateCreateFunction(): void
     {
-        if ($this->isAbstract()) {
+        $typeName = AdaHelper::getTypeName($this);
+        $accessName = AdaHelper::getAccessName($this);
+        $spec = CodeView::at("spec-public");
+        $body = CodeView::at("body");
+
+        // Init procedure (always generated, for both abstract and concrete)
+        $initName = "Init_" . Str::pascal($this->getName());
+
+        $spec->addCommentLine("Initializes an instance of " . $this->getName());
+        $initDecl = $spec->addProcedure($initName);
+        $initDecl->addParameter("Self", "in out {$typeName}'Class");
+        if ($this->isSerializable()) {
+            $initDecl->addParameter("E_Type", "String");
+        }
+
+        $body->addCommentLine("Initializes an instance of " . $this->getName());
+        $initImpl = $body->addProcedure($initName, true);
+        $initImpl->addParameter("Self", "in out {$typeName}'Class");
+        if ($this->isSerializable()) {
+            $initImpl->addParameter("E_Type", "String");
+        }
+
+        // Call parent Init if there's a supertype
+        if ($this->getSuperType()) {
+            if ($this->isSerializable()) {
+                $parentInitName = "Init_" . Str::pascal($this->getParentClass()->getName());
+                $initImpl->addSentence("Self.{$parentInitName} (E_Type)");
+            } else {
+                $parentInitName = "Init_" . Str::pascal($this->getParentClass()->getName());
+                $initImpl->addSentence("Self.{$parentInitName}");
+            }
+        }
+
+        // Initialization code placeholder
+        $initCode = $initImpl->addTextBlock();
+        $initCode->setConditionalHeader(true);
+        $initHeader = $initCode->getHeader();
+        $initHeader->addCommentLine("Initialization code");
+        CodeView::link($initCode, "init-code");
+
+        // Create function (only for non-abstract)
+        if (!$this->isAbstract()) {
+            $createName = "Create_" . Str::pascal($this->getName());
+            $eTypeConstName = Str::pascal($this->getName()) . "_E_Type";
+
+            $spec->addCommentLine("Creates a new instance of " . $this->getName());
+            $spec->addFunction($createName)->setReturn($accessName);
+
+            $body->addCommentLine("Creates a new instance of " . $this->getName());
+            $func = $body->addFunction($createName, true);
+            $func->setReturn($accessName);
+            $func->at("decls")->addVarDecl("Result", $accessName, "new {$typeName}");
+            if ($this->isSerializable()) {
+                $func->addSentence("Result.{$initName} ({$eTypeConstName})");
+            } else {
+                $func->addSentence("Result.{$initName}");
+            }
+            $func->addSentence("return Result");
+
+            // Free procedure (internal, in body) via Unchecked_Deallocation
+            $body->addGenericInstance("procedure", "Free", "Ada.Unchecked_Deallocation",
+                ["Object" => "{$typeName}'Class", "Name" => $accessName]);
+
+            // Destroy procedure (public)
+            $destroyName = "Destroy_" . Str::pascal($this->getName());
+            $spec->addCommentLine("Destroys an instance of " . $this->getName());
+            $destroyDecl = $spec->addProcedure($destroyName);
+            $destroyDecl->addParameter("Object", "in out {$accessName}");
+
+            $body->addCommentLine("Destroys an instance of " . $this->getName());
+            $destroyImpl = $body->addProcedure($destroyName, true);
+            $destroyImpl->addParameter("Object", "in out {$accessName}");
+            $destroyImpl->addSentence("Free (Object)");
+        }
+    }
+
+    private function generateInitializationCode(): void
+    {
+        $hasInits = !empty($this->getAttributeInits()) || !empty($this->getReferenceInits());
+
+        // Check for inline reference initializations
+        if (!$hasInits) {
+            foreach ($this->getReferences() as $reference) {
+                if (!is_null($reference->getInitValue())) {
+                    $hasInits = true;
+                    break;
+                }
+            }
+        }
+
+        if (!$hasInits) {
             return;
         }
 
-        $typeName = AdaHelper::getTypeName($this);
-        $accessName = AdaHelper::getAccessName($this);
-        $createName = "Create_" . Str::pascal($this->getName());
+        $initCode = CodeView::at("init-code");
 
-        // Spec declaration
-        $spec = CodeView::at("spec-public");
-        $spec->addCommentLine("Creates a new instance of " . $this->getName());
-        $spec->addFunction($createName)->setReturn($accessName);
+        // Attribute initialization
+        foreach ($this->getAttributeInits() as $attributeInit) {
+            $attributeInit->generateCode();
+        }
 
-        // Body implementation
-        $body = CodeView::at("body");
-        $body->addCommentLine("Creates a new instance of " . $this->getName());
-        $func = $body->addFunction($createName, true);
-        $func->setReturn($accessName);
-        $func->addSentence("return new {$typeName}");
+        // Reference inline initialization
+        foreach ($this->getReferences() as $reference) {
+            if (!is_null($reference->getInitValue())) {
+                $inlineValue = $reference->getInitValue()->getExpression();
+                $inlineValue->generateCode($initCode, "Self", $reference);
+            }
+        }
 
-        // Free procedure (internal, in body) via Unchecked_Deallocation
-        $freeName = "Free";
-        $body->addGenericInstance("procedure", $freeName, "Ada.Unchecked_Deallocation",
-            ["Object" => "{$typeName}'Class", "Name" => $accessName]);
-
-        // Destroy procedure (public)
-        $destroyName = "Destroy_" . Str::pascal($this->getName());
-        $spec->addCommentLine("Destroys an instance of " . $this->getName());
-        $destroyDecl = $spec->addProcedure($destroyName);
-        $destroyDecl->addParameter("Object", "in out {$accessName}");
-
-        $body->addCommentLine("Destroys an instance of " . $this->getName());
-        $destroyImpl = $body->addProcedure($destroyName, true);
-        $destroyImpl->addParameter("Object", "in out {$accessName}");
-        $destroyImpl->addSentence("Free (Object)");
+        // Reference initialization
+        foreach ($this->getReferenceInits() as $referenceInit) {
+            $referenceInit->generateCode();
+        }
     }
 
     private function generateFinalize(): void
@@ -273,7 +360,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
                 continue;
             }
             $unsetMethod = AdaHelper::getMethodName("unset", $reference);
-            $proc->addSentence("{$unsetMethod} (Self)");
+            $proc->addSentence("Self.{$unsetMethod}");
             $empty = false;
         }
 

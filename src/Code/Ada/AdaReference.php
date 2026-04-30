@@ -45,7 +45,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("get", $this->findRefinedReference());
             $target = $this->getTargetPrefix();
-            $impl->addSentence("return {$returnType} ({$refinedMethod} ({$target}))");
+            $impl->addSentence("return {$returnType} ({$target}.{$refinedMethod})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -90,7 +90,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("set", $this->findRefinedReference());
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$refinedMethod} ({$target}, {$paramName})");
+            $impl->addSentence("{$target}.{$refinedMethod} ({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -101,7 +101,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
             }
         }
     }
@@ -116,7 +116,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("unset", $this->findRefinedReference());
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$refinedMethod} ({$target})");
+            $impl->addSentence("{$target}.{$refinedMethod}");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
             $impl->addSentence("raise Program_Error");
@@ -127,21 +127,21 @@ class AdaReference extends EReference implements CodeEntityInterface
             if ($cardinality->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
                 if ($targetUnsetMethod) {
                     $impl->addIf("{$target}.{$fieldName} /= null")
-                        ->addSentence("{$targetUnsetMethod} ({$target}.{$fieldName}.all)");
+                        ->addSentence("{$target}.{$fieldName}.{$targetUnsetMethod}");
                 }
                 $impl->addSentence("{$target}.{$fieldName} := null");
             } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
                 $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
                 if ($targetUnsetMethod) {
                     $forCode = $impl->addFor("Cursor", "{$mapPkg}.Iterate ({$target}.{$fieldName})");
-                    $forCode->addSentence("{$targetUnsetMethod} ({$mapPkg}.Element (Cursor).all)");
+                    $forCode->addSentence("{$mapPkg}.Element (Cursor).{$targetUnsetMethod}");
                 }
                 $impl->addSentence("{$mapPkg}.Clear ({$target}.{$fieldName})");
             } else {
                 $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
                 if ($targetUnsetMethod) {
                     $forCode = $impl->addFor("Elem", "{$target}.{$fieldName}");
-                    $forCode->addSentence("{$targetUnsetMethod} (Elem.all)");
+                    $forCode->addSentence("Elem.{$targetUnsetMethod}");
                 }
                 $impl->addSentence("{$vecPkg}.Clear ({$target}.{$fieldName})");
             }
@@ -200,7 +200,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             if (!empty($usedIndex)) {
                 $indexMethod = $this->getIndexMethodName();
                 $impl->at("decls")->addVarDecl("Actual_Key", "constant String",
-                    "(if Key /= \"\" then Key else {$indexMethod} ({$paramName}.all))");
+                    "(if Key /= \"\" then Key else {$paramName}.{$indexMethod})");
                 $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Actual_Key, {$paramName})");
             } else {
                 $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Key, {$paramName})");
@@ -209,7 +209,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
             }
         } else {
             $target = $this->getTargetPrefix();
@@ -219,7 +219,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$targetSetMethod} ({$paramName}.all, {$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
             }
         }
     }
@@ -244,7 +244,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             if ($targetUnsetMethod) {
                 $impl->at("decls")->addVarDecl("Elem", $mapPkg . ".Constant_Reference_Type",
                     "{$mapPkg}.Constant_Reference ({$target}.{$fieldName}, Key)");
-                $impl->addSentence("{$targetUnsetMethod} (Elem.Element.all)");
+                $impl->addSentence("Elem.Element.{$targetUnsetMethod}");
             }
 
             $impl->addSentence("{$mapPkg}.Delete ({$target}.{$fieldName}, Key)");
@@ -257,7 +257,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             // Unlink target back-reference before removing
             $targetUnsetMethod = $this->getTargetMethodName("unset");
             if ($targetUnsetMethod) {
-                $impl->addSentence("{$targetUnsetMethod} ({$vecPkg}.Element ({$target}.{$fieldName}, Index).all)");
+                $impl->addSentence("{$vecPkg}.Element ({$target}.{$fieldName}, Index).{$targetUnsetMethod}");
             }
 
             $impl->addSentence("{$vecPkg}.Delete ({$target}.{$fieldName}, Index)");
@@ -279,14 +279,14 @@ class AdaReference extends EReference implements CodeEntityInterface
         if ($this->isRefinement()) {
             $refinedMethod = AdaHelper::getMethodName("delete", $this->findRefinedReference());
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$refinedMethod} ({$target}, {$paramName})");
+            $impl->addSentence("{$target}.{$refinedMethod} ({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
             $indexMethodName = $this->getIndexMethodName();
             $removeMethodName = AdaHelper::getMethodName("remove", $this);
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$removeMethodName} ({$target}, {$indexMethodName} ({$paramName}.all))");
+            $impl->addSentence("{$target}.{$removeMethodName} ({$paramName}.{$indexMethodName})");
         }
     }
 }

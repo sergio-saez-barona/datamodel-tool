@@ -2,12 +2,14 @@
 
 namespace ItiCps\Idmt\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
+use ItiCps\Code\Core\Node;
+use ItiCps\Idmt\Contracts\CodeExpressionInterface;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ELiteralValue;
+use ItiCps\Idmt\Model\EStructuralElement;
 use ItiCps\Idmt\Model\LiteralKind;
 
-class AdaLiteralValue extends ELiteralValue implements CodeEntityInterface
+class AdaLiteralValue extends ELiteralValue implements CodeExpressionInterface
 {
     public function __construct()
     {
@@ -33,8 +35,10 @@ class AdaLiteralValue extends ELiteralValue implements CodeEntityInterface
         return AdaHelper::getEnumIdentifier($literal);
     }
 
-    public function generateCode(): void
+    public function generateCode(Node $code, string $target, EStructuralElement $element, bool $multiple = false): void
     {
-        // TODO: Ada initialization code generation
+        $methodName = AdaHelper::getMethodName(($multiple) ? "add" : "set", $element);
+        $value = $this->getValue();
+        $code->addSentence("{$target}.{$methodName} ({$value})");
     }
 }

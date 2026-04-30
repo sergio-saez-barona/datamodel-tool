@@ -9,6 +9,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\ClassifierKind;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Support\Facades\Log;
+use ItiCps\Utilities\Str;
 
 class AdaPackage extends EPackage implements CodeEntityInterface
 {
@@ -76,14 +77,18 @@ class AdaPackage extends EPackage implements CodeEntityInterface
         CodeView::link($specPkg, "root-spec-public");
         CodeView::link($specPkg->at("private"), "root-spec-private");
 
-        // Package body
-        if (!AdaHelper::isSplitPackages()) {
-            $bodyFile = $root->addAdbFile($fileName);
-            CodeView::link($bodyFile, "root-body-file");
-
-            $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
-            CodeView::link($bodyPkg, "root-body");
+        // E_Package constant for serializable type identification
+        if (!$this->isTransient()) {
+            $constName = Str::pascal($this->getName()) . "_E_Package";
+            $specPkg->addVarDecl($constName, "constant String", '"' . $this->getFullName() . '"');
+            $specPkg->addEmptyLine();
         }
 
+        // Package body (always needed for enum conversion functions)
+        $bodyFile = $root->addAdbFile($fileName);
+        CodeView::link($bodyFile, "root-body-file");
+
+        $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
+        CodeView::link($bodyPkg, "root-body");
     }
 }

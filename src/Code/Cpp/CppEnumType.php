@@ -7,6 +7,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\ElementCardinality;
+use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
@@ -20,61 +21,132 @@ class CppEnumType extends EEnumType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
+        $this->generateEnumHeader();
+        $this->generateHelperSource();
+    }
+
+    private function generateEnumHeader(): void
+    {
         $typeName = CppHelper::getEnumName($this);
+        $helperName = "{$typeName}Enum";
 
         // Header file
         $fileCode = CodeView::at("include")->addHfile($typeName, "hpp");
 
-        // Includes
         $includes = $fileCode->at("includes");
         $includes->addInclude("map", true);
         $includes->addInclude("string", true);
-
-        // Package header
         $includes->addInclude(CppHelper::getPackageHeaderName($this->getPackage()) . ".hpp");
 
-        // IDML description comment
         $decls = $fileCode->at("decls");
         $decls->addCommentBlock($this->generateText(false), true);
 
-        // Namespace
         $nsCode = $decls->addNamespace(CppHelper::getNamespace($this->getPackage()));
 
         // Enum class
         $enumCode = $nsCode->addEnumClass($typeName);
-
         foreach ($this->getLiterals() as $literal) {
             $enumCode->addValue(CppHelper::getEnumIdentifier($literal));
         }
 
-        // Conversion maps
         $nsCode->addEmptyLine();
 
-        // String to enum
-        $nsCode->addText("static std::map<std::string,{$typeName}> convert{$typeName}FromString = {");
+        // Helper class with conversion methods
+        $nsCode->addCommentBlock("Helper class for {$typeName} conversions", true);
+        $classCode = $nsCode->addClass($helperName);
+
+        // Public static methods
+        $publicMethods = $classCode->at("methods.public");
+
+        // toEnum: string -> enum
+        $publicMethods->addCommentBlock("Converts a string label to {$typeName}", true);
+        $publicMethods->addMethod("toEnum")->setReturn("static {$typeName}");
+
+        // toString: enum -> string
+        $publicMethods->addCommentBlock("Converts a {$typeName} value to its string label", true);
+        $publicMethods->addMethod("toString")->setReturn("static std::string");
+
+        // toIdent: enum -> identifier string
+        $publicMethods->addCommentBlock("Converts a {$typeName} value to its identifier", true);
+        $publicMethods->addMethod("toIdent")->setReturn("static std::string");
+    }
+
+    private function generateHelperSource(): void
+    {
+        $typeName = CppHelper::getEnumName($this);
+        $helperName = "{$typeName}Enum";
         $literals = $this->getLiterals();
+
+        // Source file
+        $srcFile = CodeView::at("src")->addCfile($typeName, "cpp");
+
+        $srcIncludes = $srcFile->at("includes");
+        $srcIncludes->addInclude("{$typeName}.hpp");
+
+        $defs = $srcFile->at("defs");
+        $defs->addText("using namespace " . CppHelper::getNamespace($this->getPackage()) . ";");
+        $defs->addEmptyLine();
+
+        // Conversion maps (internal)
+        $defs->addText("static const std::map<std::string,{$typeName}> stringToEnum = {");
         $count = count($literals);
         $i = 0;
         foreach ($literals as $literal) {
             $ident = CppHelper::getEnumIdentifier($literal);
             $label = $literal->getLabel();
             $comma = (++$i < $count) ? "," : "";
-            $nsCode->addText("    { \"{$label}\", {$typeName}::{$ident} }{$comma}");
+            $defs->addText("    { \"{$label}\", {$typeName}::{$ident} }{$comma}");
         }
-        $nsCode->addText("};");
+        $defs->addText("};");
+        $defs->addEmptyLine();
 
-        $nsCode->addEmptyLine();
-
-        // Enum to string
-        $nsCode->addText("static std::map<{$typeName},std::string> convert{$typeName}ToString = {");
+        $defs->addText("static const std::map<{$typeName},std::string> enumToString = {");
         $i = 0;
         foreach ($literals as $literal) {
             $ident = CppHelper::getEnumIdentifier($literal);
             $label = $literal->getLabel();
             $comma = (++$i < $count) ? "," : "";
-            $nsCode->addText("    { {$typeName}::{$ident}, \"{$label}\" }{$comma}");
+            $defs->addText("    { {$typeName}::{$ident}, \"{$label}\" }{$comma}");
         }
-        $nsCode->addText("};");
+        $defs->addText("};");
+        $defs->addEmptyLine();
+
+        $defs->addText("static const std::map<{$typeName},std::string> enumToIdent = {");
+        $i = 0;
+        foreach ($literals as $literal) {
+            $ident = CppHelper::getEnumIdentifier($literal);
+            $comma = (++$i < $count) ? "," : "";
+            $defs->addText("    { {$typeName}::{$ident}, \"{$ident}\" }{$comma}");
+        }
+        $defs->addText("};");
+        $defs->addEmptyLine();
+
+        // toEnum implementation
+        $defs->addCommentBlock("Converts a string label to {$typeName}", true);
+        $method = $defs->addMethod("{$helperName}::toEnum", true);
+        $method->setReturn($typeName);
+        $method->addParameter("label", "const std::string &");
+        $method->addSentence("auto it = stringToEnum.find(label)");
+        $method->addSentence("if (it != stringToEnum.end()) return it->second");
+        $method->addSentence("throw std::invalid_argument(\"Unknown {$typeName} label: \" + label)");
+
+        // toString implementation
+        $defs->addCommentBlock("Converts a {$typeName} value to its string label", true);
+        $method = $defs->addMethod("{$helperName}::toString", true);
+        $method->setReturn("std::string");
+        $method->addParameter("value", $typeName);
+        $method->addSentence("auto it = enumToString.find(value)");
+        $method->addSentence("if (it != enumToString.end()) return it->second");
+        $method->addSentence("return \"\"");
+
+        // toIdent implementation
+        $defs->addCommentBlock("Converts a {$typeName} value to its identifier", true);
+        $method = $defs->addMethod("{$helperName}::toIdent", true);
+        $method->setReturn("std::string");
+        $method->addParameter("value", $typeName);
+        $method->addSentence("auto it = enumToIdent.find(value)");
+        $method->addSentence("if (it != enumToIdent.end()) return it->second");
+        $method->addSentence("return \"\"");
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
@@ -85,7 +157,10 @@ class CppEnumType extends EEnumType implements CodeClassifierInterface
             return $typeName;
         }
 
-        // Array or map
+        if ($cardinality instanceof MapCardinality) {
+            return "std::map<std::string,{$typeName}>";
+        }
+
         return "std::vector<{$typeName}>";
     }
 
