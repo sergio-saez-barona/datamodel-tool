@@ -90,7 +90,7 @@ trait EReferenceOperations
         // Flags
         $flags = [];
         if ($this->getVisibility() != Visibility::Public) {
-            $flags[] = Visibility::convertVisibilityToString[$this->getVisibility()];
+            $flags[] = Visibility::toString($this->getVisibility());
         }
         if ($this->isTransient()) $flags[] = "transient";
         if ($this->isDerived()) $flags[] = "derived";

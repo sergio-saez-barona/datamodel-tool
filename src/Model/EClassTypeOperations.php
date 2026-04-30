@@ -27,8 +27,12 @@ trait EClassTypeOperations
      */
     public function isSerializable(): bool
     {
-        return $this->getSuperType()?->getClassifier()->isSerializable() ??
-            $this->getSuperType()?->getClassifier()->getName() == Std::ENameClass ?? false;
+        $parentClass = $this->getParentClass();
+        if (is_null($parentClass) || $this->isTransient()) {
+            return false;
+        }
+
+        return $parentClass->getName() == Std::ENameClass || $parentClass->isSerializable();
     }
 
     /**
