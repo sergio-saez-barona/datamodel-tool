@@ -140,7 +140,7 @@ reference_options<&e_reference> ::=
     reference_flags .
 
 reference_flags<&e_reference> ::=
-    "is" ( visibility_kind= visibility_kind [ structural_element_options ] |
+    "is" ( visibility= visibility_kind [ structural_element_options ] |
            structural_element_options |
            resolution_kind= reference_resolution_kind ) .
 
