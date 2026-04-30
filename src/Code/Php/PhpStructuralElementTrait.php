@@ -12,7 +12,7 @@ use ItiCps\Idmt\Model\ClassifierKind;
 use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EAttributeInit;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\MapCardinality;
@@ -70,7 +70,7 @@ trait PhpStructuralElementTrait
         } elseif ($this instanceof EAttribute &&
             /** @var EAttributeInit $initAttribute */
             ($initAttribute = $this->getContainer()->findInAttributeInits($this->getName())) &&
-            ($initAttribute->getExpression()->getKind() == AttributeExpressionKind::Datatype)) {
+            ($initAttribute->getExpression()->getKind() == AttributeExpressionKind::Record)) {
             $defaultValue = null;
         }
 
@@ -89,7 +89,7 @@ trait PhpStructuralElementTrait
     private function getIndexMethodName(): string
     {
         $indexClassifier = $this->getType()->getClassifier();
-        if ($indexClassifier instanceof EDataType) {
+        if ($indexClassifier instanceof ERecordType) {
             $indexAttribute = $indexClassifier->findInAttributes($this->getCardinality()->getUsedIndex());
         } else {
             /** @var EClassType $indexClassifier */

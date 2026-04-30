@@ -20,7 +20,7 @@ class ETypeExpressionValue extends EAttributeInlineValue
     // type => ETypeReference
     private ?ETypeReference $_type = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

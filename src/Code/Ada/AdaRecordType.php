@@ -5,7 +5,7 @@ namespace ItiCps\Idmt\Code\Ada;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
@@ -14,7 +14,7 @@ use ItiCps\Idmt\Model\TypeUsage;
 use ItiCps\Utilities\Str;
 use ItiCps\Support\Facades\Log;
 
-class AdaDataType extends EDataType implements CodeClassifierInterface
+class AdaRecordType extends ERecordType implements CodeClassifierInterface
 {
     public function __construct()
     {

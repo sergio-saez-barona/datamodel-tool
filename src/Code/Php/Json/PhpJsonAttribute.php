@@ -8,7 +8,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EBasicType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Support\Facades\Log;
 
@@ -78,20 +78,20 @@ class PhpJsonAttribute extends EAttribute implements CodeEntityInterface
                 $forCode->addSentence("ECoreJSONWriter::putEString(\$_map, \$_key, \\{$enumNamespace}\\{$enumName}::toString(\$_val))");
                 $writerMethod->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', \$_map)");
             }
-        } elseif ($classifier instanceof EDataType) {
-            $dtName = PhpHelper::getDataTypeName($classifier);
+        } elseif ($classifier instanceof ERecordType) {
+            $dtName = PhpHelper::getRecordTypeName($classifier);
 
             if ($cardinalityKind === CardinalityKind::Single) {
-                $writerMethod->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', self::write{$dtName}_DT(\$obj->{$getterName}()))");
+                $writerMethod->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', self::write{$dtName}Record(\$obj->{$getterName}()))");
             } elseif ($cardinalityKind === CardinalityKind::Array) {
                 $writerMethod->addSentence("\$_arr = []");
                 $forCode = $writerMethod->addForEach("\$obj->{$getterName}()", "\$_val");
-                $forCode->addSentence("ECoreJSONWriter::addJsonObject(\$_arr, self::write{$dtName}_DT(\$_val))");
+                $forCode->addSentence("ECoreJSONWriter::addJsonObject(\$_arr, self::write{$dtName}Record(\$_val))");
                 $writerMethod->addSentence("ECoreJSONWriter::putJsonArray(\$json, '{$attrName}', \$_arr)");
             } elseif ($cardinalityKind === CardinalityKind::Map) {
                 $writerMethod->addSentence("\$_map = []");
                 $forCode = $writerMethod->addForEach("\$obj->{$getterName}()", "\$_key => \$_val");
-                $forCode->addSentence("ECoreJSONWriter::putJsonObject(\$_map, \$_key, self::write{$dtName}_DT(\$_val))");
+                $forCode->addSentence("ECoreJSONWriter::putJsonObject(\$_map, \$_key, self::write{$dtName}Record(\$_val))");
                 $writerMethod->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', \$_map)");
             }
         }
@@ -139,18 +139,18 @@ class PhpJsonAttribute extends EAttribute implements CodeEntityInterface
                 $forCode->addSentence("\$obj->{$addMethod}(\\{$enumNamespace}\\{$enumName}::toEnum(\$_val))");
                 $readerMethod->addSentence("\$processedKeys[] = '{$attrName}'");
             }
-        } elseif ($classifier instanceof EDataType) {
-            $dtName = PhpHelper::getDataTypeName($classifier);
+        } elseif ($classifier instanceof ERecordType) {
+            $dtName = PhpHelper::getRecordTypeName($classifier);
 
             if ($cardinalityKind === CardinalityKind::Single) {
                 $ifCode = $readerMethod->addIf("array_key_exists('{$attrName}', \$data)");
-                $ifCode->addSentence("\$obj->{$setterName}(self::read{$dtName}_DT(\$data['{$attrName}']))");
+                $ifCode->addSentence("\$obj->{$setterName}(self::read{$dtName}Record(\$data['{$attrName}']))");
                 $readerMethod->addSentence("\$processedKeys[] = '{$attrName}'");
             } elseif ($cardinalityKind === CardinalityKind::Array) {
                 $addMethod = PhpHelper::getMethodName("add", $this);
                 $ifCode = $readerMethod->addIf("array_key_exists('{$attrName}', \$data)");
                 $forCode = $ifCode->addForEach("\$data['{$attrName}']", "\$_val");
-                $forCode->addSentence("\$obj->{$addMethod}(self::read{$dtName}_DT(\$_val))");
+                $forCode->addSentence("\$obj->{$addMethod}(self::read{$dtName}Record(\$_val))");
                 $readerMethod->addSentence("\$processedKeys[] = '{$attrName}'");
             }
         }

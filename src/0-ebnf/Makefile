@@ -26,7 +26,7 @@ default: php
 
 .PHONY : php install-php clean-php all-php
 
-PHP-OUT = php
+PHP-OUT = auto/php
 PHP-TARGET = ../Input
 
 php: clean-php

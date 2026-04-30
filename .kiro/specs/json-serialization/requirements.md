@@ -10,9 +10,9 @@ Esta funcionalidad extiende el generador de código `iti-datamodel-tool` para pr
 - **Modelo_IDML**: Definición de un modelo de objetos escrita en el lenguaje IDML, compuesta por paquetes, tipos y sus miembros.
 - **Modelo_Generado**: Código fuente generado por el Generador a partir del Modelo_IDML que define las clases, atributos, referencias y sus métodos de acceso (getters, setters, constructores). Este código no se modifica por la funcionalidad de serialización.
 - **API_Pública_Modelo**: Conjunto de métodos públicos del Modelo_Generado (getters, setters, constructores, métodos `create`) que los serializadores utilizan para leer y construir instancias del modelo.
-- **Clasificador**: Elemento del modelo que define un tipo: EClassType, EDataType, EEnumType o EBasicType.
+- **Clasificador**: Elemento del modelo que define un tipo: EClassType, ERecordType, EEnumType o EBasicType.
 - **ClassType_Serializable**: Un EClassType cuyo método `isSerializable()` devuelve verdadero (hereda de EClass y no es transient).
-- **DataType**: Estructura de datos (EDataType) compuesta por atributos con tipos básicos, enumerados u otros DataTypes.
+- **RecordType**: Estructura de datos (ERecordType) compuesta por atributos con tipos básicos, enumerados u otros RecordTypes.
 - **EnumType**: Tipo enumerado (EEnumType) con literales que tienen un nombre, una etiqueta (label) y un valor ordinal.
 - **BasicType**: Tipo básico (EBasicType) con representaciones nativas por lenguaje (EBoolean, EInt, EString, EFloat, etc.).
 - **Atributo_Serializable**: Un EAttribute que no es transient.
@@ -74,15 +74,15 @@ Esta funcionalidad extiende el generador de código `iti-datamodel-tool` para pr
 5. **CUANDO** el modo de deserialización es estricto y falta en el JSON un campo correspondiente a un Atributo_Serializable o Referencia_Serializable con cardinalidad Single obligatoria (no opcional), el Reader **DEBERÁ** señalar un error indicando el campo requerido ausente.
 6. **CUANDO** el modo de deserialización es estricto y un campo con cardinalidad Array tiene restricciones min/max definidas en el modelo IDML, el Reader **DEBERÁ** verificar que el número de elementos del array JSON cumple dichas restricciones, señalando un error si no se cumplen.
 
-### Requisito 4: Serialización de DataTypes
+### Requisito 4: Serialización de RecordTypes
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que las estructuras (DataType) sean serializables a JSON mediante el Writer, para poder incluirlas como parte de objetos serializados.
+**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que las estructuras (RecordType) sean serializables a JSON mediante el Writer, para poder incluirlas como parte de objetos serializados.
 
 #### Criterios de aceptación
 
-1. **CUANDO** el Writer serializa un atributo cuyo tipo es un DataType, el Writer **DEBERÁ** producir un objeto JSON con todos los Atributos_Serializables del DataType, leyendo sus valores mediante los getters de la API_Pública_Modelo.
-2. **CUANDO** el Reader procesa un objeto JSON correspondiente a un DataType, el Reader **DEBERÁ** reconstruir una instancia del DataType utilizando la API_Pública_Modelo.
-3. **CUANDO** un DataType contiene un atributo cuyo tipo es otro DataType, el Writer **DEBERÁ** serializar el atributo anidado como un objeto JSON anidado.
+1. **CUANDO** el Writer serializa un atributo cuyo tipo es un RecordType, el Writer **DEBERÁ** producir un objeto JSON con todos los Atributos_Serializables del RecordType, leyendo sus valores mediante los getters de la API_Pública_Modelo.
+2. **CUANDO** el Reader procesa un objeto JSON correspondiente a un RecordType, el Reader **DEBERÁ** reconstruir una instancia del RecordType utilizando la API_Pública_Modelo.
+3. **CUANDO** un RecordType contiene un atributo cuyo tipo es otro RecordType, el Writer **DEBERÁ** serializar el atributo anidado como un objeto JSON anidado.
 
 ### Requisito 5: Serialización de tipos básicos (BasicType)
 

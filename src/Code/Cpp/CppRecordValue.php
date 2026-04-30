@@ -4,11 +4,11 @@ namespace ItiCps\Idmt\Code\Cpp;
 
 use ItiCps\Code\Core\Node;
 use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EDataType;
-use ItiCps\Idmt\Model\EDataTypeValue;
+use ItiCps\Idmt\Model\ERecordType;
+use ItiCps\Idmt\Model\ERecordValue;
 use ItiCps\Idmt\Model\EStructuralElement;
 
-class CppDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
+class CppRecordValue extends ERecordValue implements CodeExpressionInterface
 {
     public function __construct()
     {
@@ -17,9 +17,9 @@ class CppDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
 
     public function generateCode(Node $code, string $target, EStructuralElement $element, bool $multiple = false): void
     {
-        /** @var EDataType $elementType */
+        /** @var ERecordType $elementType */
         $elementType = $element->getType()->getClassifier();
-        $typeName = CppHelper::getDataTypeName($elementType);
+        $typeName = CppHelper::getRecordTypeName($elementType);
 
         $varname = lcfirst($elementType->getName()) . "_tmp";
 

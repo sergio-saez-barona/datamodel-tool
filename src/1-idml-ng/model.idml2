@@ -79,7 +79,7 @@ package ItiCps.Idmt.Model {
         none,
         ClassType,
         InterfaceType,
-        DataType,
+        RecordType,
         EnumType,
         BasicType,
     }
@@ -149,7 +149,7 @@ package ItiCps.Idmt.Model {
         aliasField : EString ?;
 
         containerClass -> EClassType refines container is readonly;
-        containerDataType -> EDataType refines container is readonly;
+        containerRecordType -> ERecordType refines container is readonly;
 
         initValue => attribute : EAttributeValue ?;
 
@@ -231,9 +231,9 @@ package ItiCps.Idmt.Model {
         generateText (includeMembers : EBoolean) : EString;
     }
 
-    // EDataType
-    class EDataType extends EClassifier {
-        kind = DataType;
+    // ERecordType
+    class ERecordType extends EClassifier {
+        kind = RecordType;
 
         // Elements
         attributes => container : EAttribute { name };
@@ -332,7 +332,7 @@ package ItiCps.Idmt.Model {
     enum AttributeExpressionKind {
         "literal",
         "typeexp",
-        "datatype",
+        "record",
         "list",
     }
 
@@ -375,8 +375,8 @@ package ItiCps.Idmt.Model {
         generateText () : EString;
     }
 
-    class EDataTypeValue extends EAttributeSingleValue {
-        kind = datatype;
+    class ERecordValue extends EAttributeSingleValue {
+        kind = record;
 
         attributeInits => EAttributeInit { name };
 
@@ -609,7 +609,7 @@ package ItiCps.Idmt.Model {
     enum DataKind {
         // void
         "none",
-        // EBasicType, EEnumType or EDataType
+        // EBasicType, EEnumType or ERecordType
         "value",
         // EClassType
         "reference",

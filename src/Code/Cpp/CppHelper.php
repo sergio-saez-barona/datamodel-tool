@@ -4,7 +4,7 @@ namespace ItiCps\Idmt\Code\Cpp;
 
 use ItiCps\Idmt\Model\EClassifier;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EEnumLiteral;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\EPackage;
@@ -21,9 +21,9 @@ class CppHelper
         return $classType->getName();
     }
 
-    public static function getDataTypeName(EDataType $dataType): string
+    public static function getRecordTypeName(ERecordType $record): string
     {
-        return $dataType->getName();
+        return $record->getName();
     }
 
     public static function getEnumName(EEnumType $enumType): string

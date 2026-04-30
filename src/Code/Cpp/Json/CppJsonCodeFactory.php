@@ -12,10 +12,10 @@ class CppJsonCodeFactory
         ModelObject::EAttribute => \ItiCps\Idmt\Code\Cpp\Json\CppJsonAttribute::class,
         ModelObject::EBasicType => \ItiCps\Idmt\Code\Cpp\Json\CppJsonBasicType::class,
         ModelObject::EClassType => \ItiCps\Idmt\Code\Cpp\Json\CppJsonClassType::class,
-        ModelObject::EDataType => \ItiCps\Idmt\Code\Cpp\Json\CppJsonDataType::class,
         ModelObject::EEnumType => \ItiCps\Idmt\Code\Cpp\Json\CppJsonEnumType::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Cpp\Json\CppJsonPackage::class,
         ModelObject::EParameter => \ItiCps\Idmt\Code\Cpp\Json\CppJsonParameter::class,
+        ModelObject::ERecordType => \ItiCps\Idmt\Code\Cpp\Json\CppJsonRecordType::class,
         ModelObject::EReference => \ItiCps\Idmt\Code\Cpp\Json\CppJsonReference::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Cpp\Json\CppJsonSpecification::class
     ];

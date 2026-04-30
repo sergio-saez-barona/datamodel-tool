@@ -30,7 +30,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     // package => EPackage
     private ?EPackage $_package = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

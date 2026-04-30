@@ -38,7 +38,7 @@ class EClassType extends EClassifier
     // referenceInits => container : EReferenceInit { name }
     private array $_referenceInits = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

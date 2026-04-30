@@ -22,7 +22,7 @@ class EReferenceInit extends EElementInitialization
     // expression => EReferenceExpression
     private ?EReferenceExpression $_expression = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

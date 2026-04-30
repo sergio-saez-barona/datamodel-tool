@@ -5,8 +5,8 @@ EAttributeValue
 EBasicType
 EClassType
 EClassValue
-EDataType
-EDataTypeValue
+ERecordType
+ERecordValue
 EEnumType
 EInterfaceType
 ELiteralValue

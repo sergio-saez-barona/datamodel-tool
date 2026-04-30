@@ -7,11 +7,11 @@ use ItiCps\Idmt\Code\Php\PhpHelper;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\EBasicType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Support\Facades\Log;
 
-class PhpJsonDataType extends EDataType implements CodeEntityInterface
+class PhpJsonRecordType extends ERecordType implements CodeEntityInterface
 {
     public function __construct()
     {
@@ -24,15 +24,15 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
             return;
         }
 
-        $dtName = PhpHelper::getDataTypeName($this);
+        $dtName = PhpHelper::getRecordTypeName($this);
         $namespace = PhpHelper::getNamespace($this->getPackage());
 
-        Log::info("Generating JSON serialization for DataType '{$dtName}' ...");
+        Log::info("Generating JSON serialization for RecordType '{$dtName}' ...");
 
-        // Writer: generate write{DataType}_DT method
+        // Writer: generate write{RecordType}Record method
         $this->generateWriterMethod($dtName, $namespace);
 
-        // Reader: generate read{DataType}_DT method
+        // Reader: generate read{RecordType}Record method
         $this->generateReaderMethod($dtName, $namespace);
     }
 
@@ -42,10 +42,10 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
         if ($dtMethods === null) return;
 
         $dtMethods->addEmptyLine();
-        $dtMethods->addCommentBlock("Serializes DataType {$dtName} to JSON array.", true);
+        $dtMethods->addCommentBlock("Serializes RecordType {$dtName} to JSON array.", true);
 
         /** @var PhpMethod $method */
-        $method = $dtMethods->addMethod("write{$dtName}_DT");
+        $method = $dtMethods->addMethod("write{$dtName}Record");
         $method->setVisibility("public");
         $method->setStatic(true);
         $method->addParameter("obj", "{$dtName}");
@@ -53,7 +53,7 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
 
         $method->addSentence("\$json = []");
 
-        // Iterate attributes of the DataType
+        // Iterate attributes of the RecordType
         foreach ($this->getAttributes() as $attribute) {
             if ($attribute->isTransient()) continue;
 
@@ -68,9 +68,9 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
                 $enumName = PhpHelper::getEnumName($classifier);
                 $enumNamespace = PhpHelper::getNamespace($classifier->getPackage());
                 $method->addSentence("ECoreJSONWriter::putEString(\$json, '{$attrName}', \\{$enumNamespace}\\{$enumName}::toString(\$obj->{$getterName}()))");
-            } elseif ($classifier instanceof EDataType) {
-                $nestedDtName = PhpHelper::getDataTypeName($classifier);
-                $method->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', self::write{$nestedDtName}_DT(\$obj->{$getterName}()))");
+            } elseif ($classifier instanceof ERecordType) {
+                $nestedDtName = PhpHelper::getRecordTypeName($classifier);
+                $method->addSentence("ECoreJSONWriter::putJsonObject(\$json, '{$attrName}', self::write{$nestedDtName}Record(\$obj->{$getterName}()))");
             }
         }
 
@@ -83,10 +83,10 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
         if ($dtMethods === null) return;
 
         $dtMethods->addEmptyLine();
-        $dtMethods->addCommentBlock("Deserializes DataType {$dtName} from JSON array.", true);
+        $dtMethods->addCommentBlock("Deserializes RecordType {$dtName} from JSON array.", true);
 
         /** @var PhpMethod $method */
-        $method = $dtMethods->addMethod("read{$dtName}_DT");
+        $method = $dtMethods->addMethod("read{$dtName}Record");
         $method->setVisibility("public");
         $method->setStatic(true);
         $method->addParameter("data", "array");
@@ -94,7 +94,7 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
 
         $method->addSentence("\$obj = {$dtName}::create()");
 
-        // Iterate attributes of the DataType
+        // Iterate attributes of the RecordType
         foreach ($this->getAttributes() as $attribute) {
             if ($attribute->isTransient()) continue;
 
@@ -111,9 +111,9 @@ class PhpJsonDataType extends EDataType implements CodeEntityInterface
                 $enumName = PhpHelper::getEnumName($classifier);
                 $enumNamespace = PhpHelper::getNamespace($classifier->getPackage());
                 $ifCode->addSentence("\$obj->{$setterName}(\\{$enumNamespace}\\{$enumName}::toEnum(\$data['{$attrName}']))");
-            } elseif ($classifier instanceof EDataType) {
-                $nestedDtName = PhpHelper::getDataTypeName($classifier);
-                $ifCode->addSentence("\$obj->{$setterName}(self::read{$nestedDtName}_DT(\$data['{$attrName}']))");
+            } elseif ($classifier instanceof ERecordType) {
+                $nestedDtName = PhpHelper::getRecordTypeName($classifier);
+                $ifCode->addSentence("\$obj->{$setterName}(self::read{$nestedDtName}Record(\$data['{$attrName}']))");
             }
         }
 

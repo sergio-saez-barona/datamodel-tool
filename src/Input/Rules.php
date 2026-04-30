@@ -67,11 +67,11 @@ class Rules
     const INTERFACE_ELEMENT = 'InterfaceElement';
     const INTERFACE_OPERATION_SPEC = 'InterfaceOperationSpec';
     const INTERFACE_OPERATION_DEF = 'InterfaceOperationDef';
-    const DATA_TYPE_SPEC = 'DataTypeSpec';
-    const DATA_TYPE_DEF = 'DataTypeDef';
-    const DATA_TYPE_ELEMENT = 'DataTypeElement';
-    const DATA_TYPE_MEMBER_DECL = 'DataTypeMemberDecl';
-    const DATA_TYPE_MEMBER_INIT = 'DataTypeMemberInit';
+    const RECORD_TYPE_SPEC = 'RecordTypeSpec';
+    const RECORD_TYPE_DEF = 'RecordTypeDef';
+    const RECORD_TYPE_ELEMENT = 'RecordTypeElement';
+    const RECORD_TYPE_MEMBER_DECL = 'RecordTypeMemberDecl';
+    const RECORD_TYPE_MEMBER_INIT = 'RecordTypeMemberInit';
     const BASIC_TYPE_SPEC = 'BasicTypeSpec';
     const BASIC_TYPE_DEF = 'BasicTypeDef';
     const BASIC_TYPE_ELEMENT = 'BasicTypeElement';
@@ -96,7 +96,7 @@ class Rules
     const DECIMAL_LITERAL_VALUE = 'DecimalLiteralValue';
     const STRING_LITERAL_VALUE = 'StringLiteralValue';
     const TYPE_EXPRESSION_VALUE = 'TypeExpressionValue';
-    const DATA_TYPE_VALUE = 'DataTypeValue';
+    const RECORD_VALUE = 'RecordValue';
     const ATTRIBUTE_LIST_VALUE = 'AttributeListValue';
     const REFERENCE_INIT = 'ReferenceInit';
     const REFERENCE_INLINE_VALUE = 'ReferenceInlineValue';

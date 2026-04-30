@@ -20,7 +20,7 @@ class EAttributeListValue extends EAttributeExpression
     // values => EAttributeSingleValue []
     private array $_values = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

@@ -20,7 +20,7 @@ class ArrayCardinality extends ElementCardinality
     // max : EInt = 0
     private int $_max = 0;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

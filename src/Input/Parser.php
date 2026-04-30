@@ -23,8 +23,6 @@ use ItiCps\Idmt\Model\EBasicType;
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EClassValue;
 use ItiCps\Idmt\Model\EClassifier;
-use ItiCps\Idmt\Model\EDataType;
-use ItiCps\Idmt\Model\EDataTypeValue;
 use ItiCps\Idmt\Model\EDetail;
 use ItiCps\Idmt\Model\EElementReference;
 use ItiCps\Idmt\Model\EEnumLiteral;
@@ -38,6 +36,8 @@ use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\EParameter;
 use ItiCps\Idmt\Model\EParameterValue;
+use ItiCps\Idmt\Model\ERecordType;
+use ItiCps\Idmt\Model\ERecordValue;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\EReferenceExpression;
 use ItiCps\Idmt\Model\EReferenceInit;
@@ -288,7 +288,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         do {
             $this->parsePackageElement($_ePackage);
-        } while ($stream->test(Token::IDENT, [Keywords::K_CLASS, Keywords::K_INTERFACE, Keywords::K_DATATYPE, Keywords::K_TYPE, Keywords::K_ENUM]));
+        } while ($stream->test(Token::IDENT, [Keywords::K_CLASS, Keywords::K_INTERFACE, Keywords::K_RECORD, Keywords::K_TYPE, Keywords::K_ENUM]));
 
         $stream->expect(Token::SYMBOL, '}');
 
@@ -404,7 +404,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
      * package_type_element ::=
      *     e_classifier=class_type_spec
      *     | e_classifier=interface_spec
-     *     | e_classifier=data_type_spec
+     *     | e_classifier=record_type_spec
      *     | e_classifier=basic_type_spec
      *     | e_classifier=enum_type_spec .
      */
@@ -425,8 +425,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                 case Keywords::K_INTERFACE:
                     $_eClassifier = $this->parseInterfaceSpec();
                     break;
-                case Keywords::K_DATATYPE:
-                    $_eClassifier = $this->parseDataTypeSpec();
+                case Keywords::K_RECORD:
+                    $_eClassifier = $this->parseRecordTypeSpec();
                     break;
                 case Keywords::K_TYPE:
                     $_eClassifier = $this->parseBasicTypeSpec();
@@ -435,10 +435,10 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                     $_eClassifier = $this->parseEnumTypeSpec();
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'class' | 'interface' | 'datatype' | 'type' | 'enum'");
+                    $stream->unexpectedToken($stream->current(), "'class' | 'interface' | 'record' | 'type' | 'enum'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'class' | 'interface' | 'datatype' | 'type' | 'enum'");
+            $stream->unexpectedToken($stream->current(), "'class' | 'interface' | 'record' | 'type' | 'enum'");
         }
 
         $this->endRule(Rules::PACKAGE_TYPE_ELEMENT, $_eClassifier, "EClassifier", false);
@@ -1860,75 +1860,75 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /*
      * @rule:
-     * data_type_spec ::=
-     *     data_type_def annotations_list '{' { data_type_element }+ '}' .
+     * record_type_spec ::=
+     *     record_type_def annotations_list '{' { record_type_element }+ '}' .
      */
-    private function parseDataTypeSpec(): EDataType
+    private function parseRecordTypeSpec(): ERecordType
     {
         $stream = $this->getStream();
 
-        $_eDataType = $this->createObject(ModelObject::EDataType);
-        $this->setCurrentClassifier($_eDataType);
+        $_eRecordType = $this->createObject(ModelObject::ERecordType);
+        $this->setCurrentClassifier($_eRecordType);
 
-        $this->beginRule(Rules::DATA_TYPE_SPEC, $_eDataType, "EDataType", true);
+        $this->beginRule(Rules::RECORD_TYPE_SPEC, $_eRecordType, "ERecordType", true);
 
-        $this->parseDataTypeDef($_eDataType);
+        $this->parseRecordTypeDef($_eRecordType);
 
-        $this->parseAnnotationsList($_eDataType);
+        $this->parseAnnotationsList($_eRecordType);
 
         $stream->expect(Token::SYMBOL, '{');
 
         do {
-            $this->parseDataTypeElement($_eDataType);
+            $this->parseRecordTypeElement($_eRecordType);
         } while ($stream->test(Token::IDENT));
 
         $stream->expect(Token::SYMBOL, '}');
 
-        $this->endRule(Rules::DATA_TYPE_SPEC, $_eDataType, "EDataType", true);
+        $this->endRule(Rules::RECORD_TYPE_SPEC, $_eRecordType, "ERecordType", true);
 
-        return $_eDataType;
+        return $_eRecordType;
     }
 
     /*
      * @rule:
-     * data_type_def ::=
-     *     "datatype" name=IDENT .
+     * record_type_def ::=
+     *     "record" name=IDENT .
      */
-    private function parseDataTypeDef(EDataType $_eDataType): void
+    private function parseRecordTypeDef(ERecordType $_eRecordType): void
     {
         $stream = $this->getStream();
 
-        $this->beginRule(Rules::DATA_TYPE_DEF, $_eDataType, "EDataType", false);
+        $this->beginRule(Rules::RECORD_TYPE_DEF, $_eRecordType, "ERecordType", false);
 
-        $stream->expect(Token::IDENT, Keywords::K_DATATYPE);
+        $stream->expect(Token::IDENT, Keywords::K_RECORD);
 
         $_name = $stream->expect(Token::IDENT)->value;
-        $_eDataType->setName($_name);
+        $_eRecordType->setName($_name);
 
-        $this->endRule(Rules::DATA_TYPE_DEF, $_eDataType, "EDataType", false);
+        $this->endRule(Rules::RECORD_TYPE_DEF, $_eRecordType, "ERecordType", false);
     }
 
     /*
      * @rule:
-     * data_type_element ::=
-     *     ( data_type_member_decl
-     *       | data_type_member_init ) .
+     * record_type_element ::=
+     *     ( record_type_member_decl
+     *       | record_type_member_init ) .
      */
-    private function parseDataTypeElement(EDataType $_eDataType): void
+    private function parseRecordTypeElement(ERecordType $_eRecordType): void
     {
         $stream = $this->getStream();
 
-        $this->beginRule(Rules::DATA_TYPE_ELEMENT, $_eDataType, "EDataType", false);
+        $this->beginRule(Rules::RECORD_TYPE_ELEMENT, $_eRecordType, "ERecordType", false);
 
         if ($stream->test(Token::IDENT)) {
             if ($stream->test(Token::SYMBOL, null, 1)) {
                 switch ($stream->look(1)->value) {
                     case ':':
                     case '(':
-                        $this->parseDataTypeMemberDecl($_eDataType);
+                        $this->parseRecordTypeMemberDecl($_eRecordType);
                         break;
                     case '=':
-                        $this->parseDataTypeMemberInit($_eDataType);
+                        $this->parseRecordTypeMemberInit($_eRecordType);
                         break;
                     default:
                         $stream->unexpectedToken($stream->look(1), "':' | '(' | '='");
@@ -1940,37 +1940,37 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
             $stream->unexpectedToken($stream->current(), "'IDENT'");
         }
 
-        $this->endRule(Rules::DATA_TYPE_ELEMENT, $_eDataType, "EDataType", false);
+        $this->endRule(Rules::RECORD_TYPE_ELEMENT, $_eRecordType, "ERecordType", false);
     }
 
     /*
      * @rule:
-     * data_type_member_decl ::=
+     * record_type_member_decl ::=
      *     ( attribute=attribute_spec
      *       | operation=operation_spec ) ';' .
      */
-    private function parseDataTypeMemberDecl(EDataType $_eDataType): void
+    private function parseRecordTypeMemberDecl(ERecordType $_eRecordType): void
     {
         $stream = $this->getStream();
 
-        $this->beginRule(Rules::DATA_TYPE_MEMBER_DECL, $_eDataType, "EDataType", false);
+        $this->beginRule(Rules::RECORD_TYPE_MEMBER_DECL, $_eRecordType, "ERecordType", false);
 
         if ($stream->test(Token::IDENT)) {
             if ($stream->test(Token::SYMBOL, null, 1)) {
                 switch ($stream->look(1)->value) {
                     case ':':
                         $_attribute = $this->parseAttributeSpec();
-                        if (!is_null($_eDataType->findInAttributes($_attribute->getName()))) {
+                        if (!is_null($_eRecordType->findInAttributes($_attribute->getName()))) {
                             $this->uniquenessError($_attribute, "attributes", $_attribute->getName());
                         }
-                        $_eDataType->addToAttributes($_attribute);
+                        $_eRecordType->addToAttributes($_attribute);
                         break;
                     case '(':
                         $_operation = $this->parseOperationSpec();
-                        if (!is_null($_eDataType->findInOperations($_operation->getName()))) {
+                        if (!is_null($_eRecordType->findInOperations($_operation->getName()))) {
                             $this->uniquenessError($_operation, "operations", $_operation->getName());
                         }
-                        $_eDataType->addToOperations($_operation);
+                        $_eRecordType->addToOperations($_operation);
                         break;
                     default:
                         $stream->unexpectedToken($stream->look(1), "':' | '('");
@@ -1984,29 +1984,29 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
         $stream->expect(Token::SYMBOL, ';');
 
-        $this->endRule(Rules::DATA_TYPE_MEMBER_DECL, $_eDataType, "EDataType", false);
+        $this->endRule(Rules::RECORD_TYPE_MEMBER_DECL, $_eRecordType, "ERecordType", false);
     }
 
     /*
      * @rule:
-     * data_type_member_init ::=
+     * record_type_member_init ::=
      *     attribute_init=attribute_init ';' .
      */
-    private function parseDataTypeMemberInit(EDataType $_eDataType): void
+    private function parseRecordTypeMemberInit(ERecordType $_eRecordType): void
     {
         $stream = $this->getStream();
 
-        $this->beginRule(Rules::DATA_TYPE_MEMBER_INIT, $_eDataType, "EDataType", false);
+        $this->beginRule(Rules::RECORD_TYPE_MEMBER_INIT, $_eRecordType, "ERecordType", false);
 
         $_attributeInit = $this->parseAttributeInit();
-        if (!is_null($_eDataType->findInAttributeInits($_attributeInit->getName()))) {
+        if (!is_null($_eRecordType->findInAttributeInits($_attributeInit->getName()))) {
             $this->uniquenessError($_attributeInit, "attributeInits", $_attributeInit->getName());
         }
-        $_eDataType->addToAttributeInits($_attributeInit);
+        $_eRecordType->addToAttributeInits($_attributeInit);
 
         $stream->expect(Token::SYMBOL, ';');
 
-        $this->endRule(Rules::DATA_TYPE_MEMBER_INIT, $_eDataType, "EDataType", false);
+        $this->endRule(Rules::RECORD_TYPE_MEMBER_INIT, $_eRecordType, "ERecordType", false);
     }
 
     /*
@@ -2430,7 +2430,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
      * attribute_expression ::=
      *     e_attribute_expression=literal_value
      *     | e_attribute_expression=type_expression_value
-     *     | e_attribute_expression=data_type_value
+     *     | e_attribute_expression=record_value
      *     | e_attribute_expression=attribute_list_value .
      */
     private function parseAttributeExpression(): EAttributeExpression
@@ -2453,7 +2453,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                         $_eAttributeExpression = $this->parseTypeExpressionValue();
                         break;
                     case '{':
-                        $_eAttributeExpression = $this->parseDataTypeValue();
+                        $_eAttributeExpression = $this->parseRecordValue();
                         break;
                     case '[':
                         $_eAttributeExpression = $this->parseAttributeListValue();
@@ -2636,46 +2636,46 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
 
     /*
      * @rule:
-     * data_type_value ::=
+     * record_value ::=
      *     '{' attribute_init=attribute_init { ',' attribute_init=attribute_init }* '}' .
      */
-    private function parseDataTypeValue(): EDataTypeValue
+    private function parseRecordValue(): ERecordValue
     {
         $stream = $this->getStream();
 
-        $_eDataTypeValue = $this->createObject(ModelObject::EDataTypeValue);
-        $this->beginRule(Rules::DATA_TYPE_VALUE, $_eDataTypeValue, "EDataTypeValue", true);
+        $_eRecordValue = $this->createObject(ModelObject::ERecordValue);
+        $this->beginRule(Rules::RECORD_VALUE, $_eRecordValue, "ERecordValue", true);
 
         $stream->expect(Token::SYMBOL, '{');
 
         $_attributeInit = $this->parseAttributeInit();
-        if (!is_null($_eDataTypeValue->findInAttributeInits($_attributeInit->getName()))) {
+        if (!is_null($_eRecordValue->findInAttributeInits($_attributeInit->getName()))) {
             $this->uniquenessError($_attributeInit, "attributeInits", $_attributeInit->getName());
         }
-        $_eDataTypeValue->addToAttributeInits($_attributeInit);
+        $_eRecordValue->addToAttributeInits($_attributeInit);
 
         while ($stream->test(Token::SYMBOL, ',')) {
             $stream->expect(Token::SYMBOL, ',');
 
             $_attributeInit = $this->parseAttributeInit();
-            if (!is_null($_eDataTypeValue->findInAttributeInits($_attributeInit->getName()))) {
+            if (!is_null($_eRecordValue->findInAttributeInits($_attributeInit->getName()))) {
                 $this->uniquenessError($_attributeInit, "attributeInits", $_attributeInit->getName());
             }
-            $_eDataTypeValue->addToAttributeInits($_attributeInit);
+            $_eRecordValue->addToAttributeInits($_attributeInit);
         }
 
         $stream->expect(Token::SYMBOL, '}');
 
-        $this->endRule(Rules::DATA_TYPE_VALUE, $_eDataTypeValue, "EDataTypeValue", true);
+        $this->endRule(Rules::RECORD_VALUE, $_eRecordValue, "ERecordValue", true);
 
-        return $_eDataTypeValue;
+        return $_eRecordValue;
     }
 
     /*
      * @rule:
      * attribute_list_value ::=
      *     '[' value=literal_value { ',' value=literal_value }* ']'
-     *     | '[' value=data_type_value { ',' value=data_type_value }* ']' .
+     *     | '[' value=record_value { ',' value=record_value }* ']' .
      */
     private function parseAttributeListValue(): EAttributeListValue
     {
@@ -2708,13 +2708,13 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                     if ($stream->test(Token::SYMBOL, '{', 1)) {
                         $stream->expect(Token::SYMBOL, '[');
 
-                        $_value = $this->parseDataTypeValue();
+                        $_value = $this->parseRecordValue();
                         $_eAttributeListValue->addToValues($_value);
 
                         while ($stream->test(Token::SYMBOL, ',')) {
                             $stream->expect(Token::SYMBOL, ',');
 
-                            $_value = $this->parseDataTypeValue();
+                            $_value = $this->parseRecordValue();
                             $_eAttributeListValue->addToValues($_value);
                         }
 

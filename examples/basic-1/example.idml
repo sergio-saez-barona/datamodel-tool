@@ -96,7 +96,7 @@ package Basic.Example
             }
         ]
 
-    datatype Estructura
+    record Estructura
         uno : EUInt
         dos : EString
         tres : EBoolean

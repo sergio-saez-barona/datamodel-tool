@@ -8,7 +8,7 @@ use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
 use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\Permission;
@@ -119,7 +119,7 @@ trait CppStructuralElementTrait
     private function getIndexMethodName(): string
     {
         $indexClassifier = $this->getType()->getClassifier();
-        if ($indexClassifier instanceof EDataType) {
+        if ($indexClassifier instanceof ERecordType) {
             $indexAttribute = $indexClassifier->findInAttributes($this->getCardinality()->getUsedIndex());
         } else {
             /** @var EClassType $indexClassifier */

@@ -5,13 +5,13 @@ namespace ItiCps\Idmt\Code\Cpp;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
-class CppDataType extends EDataType implements CodeClassifierInterface
+class CppRecordType extends ERecordType implements CodeClassifierInterface
 {
     public function __construct()
     {
@@ -40,7 +40,7 @@ class CppDataType extends EDataType implements CodeClassifierInterface
 
     private function generateUserCode(): void
     {
-        $typeName = CppHelper::getDataTypeName($this);
+        $typeName = CppHelper::getRecordTypeName($this);
         $templateName = "{$typeName}Operations";
 
         $fileCode = CodeView::at("src")->addCfile($templateName, "cpp");
@@ -56,7 +56,7 @@ class CppDataType extends EDataType implements CodeClassifierInterface
     }
     private function generateTypeCode(): void
     {
-        $typeName = CppHelper::getDataTypeName($this);
+        $typeName = CppHelper::getRecordTypeName($this);
 
         // --- Header file ---
         $fileCode = CodeView::at("include")->addHfile($typeName, "hpp");
@@ -101,7 +101,7 @@ class CppDataType extends EDataType implements CodeClassifierInterface
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
     {
-        $typeName = CppHelper::getDataTypeName($this);
+        $typeName = CppHelper::getRecordTypeName($this);
 
         if ($cardinality instanceof SingleCardinality) {
             if ($use == TypeUsage::Parameter) {

@@ -3,7 +3,6 @@
 .env
 *~
 composer.lock
+**/auto/
 **/vendor/
 **/tmp/
-**/1-ebnf/*/
-**/1-idml/*/

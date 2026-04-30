@@ -18,9 +18,9 @@ class EEnumLiteral extends ENamedElement
     // label : EString
     private string $_label = '';
     // value : EInt ?
-    private int $_value = 0;
+    private ?int $_value = 0;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
@@ -57,7 +57,7 @@ class EEnumLiteral extends ENamedElement
     /**
      * Returns attribute #_value
      */
-    public final function getValue(): int
+    public final function getValue(): ?int
     {
         return $this->_value;
     }

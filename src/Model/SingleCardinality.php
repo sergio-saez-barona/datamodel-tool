@@ -20,7 +20,7 @@ class SingleCardinality extends ElementCardinality
     // required : EBoolean = true
     private bool $_required = true;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

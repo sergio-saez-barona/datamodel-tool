@@ -11,7 +11,7 @@ use ItiCps\Idmt\Model\Visibility;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {

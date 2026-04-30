@@ -5,7 +5,7 @@ namespace ItiCps\Idmt\Code\Php;
 use ItiCps\Code\Core\Node;
 use ItiCps\Idmt\Contracts\CodeExpressionInterface;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EObjectValue;
 use ItiCps\Idmt\Model\EStructuralElement;
 

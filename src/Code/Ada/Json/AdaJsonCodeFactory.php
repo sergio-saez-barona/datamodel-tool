@@ -12,10 +12,10 @@ class AdaJsonCodeFactory
         ModelObject::EAttribute => \ItiCps\Idmt\Code\Ada\Json\AdaJsonAttribute::class,
         ModelObject::EBasicType => \ItiCps\Idmt\Code\Ada\Json\AdaJsonBasicType::class,
         ModelObject::EClassType => \ItiCps\Idmt\Code\Ada\Json\AdaJsonClassType::class,
-        ModelObject::EDataType => \ItiCps\Idmt\Code\Ada\Json\AdaJsonDataType::class,
         ModelObject::EEnumType => \ItiCps\Idmt\Code\Ada\Json\AdaJsonEnumType::class,
         ModelObject::EPackage => \ItiCps\Idmt\Code\Ada\Json\AdaJsonPackage::class,
         ModelObject::EParameter => \ItiCps\Idmt\Code\Ada\Json\AdaJsonParameter::class,
+        ModelObject::ERecordType => \ItiCps\Idmt\Code\Ada\Json\AdaJsonRecordType::class,
         ModelObject::EReference => \ItiCps\Idmt\Code\Ada\Json\AdaJsonReference::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Ada\Json\AdaJsonSpecification::class
     ];

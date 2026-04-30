@@ -108,7 +108,7 @@ class PhpJsonPackage extends EPackage implements CodeEntityInterface
         $insertMethods = $classCode->at("methods.public")->addTextBlock();
         CodeView::link($insertMethods, "writer-insert-methods");
 
-        // Place for static write*_DT methods (added by DataTypes)
+        // Place for static write*Record methods (added by RecordTypes)
         $dtMethods = $classCode->at("methods.public")->addTextBlock();
         CodeView::link($dtMethods, "writer-dt-methods");
         $classCode->at("methods.public")->addTextBlock()->as("writer-dt-methods");
@@ -200,7 +200,7 @@ class PhpJsonPackage extends EPackage implements CodeEntityInterface
         $resolveMethods = $classCode->at("methods.public")->addTextBlock();
         CodeView::link($resolveMethods, "reader-resolve-methods");
 
-        // Place for static read*_DT methods (added by DataTypes)
+        // Place for static read*Record methods (added by RecordTypes)
         $readerDtMethods = $classCode->at("methods.public")->addTextBlock();
         CodeView::link($readerDtMethods, "reader-dt-methods");
 

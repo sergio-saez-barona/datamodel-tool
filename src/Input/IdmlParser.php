@@ -11,11 +11,7 @@ use ItiCps\Idmt\Model\EAttributeInit;
 use ItiCps\Idmt\Model\EAttributeListValue;
 use ItiCps\Idmt\Model\EAttributeValue;
 use ItiCps\Idmt\Model\EBasicType;
-use ItiCps\Idmt\Model\EClassifier;
-use ItiCps\Idmt\Model\EParameterValue;
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
-use ItiCps\Idmt\Model\EDataTypeValue;
 use ItiCps\Idmt\Model\EDetail;
 use ItiCps\Idmt\Model\EElementReference;
 use ItiCps\Idmt\Model\EEnumLiteral;
@@ -28,6 +24,9 @@ use ItiCps\Idmt\Model\EObjectValue;
 use ItiCps\Idmt\Model\EOperation;
 use ItiCps\Idmt\Model\EPackage;
 use ItiCps\Idmt\Model\EParameter;
+use ItiCps\Idmt\Model\EParameterValue;
+use ItiCps\Idmt\Model\ERecordType;
+use ItiCps\Idmt\Model\ERecordValue;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\EReferenceInit;
 use ItiCps\Idmt\Model\EReferenceListValue;
@@ -401,7 +400,7 @@ class IdmlParser extends Parser
 
     }
 
-    protected function checkEDataType(EDataType $eDataType): void
+    protected function checkERecordType(ERecordType $eRecordType): void
     {
 
     }
@@ -463,7 +462,7 @@ class IdmlParser extends Parser
 
     }
 
-    protected function checkEDataTypeValue(EDataTypeValue $eDataTypeValue): void
+    protected function checkERecordValue(ERecordValue $eRecordValue): void
     {
 
     }

@@ -3,7 +3,7 @@
 namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EEnumLiteral;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\EPackage;
@@ -18,9 +18,9 @@ class PhpHelper
         return $classType->getName();
     }
 
-    public static function getDataTypeName(EDataType $dataType): string
+    public static function getRecordTypeName(ERecordType $record): string
     {
-        return $dataType->getName();
+        return $record->getName();
     }
 
     public static function getEnumName(EEnumType $enumType): string
@@ -53,7 +53,7 @@ class PhpHelper
         return ($value = $eStructuralElement->findAnnotationValue("eData", $operation)) ? $value : $default;
     }
 
-    public static function getTraitName(EClassType|EDataType $type): string
+    public static function getTraitName(EClassType|ERecordType $type): string
     {
         return self::getClassName($type) . "Operations";
     }

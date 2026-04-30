@@ -20,7 +20,7 @@ class EEnumType extends EClassifier
     // literals => EEnumLiteral { name }
     private array $_literals = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

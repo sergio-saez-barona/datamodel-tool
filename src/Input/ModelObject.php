@@ -24,7 +24,7 @@ class ModelObject
     const EOperation = 'EOperation';
     const EParameter = 'EParameter';
     const EInterfaceType = 'EInterfaceType';
-    const EDataType = 'EDataType';
+    const ERecordType = 'ERecordType';
     const EBasicType = 'EBasicType';
     const ENativeRepresentation = 'ENativeRepresentation';
     const EEnumType = 'EEnumType';
@@ -33,7 +33,7 @@ class ModelObject
     const EAttributeValue = 'EAttributeValue';
     const ELiteralValue = 'ELiteralValue';
     const ETypeExpressionValue = 'ETypeExpressionValue';
-    const EDataTypeValue = 'EDataTypeValue';
+    const ERecordValue = 'ERecordValue';
     const EAttributeListValue = 'EAttributeListValue';
     const EReferenceInit = 'EReferenceInit';
     const EReferenceValue = 'EReferenceValue';

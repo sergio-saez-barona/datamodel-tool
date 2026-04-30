@@ -20,13 +20,13 @@ class EAttribute extends EStructuralElement
     // alias : EBoolean
     private bool $_alias = false;
     // aliasMember : EString ?
-    private string $_aliasMember = '';
+    private ?string $_aliasMember = '';
     // aliasField : EString ?
-    private string $_aliasField = '';
+    private ?string $_aliasField = '';
     // initValue => attribute : EAttributeValue ?
     private ?EAttributeValue $_initValue = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
@@ -79,7 +79,7 @@ class EAttribute extends EStructuralElement
     /**
      * Returns attribute #_aliasMember
      */
-    public final function getAliasMember(): string
+    public final function getAliasMember(): ?string
     {
         return $this->_aliasMember;
     }
@@ -103,7 +103,7 @@ class EAttribute extends EStructuralElement
     /**
      * Returns attribute #_aliasField
      */
-    public final function getAliasField(): string
+    public final function getAliasField(): ?string
     {
         return $this->_aliasField;
     }
@@ -134,12 +134,12 @@ class EAttribute extends EStructuralElement
     }
 
     /**
-     * Returns reference #_containerDataType
+     * Returns reference #_containerRecordType
      */
-    public final function getContainerDataType(): ?EDataType
+    public final function getContainerRecordType(): ?ERecordType
     {
-        $_containerDataType = $this->getContainer();
-        return ($_containerDataType instanceof EDataType) ? $_containerDataType : null;
+        $_containerRecordType = $this->getContainer();
+        return ($_containerRecordType instanceof ERecordType) ? $_containerRecordType : null;
     }
 
     /**

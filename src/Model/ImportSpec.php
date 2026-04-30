@@ -20,7 +20,7 @@ class ImportSpec extends \ItiCps\Input\Parser\ParserNode
     // filename : EString
     private string $_filename = '';
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

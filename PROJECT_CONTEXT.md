@@ -14,10 +14,10 @@ This is a code generation tool that takes data model definitions written in a cu
 ### Model (`src/Model/`)
 - ~88 auto-generated PHP classes representing the metamodel (EClassType, EAttribute, EReference, etc.)
 - `*Operations.php` files contain hand-written code (operations, derived attributes)
-- Key classes: ESpecification, EPackage, EClassifier (abstract), EClassType, EDataType, EEnumType, EBasicType, EInterfaceType
+- Key classes: ESpecification, EPackage, EClassifier (abstract), EClassType, ERecordType, EEnumType, EBasicType, EInterfaceType
 - Members: EAttribute, EReference, EOperation, EParameter
 - Cardinality: SingleCardinality, ArrayCardinality, MapCardinality
-- Init values: ELiteralValue, ETypeExpressionValue, EDataTypeValue, EAttributeListValue, etc.
+- Init values: ELiteralValue, ETypeExpressionValue, ERecordTypeValue, EAttributeListValue, etc.
 
 ### Code Generation Pattern
 Each target language follows the same pattern:
@@ -28,7 +28,7 @@ Each target language follows the same pattern:
 5. **StructuralElementTrait** - Shared logic for access method generation (getter/setter/unset/find/add/remove)
 
 ### PHP Support (`src/Code/Php/`) - COMPLETE
-- Generates one `.php` file per class/datatype/enum
+- Generates one `.php` file per class/record/enum
 - Uses traits for user code (Operations files)
 - PhpStructuralElementTrait decides places internally (class.methods vs trait.methods)
 - PhpHelper for naming (camelCase, getMemberName with `_` prefix)
@@ -39,7 +39,7 @@ Each target language follows the same pattern:
 - Enum defaults use first literal constant
 
 ### C++ Support (`src/Code/Cpp/`) - MOSTLY COMPLETE
-- Generates `.hpp` (header) and `.cpp` (source) per class/datatype
+- Generates `.hpp` (header) and `.cpp` (source) per class/record
 - Package header with forward declarations and `typedef std::shared_ptr<X> X_Ptr`
 - CppStructuralElementTrait with createAccessMethod returning [$decl, $impl]
 - Derived members go to template (XXXOperations.cpp), normal to source
@@ -50,7 +50,7 @@ Each target language follows the same pattern:
 - CppMember, CppInclude, CppParameter, CTypedef added to phpfastcode
 
 ### Ada Support (`src/Code/Ada/`) - IN PROGRESS
-- Each ClassType/DataType gets its own child package (.ads/.adb)
+- Each ClassType/RecordType gets its own child package (.ads/.adb)
 - Root package for enums and basic types
 - Tagged types extend Limited_Controlled (for Finalize)
 - Private record fields with suffixes to avoid keyword conflicts (_Field, _Ref, _Field_Array, etc.)

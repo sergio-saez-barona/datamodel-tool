@@ -22,7 +22,7 @@ class EParameterValue extends EElementInitValue
     // expression => ELiteralValue
     private ?ELiteralValue $_expression = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

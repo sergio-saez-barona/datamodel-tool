@@ -28,7 +28,7 @@ class EOperation extends EMemberElement
     // parameters => operation : EParameter { name }
     private array $_parameters = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

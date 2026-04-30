@@ -24,7 +24,7 @@ class EInterfaceType extends EClassifier
     // operations => container : EOperation { name }
     private array $_operations = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

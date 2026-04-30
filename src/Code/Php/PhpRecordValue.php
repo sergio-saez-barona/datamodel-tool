@@ -4,11 +4,11 @@ namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Code\Core\Node;
 use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EDataType;
-use ItiCps\Idmt\Model\EDataTypeValue;
+use ItiCps\Idmt\Model\ERecordType;
+use ItiCps\Idmt\Model\ERecordValue;
 use ItiCps\Idmt\Model\EStructuralElement;
 
-class PhpDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
+class PhpRecordValue extends ERecordValue implements CodeExpressionInterface
 {
     public function __construct()
     {
@@ -21,13 +21,13 @@ class PhpDataTypeValue extends EDataTypeValue implements CodeExpressionInterface
         $code->addText("{");
         $code->addTab();
 
-        /** @var EDataType $elementType */
+        /** @var ERecordType $elementType */
         $elementType = $element->getType()->getClassifier();
 
         $varname = "_" . lcfirst($elementType->getName());
         $varname = ($target != "this") ? "{$target}{$varname}" : $varname;
 
-        $code->addSentence("\${$varname} = " . PhpHelper::getDataTypeName($elementType) . "::create()");
+        $code->addSentence("\${$varname} = " . PhpHelper::getRecordTypeName($elementType) . "::create()");
 
         /** @var PhpAttributeInit $attributeInit */
         foreach ($this->getAttributeInits() as $attributeInit) {

@@ -18,7 +18,7 @@ class EAnnotation extends ENamedElement
     // details => EDetail { key }
     private array $_details = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

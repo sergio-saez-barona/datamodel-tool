@@ -18,7 +18,7 @@ class ExtensionSpec extends ENamedElement
     // url : EString
     private string $_url = '';
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

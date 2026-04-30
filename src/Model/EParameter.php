@@ -26,7 +26,7 @@ class EParameter extends ETypedElement
     // defaultValue => parameter : EParameterValue ?
     private ?EParameterValue $_defaultValue = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

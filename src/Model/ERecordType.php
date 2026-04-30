@@ -1,6 +1,6 @@
 <?php
 /**
- * @file EDataType.php
+ * @file ERecordType.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -11,11 +11,11 @@
 namespace ItiCps\Idmt\Model;
 
 /**
- * class EDataType extends EClassifier
+ * class ERecordType extends EClassifier
  */
-class EDataType extends EClassifier
+class ERecordType extends EClassifier
 {
-    use EDataTypeOperations;
+    use ERecordTypeOperations;
 
     // attributes => container : EAttribute { name }
     private array $_attributes = [];
@@ -24,17 +24,17 @@ class EDataType extends EClassifier
     // attributeInits => container : EAttributeInit { name }
     private array $_attributeInits = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 
         // Initialization code
-        $this->setKind(ClassifierKind::DataType);
+        $this->setKind(ClassifierKind::RecordType);
     }
 
-    public static function create(): EDataType
+    public static function create(): ERecordType
     {
-        return new EDataType();
+        return new ERecordType();
     }
 
     /**

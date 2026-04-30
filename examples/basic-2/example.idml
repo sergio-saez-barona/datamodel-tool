@@ -102,7 +102,7 @@ package Basic.Example {
 
     }
 
-    datatype Estructura {
+    record Estructura {
         uno : EUInt = 1;
         dos : EString = "hola";
         tres : EBoolean;

@@ -45,7 +45,7 @@ Indicates that the type cannot be transmitted.
 
 [x] An attribute can only be initialized *inline* or through an explicit initialization, but not both.
 
-[x] DataType attributes with explicit initialization will not initialize the member to null.
+[x] RecordType attributes with explicit initialization will not initialize the member to null.
 
 ### Reference initialization code
 

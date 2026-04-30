@@ -35,7 +35,7 @@ package_element<&e_package> ::=
 package_type_element<$current_classifier !e_classifier> ::=
     e_classifier= class_type_spec |
     e_classifier= interface_spec |
-    e_classifier= data_type_spec |
+    e_classifier= record_type_spec |
     e_classifier= basic_type_spec |
     e_classifier= enum_type_spec .
 
@@ -214,23 +214,23 @@ interface_operation_def<&e_operation> ::=
     operation_element .
 
 -------------------------------
--- DataType Spec
+-- RecordType Spec
 -------------------------------
 
-data_type_spec<$current_classifier e_data_type> ::=
-    data_type_def annotations_list '{' { data_type_element }+ '}' .
+record_type_spec<$current_classifier e_record_type> ::=
+    record_type_def annotations_list '{' { record_type_element }+ '}' .
 
-data_type_def<&e_data_type> ::=
-    "datatype" name= IDENT .
+record_type_def<&e_record_type> ::=
+    "record" name= IDENT .
 
-data_type_element<&e_data_type> ::=
-    ( data_type_member_decl | data_type_member_init ) .
+record_type_element<&e_record_type> ::=
+    ( record_type_member_decl | record_type_member_init ) .
 
-data_type_member_decl<&e_data_type> ::=
+record_type_member_decl<&e_record_type> ::=
     ( attribute=?name+ attribute_spec |
       operation=?name+ operation_spec ) ';' .
 
-data_type_member_init<&e_data_type> ::=
+record_type_member_init<&e_record_type> ::=
     attribute_init=?name+ attribute_init ';' .
 
 -------------------------------
@@ -303,7 +303,7 @@ attribute_inline_value<e_attribute_value> ::=
 attribute_expression<!e_attribute_expression> ::=
     e_attribute_expression= literal_value |
     e_attribute_expression= type_expression_value |
-    e_attribute_expression= data_type_value |
+    e_attribute_expression= record_value |
     e_attribute_expression= attribute_list_value  .
 
 attribute_inline_expression<!e_attribute_inline_value> ::=
@@ -330,12 +330,12 @@ string_literal_value<&e_literal_value> ::= literal_value= STRING .
 type_expression_value<e_type_expression_value> ::=
     '@' type= type_reference .
 
-data_type_value<e_data_type_value> ::=
+record_value<e_record_value> ::=
     '{' attribute_init=?name+ attribute_init { ',' attribute_init=?name+ attribute_init }* '}' .
 
 attribute_list_value<e_attribute_list_value> ::=
     '[' value=+ literal_value { ',' value=+ literal_value }* ']' |
-    '[' value=+ data_type_value { ',' value=+ data_type_value }* ']' .
+    '[' value=+ record_value { ',' value=+ record_value }* ']' .
 
 --
 -- Reference Init

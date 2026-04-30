@@ -25,7 +25,7 @@ class AdaPackage extends EPackage implements CodeEntityInterface
         // Root package for enums and basic types
         $this->generateRootPackage();
 
-        // Each class type and datatype gets its own child package
+        // Each class type and record gets its own child package
         foreach ($this->getTypes() as $type) {
             /** @var CodeEntityInterface $type */
             $type->generateCode();

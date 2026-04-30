@@ -129,7 +129,7 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
 
         // Parameter
         /** @var MapCardinality $attributeCardinality */
-        if ($attributeType->getKind() == ClassifierKind::DataType) {
+        if ($attributeType->getKind() == ClassifierKind::RecordType) {
             $paramName = lcfirst($attributeType->getName()) . ucfirst($attributeCardinality->getUsedIndex());
         } else {
             $paramName = "_key";
@@ -203,7 +203,7 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         } else {
             // Actual code
             if ($attributeCardinality->getKind() == CardinalityKind::Map) {
-                if ($attributeType->getKind() == ClassifierKind::DataType) {
+                if ($attributeType->getKind() == ClassifierKind::RecordType) {
                     $methodName = $this->getIndexMethodName();
                     $ifCode = $methodCode->addIf("\$$keyName === ''");
                     $ifCode->addSentence("\$this->{$memberName}[\$$paramName->{$methodName}()] = \$$paramName");

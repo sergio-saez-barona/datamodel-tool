@@ -4,7 +4,7 @@ namespace ItiCps\Idmt\Code\Ada;
 
 use ItiCps\Idmt\Model\EClassType;
 use ItiCps\Idmt\Model\EClassifier;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\EEnumLiteral;
 use ItiCps\Idmt\Model\EEnumType;
 use ItiCps\Idmt\Model\EPackage;
@@ -36,9 +36,9 @@ class AdaHelper
         return Str::pascal($classType->getName()) . "_Access";
     }
 
-    public static function getRecordName(EDataType $dataType): string
+    public static function getRecordName(ERecordType $record): string
     {
-        return Str::pascal($dataType->getName());
+        return Str::pascal($record->getName());
     }
 
     public static function getEnumName(EEnumType $enumType): string
@@ -213,7 +213,7 @@ class AdaHelper
                 }
             }
 
-            // ClassType or DataType: with their child package (or root package if not split)
+            // ClassType or RecordType: with their child package (or root package if not split)
             $usedPackageName = self::getPackageName($usedClassifier->getPackage());
             $usedPackage = (self::isSplitPackages()) ?
                 $usedPackageName . "." . Str::pascal($usedClassifier->getName()) : $usedPackageName;

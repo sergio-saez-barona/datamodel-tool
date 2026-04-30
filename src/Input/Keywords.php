@@ -23,7 +23,7 @@ class Keywords
     const K_OUT = 'out';
     const K_INTERFACE = 'interface';
     const K_EXTENDS = 'extends';
-    const K_DATATYPE = 'datatype';
+    const K_RECORD = 'record';
     const K_TYPE = 'type';
     const K_IN = 'in';
     const K_IS = 'is';

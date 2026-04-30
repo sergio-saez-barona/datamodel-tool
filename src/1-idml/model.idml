@@ -72,7 +72,7 @@ package ItiCps.Idmt.Model
         "none" as "none"
         "ClassType" as "class"
         "InterfaceType" as "interface"
-        "DataType" as "datatype"
+        "RecordType" as "record"
         "EnumType" as "enum"
         "BasicType" as "basic"
 
@@ -135,7 +135,7 @@ package ItiCps.Idmt.Model
         aliasField : EString ?
 
         containerClass -> EClassType is readonly alias container
-        containerDataType -> EDataType is readonly alias container
+        containerRecordType -> ERecordType is readonly alias container
 
         initValue => attribute : EAttributeValue ?
 
@@ -208,9 +208,9 @@ package ItiCps.Idmt.Model
         semanticCheck ()
         generateText (includeMembers : EBoolean) : EString
 
-    ## EDataType
-    class EDataType extends EClassifier
-        kind = DataType
+    ## ERecordType
+    class ERecordType extends EClassifier
+        kind = RecordType
 
         # Elements
         attributes => container : EAttribute * is map indexedBy name
@@ -293,7 +293,7 @@ package ItiCps.Idmt.Model
     enum AttributeExpressionKind
         "literal" as "literal"
         "typeexp" as "typeexp"
-        "datatype" as "datatype"
+        "record" as "record"
         "list" as "list"
 
     class EAttributeSingleValue extends EAttributeExpression is abstract
@@ -331,8 +331,8 @@ package ItiCps.Idmt.Model
         semanticCheck (container -> EClassifier)
         generateText () : EString
 
-    class EDataTypeValue extends EAttributeSingleValue
-        kind = datatype
+    class ERecordValue extends EAttributeSingleValue
+        kind = record
 
         attributeInits => EAttributeInit * is map indexedBy name
 
@@ -522,7 +522,7 @@ package ItiCps.Idmt.Model
 
     enum DataKind
         none as "none"
-        # EBasicType, EEnumType or EDataType
+        # EBasicType, EEnumType or ERecordType
         value as "value"
         # EClassType
         reference as "reference"

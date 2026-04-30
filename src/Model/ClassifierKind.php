@@ -18,7 +18,7 @@ class ClassifierKind
     const None = 0;
     const ClassType = 1;
     const InterfaceType = 2;
-    const DataType = 3;
+    const RecordType = 3;
     const EnumType = 4;
     const BasicType = 5;
 
@@ -26,7 +26,7 @@ class ClassifierKind
         "none" => self::None,
         "ClassType" => self::ClassType,
         "InterfaceType" => self::InterfaceType,
-        "DataType" => self::DataType,
+        "RecordType" => self::RecordType,
         "EnumType" => self::EnumType,
         "BasicType" => self::BasicType
     ];
@@ -35,7 +35,7 @@ class ClassifierKind
         self::None => "none",
         self::ClassType => "ClassType",
         self::InterfaceType => "InterfaceType",
-        self::DataType => "DataType",
+        self::RecordType => "RecordType",
         self::EnumType => "EnumType",
         self::BasicType => "BasicType"
     ];
@@ -44,7 +44,7 @@ class ClassifierKind
         self::None => "None",
         self::ClassType => "ClassType",
         self::InterfaceType => "InterfaceType",
-        self::DataType => "DataType",
+        self::RecordType => "RecordType",
         self::EnumType => "EnumType",
         self::BasicType => "BasicType"
     ];

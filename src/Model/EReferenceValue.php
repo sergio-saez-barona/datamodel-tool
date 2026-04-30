@@ -22,7 +22,7 @@ class EReferenceValue extends EElementInitValue
     // expression => EReferenceInlineValue
     private ?EReferenceInlineValue $_expression = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

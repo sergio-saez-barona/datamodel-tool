@@ -1,6 +1,6 @@
 <?php
 /**
- * @file EDataTypeValue.php
+ * @file ERecordValue.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -11,26 +11,26 @@
 namespace ItiCps\Idmt\Model;
 
 /**
- * class EDataTypeValue extends EAttributeSingleValue
+ * class ERecordValue extends EAttributeSingleValue
  */
-class EDataTypeValue extends EAttributeSingleValue
+class ERecordValue extends EAttributeSingleValue
 {
-    use EDataTypeValueOperations;
+    use ERecordValueOperations;
 
     // attributeInits => EAttributeInit { name }
     private array $_attributeInits = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 
         // Initialization code
-        $this->setKind(AttributeExpressionKind::Datatype);
+        $this->setKind(AttributeExpressionKind::Record);
     }
 
-    public static function create(): EDataTypeValue
+    public static function create(): ERecordValue
     {
-        return new EDataTypeValue();
+        return new ERecordValue();
     }
 
     /**

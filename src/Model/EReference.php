@@ -22,15 +22,15 @@ class EReference extends EStructuralElement
     // relationKind : ReferenceRelationship
     private int $_relationKind = ReferenceRelationship::Normal;
     // target : EString ?
-    private string $_target = '';
+    private ?string $_target = '';
     // refinement : EBoolean
     private bool $_refinement = false;
     // refinedReference : EString ?
-    private string $_refinedReference = '';
+    private ?string $_refinedReference = '';
     // initValue => reference : EReferenceValue ?
     private ?EReferenceValue $_initValue = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
@@ -107,7 +107,7 @@ class EReference extends EStructuralElement
     /**
      * Returns attribute #_target
      */
-    public final function getTarget(): string
+    public final function getTarget(): ?string
     {
         return $this->_target;
     }
@@ -155,7 +155,7 @@ class EReference extends EStructuralElement
     /**
      * Returns attribute #_refinedReference
      */
-    public final function getRefinedReference(): string
+    public final function getRefinedReference(): ?string
     {
         return $this->_refinedReference;
     }

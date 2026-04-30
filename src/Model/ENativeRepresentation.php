@@ -24,7 +24,7 @@ class ENativeRepresentation extends EModelElement
     // defaultValue => ELiteralValue ?
     private ?ELiteralValue $_defaultValue = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
@@ -100,7 +100,7 @@ class ENativeRepresentation extends EModelElement
 
     /**
      * Returns the list of attributes in #_requiredUrls
-     * @return EString[]
+     * @return string[]
      */
     public final function getRequiredUrls(): array
     {

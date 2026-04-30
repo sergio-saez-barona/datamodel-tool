@@ -9,13 +9,13 @@ use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\ParameterDirection;
 use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
-class PhpDataType extends EDataType implements CodeClassifierInterface
+class PhpRecordType extends ERecordType implements CodeClassifierInterface
 {
     public function __construct()
     {
@@ -46,7 +46,7 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
 
     private function generateTypeCode(): void
     {
-        $typeName = PhpHelper::getDataTypeName($this);
+        $typeName = PhpHelper::getRecordTypeName($this);
         $namespace = PhpHelper::getNamespace($this->getPackage());
 
         $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
@@ -59,7 +59,7 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
         $classCode = $fileCode->addClass($typeName);
         CodeView::link($classCode, "class");
 
-        $classCode->setFinal(true); // DataTypes cannot be extended
+        $classCode->setFinal(true); // RecordTypes cannot be extended
 
         // Include the operations trait if needed
         if ($this->hasUserCode()) {
@@ -87,7 +87,7 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
         CodeView::link($initCode, "init-code");
 
         // Factory method
-        $className = PhpHelper::getDataTypeName($this);
+        $className = PhpHelper::getRecordTypeName($this);
         /** @var PhpMethod $methodCode */
         $methodCode = $methods->addMethod("create");
         $methodCode->setReturn($className)->setVisibility("public")->setPrefix("static");
@@ -122,7 +122,7 @@ class PhpDataType extends EDataType implements CodeClassifierInterface
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
     {
         // Basic usage. Data Types are represented as objects
-        $typeStr = PhpHelper::getDataTypeName($this);
+        $typeStr = PhpHelper::getRecordTypeName($this);
 
         // Cardinality modifications
         if ($cardinality instanceof SingleCardinality) {

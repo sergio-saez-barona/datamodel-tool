@@ -17,27 +17,27 @@ class AttributeExpressionKind
 {
     const Literal = 0;
     const Typeexp = 1;
-    const Datatype = 2;
+    const Record = 2;
     const List = 3;
 
     private const convertStringToEnum = [
         "literal" => self::Literal,
         "typeexp" => self::Typeexp,
-        "datatype" => self::Datatype,
+        "record" => self::Record,
         "list" => self::List
     ];
 
     private const convertEnumToString = [
         self::Literal => "literal",
         self::Typeexp => "typeexp",
-        self::Datatype => "datatype",
+        self::Record => "record",
         self::List => "list"
     ];
 
     private const convertEnumToIdent = [
         self::Literal => "Literal",
         self::Typeexp => "Typeexp",
-        self::Datatype => "Datatype",
+        self::Record => "Record",
         self::List => "List"
     ];
 

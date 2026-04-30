@@ -20,7 +20,7 @@ class EDetail extends \ItiCps\Input\Parser\ParserNode
     // value : EString
     private string $_value = '';
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

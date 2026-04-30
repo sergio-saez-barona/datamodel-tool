@@ -92,7 +92,7 @@ trait EAttributeOperations
 
         /* Check valid classifiers for an attribute */
         if (!in_array($attributeType->getKind(),
-            [ClassifierKind::DataType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
+            [ClassifierKind::RecordType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
             $actualKindName = ClassifierKind::toString($attributeType->getKind());
             IdmlParser::error($this->getType(),
                 "Unexpected type '{$this->getType()->getLocalName()}' ({$actualKindName}). " .
@@ -134,8 +134,8 @@ trait EAttributeOperations
 
         if ($cardinality instanceof MapCardinality && !empty($usedIndex = $cardinality->getUsedIndex())) {
             switch ($attributeType->getKind()) {
-                case ClassifierKind::DataType:
-                    /** @var EDataType $attributeType */
+                case ClassifierKind::RecordType:
+                    /** @var ERecordType $attributeType */
                     $attribute = $attributeType->findInAttributes($usedIndex);
                     break;
                 case ClassifierKind::ClassType:

@@ -137,7 +137,7 @@ sequenceDiagram
     RF-->>R: objeto creado
     
     loop Para cada campo JSON
-        alt Atributo básico/enum/datatype
+        alt Atributo básico/enum/record
             R->>R: Asignar via setter
         else Referencia containment
             R->>R: readFromJSON(jsonAnidado) [recursivo]
@@ -197,7 +197,7 @@ src/Code/
     ├── {Lang}JsonCodeFactory.php    # CodeFactory de serialización JSON
     ├── {Lang}JsonPackage.php        # Genera ficheros Writer/Reader por paquete
     ├── {Lang}JsonClassType.php      # Genera insert/extract/resolve para ClassTypes
-    ├── {Lang}JsonDataType.php       # Genera write/read para DataTypes
+    ├── {Lang}JsonRecordType.php       # Genera write/read para RecordTypes
     ├── {Lang}JsonEnumType.php       # Genera serialización de enumerados
     ├── {Lang}JsonBasicType.php      # Genera serialización de tipos básicos
     ├── {Lang}JsonAttribute.php      # Genera código de serialización por atributo
@@ -311,14 +311,14 @@ ExampleJSONWriter extends JsonWriter
 │       serializer: JSONSerializer): void
 ├── static insertQuxFields(obj, jsonObject,                # Inserta campos propios de Qux,
 │       serializer: JSONSerializer): void                  #   delega a insertBazFields (padre)
-└── static writeEstructura_DT(obj: Estructura): array      # Serializa un DataType a array JSON
+└── static writeEstructuraRecord(obj: Estructura): array      # Serializa un RecordType a array JSON
 ```
 
 **Convención de nombres de métodos:**
 - `writeObject` — método de instancia (sobreescrito de `JsonWriter`). Crea el array JSON con `eType`/`eId` y despacha a `insert{Tipo}Fields`. El `JSONSerializer` invoca este método polimórficamente.
 - `write` — método de instancia (heredado de `JsonWriter`). Llama a `writeObject` y convierte a JSON string.
 - `insert{Tipo}Fields` — **estático**. Inserta los campos propios de un ClassType en un array JSON existente. Recibe el `JSONSerializer` para serializar objetos containment de cualquier paquete. La delegación jerárquica al padre funciona cross-package porque son estáticos.
-- `write{Tipo}_DT` — **estático**. Crea y devuelve un array JSON nuevo para un DataType. El sufijo `_DT` evita colisiones de nombres.
+- `write{Tipo}Record` — **estático**. Crea y devuelve un array JSON nuevo para un RecordType. El sufijo `Record` evita colisiones de nombres.
 
 **Patrón de escritura por herencia (delegación al padre):**
 
@@ -397,7 +397,7 @@ $obj->setAStringMember(ECoreJSONReader::getEString($data, 'aStringMember'));
 | BasicType (EFloat, etc.) | Single | `"campo": 3.14` |
 | BasicType (EString) | Single | `"campo": "texto"` |
 | EnumType | Single | `"campo": "label"` (usa `toString()`) |
-| DataType | Single | `"campo": { ... }` (objeto JSON anidado) |
+| RecordType | Single | `"campo": { ... }` (objeto JSON anidado) |
 | ClassType (containment) | Single | `"campo": { "eType": ..., ... }` (inline) |
 | ClassType (no-containment, owner) | Single | `"campo": "eId-del-referenciado"` |
 | ClassType (bidireccional inversa) | Single | **omitido** |
@@ -445,7 +445,7 @@ ExampleJSONReader extends JsonReader
 │        eResource, deserializer): void
 ├── static resolveQuxReferences(obj,                 # Resuelve refs de Qux,
 │        eResource, deserializer): void              #   delega a resolveBazReferences (padre)
-└── static readEstructura_DT(jsonObject):            # Lee un DataType
+└── static readEstructuraRecord(jsonObject):            # Lee un RecordType
 │        Estructura
 ```
 
@@ -493,7 +493,7 @@ resolveQuxReferences → resolveBazReferences (padre) → busca en mapa con clav
    a. Si el tipo hereda de otro, llamar primero a `extract{Padre}Fields` para que procese los campos heredados
    b. Para cada campo **propio** del tipo (no heredado), buscar la clave en el objeto JSON:
       - Si existe y es atributo básico/enum: asignar via setter, añadir clave a `processedKeys`
-      - Si existe y es DataType: crear instancia y asignar via setter, añadir clave a `processedKeys`
+      - Si existe y es RecordType: crear instancia y asignar via setter, añadir clave a `processedKeys`
       - Si existe y es referencia containment: usar el `JSONDeserializer` para deserializar el objeto anidado, asignar via setter/add, añadir clave a `processedKeys`
       - Si existe y es referencia no-containment: almacenar `"eId#campo" → targetEId` en el mapa del deserializer, añadir clave a `processedKeys`
       - Si no existe y es campo obligatorio (Single no-opcional) en modo estricto: señalar error
@@ -768,13 +768,13 @@ class ExampleJSONWriter extends \ECore\JsonWriter
         self::insertBazFields($obj, $json, $serializer);
 
         $json['name'] = $obj->getName();
-        $json['dato'] = self::writeEstructura_DT($obj->getDato());
+        $json['dato'] = self::writeEstructuraRecord($obj->getDato());
     }
 
     /**
-     * Serializa un DataType. Sufijo _DT evita colisiones de nombres.
+     * Serializa un RecordType. Sufijo Record evita colisiones de nombres.
      */
-    public static function writeEstructura_DT(Estructura $obj): array
+    public static function writeEstructuraRecord(Estructura $obj): array
     {
         $json = [];
         $json['uno'] = $obj->getUno();
@@ -914,7 +914,7 @@ class ExampleJSONReader extends \ECore\JsonReader
         }
 
         if (array_key_exists('dato', $data)) {
-            $obj->setDato(self::readEstructura_DT($data['dato']));
+            $obj->setDato(self::readEstructuraRecord($data['dato']));
             $processedKeys[] = 'dato';
         } elseif ($strict) {
             throw new \RuntimeException("Missing required field: dato");
@@ -986,7 +986,7 @@ class ExampleJSONReader extends \ECore\JsonReader
         // Qux no tiene refs no-containment propias
     }
 
-    public static function readEstructura_DT(array $data): Estructura
+    public static function readEstructuraRecord(array $data): Estructura
     {
         $obj = Estructura::create();
         if (array_key_exists('uno', $data)) { $obj->setUno($data['uno']); }
@@ -1200,7 +1200,7 @@ El JSON producido por el Writer sigue un formato determinista:
 | EFloat, EDouble | number (decimal) | `3.14` |
 | EString | string | `"texto"` |
 | EnumType | string (label) | `"primero"`, `"2"`, `"tres"` |
-| DataType | object | `{"uno": 1, "dos": "hola"}` |
+| RecordType | object | `{"uno": 1, "dos": "hola"}` |
 | ClassType (containment) | object (con eType/eId) | `{"eType": "...", ...}` |
 | ClassType (no-containment) | string (eId) | `"bar-001"` |
 | Cardinalidad ? (null) | null | `null` |
@@ -1259,7 +1259,7 @@ Nótese:
 - Los campos heredados de `Baz` aparecen antes que los propios de `Qux`
 - El `Bar` contenido por containment se serializa inline (sin campos `parent`/`container`)
 - El `Bar` referenciado por owner se serializa como su eId
-- El `DataType` `Estructura` se serializa como objeto JSON sin `eType`/`eId`
+- El `RecordType` `Estructura` se serializa como objeto JSON sin `eType`/`eId`
 - El `Enumerado` `segundo` se serializa con su label `"2"`
 
 
@@ -1269,7 +1269,7 @@ Nótese:
 
 ### Propiedad 1: Round-trip de serialización/deserialización
 
-*Para cualquier* instancia válida de un ClassType_Serializable con valores arbitrarios en sus atributos y referencias (incluyendo herencia, containment, owner, arrays, maps y DataTypes anidados), serializar la instancia a JSON mediante el Writer y deserializarla mediante el Reader deberá producir una instancia reconstruida cuyos valores en todos los Atributos_Serializables y Referencias_Serializables sean iguales a los de la instancia original.
+*Para cualquier* instancia válida de un ClassType_Serializable con valores arbitrarios en sus atributos y referencias (incluyendo herencia, containment, owner, arrays, maps y RecordTypes anidados), serializar la instancia a JSON mediante el Writer y deserializarla mediante el Reader deberá producir una instancia reconstruida cuyos valores en todos los Atributos_Serializables y Referencias_Serializables sean iguales a los de la instancia original.
 
 **Valida: Requisitos 8.3, 3.1, 3.2, 4.2, 6.2, 7.4, 7.5, 9.5, 9.6, 13.3, 13.4**
 
@@ -1367,7 +1367,7 @@ La estrategia de testing combina tests unitarios para casos específicos y tests
 **Generadores necesarios:**
 - Generador de instancias aleatorias de cada ClassType_Serializable con valores aleatorios en atributos
 - Generador de grafos de objetos con relaciones containment, owner y normal
-- Generador de DataTypes con valores aleatorios
+- Generador de RecordTypes con valores aleatorios
 - Generador de valores de EnumType aleatorios
 - Generador de cadenas JSON con campos extra (para test de modo estricto/permisivo)
 
@@ -1389,7 +1389,7 @@ Cada propiedad del diseño se implementa como un test PBT:
 **Casos específicos a cubrir:**
 - Serialización de cada tipo básico con valores límite (0, -1, MAX_INT, cadena vacía, cadena con caracteres especiales/unicode)
 - Serialización de enumerados con cada literal
-- Serialización de DataType anidado en DataType
+- Serialización de RecordType anidado en RecordType
 - Serialización de herencia (Qux hereda de Baz)
 - Serialización de arrays vacíos y maps vacíos
 - Serialización de referencia opcional null
@@ -1413,7 +1413,7 @@ Cada propiedad del diseño se implementa como un test PBT:
 | R1 (separación) | Smoke: verificar ficheros separados |
 | R2 (serialización ClassType) | PBT: Properties 1, 2, 3 |
 | R3 (deserialización ClassType) | PBT: Properties 1, 6 |
-| R4 (DataType) | PBT: Property 1 (round-trip incluye DataTypes) |
+| R4 (RecordType) | PBT: Property 1 (round-trip incluye RecordTypes) |
 | R5 (BasicType) | PBT: Property 8 |
 | R6 (EnumType) | PBT: Property 8 + edge case enum inválido |
 | R7 (cardinalidades) | PBT: Property 1 (round-trip incluye arrays/maps) |

@@ -18,7 +18,7 @@ class EElementInitialization extends ENamedElement
     // container -> EClassifier ?
     private ?EClassifier $_container = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }

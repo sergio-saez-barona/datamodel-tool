@@ -20,7 +20,7 @@ class EBasicType extends EClassifier
     // representations => ENativeRepresentation { name }
     private array $_representations = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

@@ -20,7 +20,7 @@ class EReferenceListValue extends EReferenceExpression
     // values => EObjectValue []
     private array $_values = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

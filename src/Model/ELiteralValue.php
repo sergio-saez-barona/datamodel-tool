@@ -24,7 +24,7 @@ class ELiteralValue extends EAttributeInlineValue
     // classifier => EClassifier
     private ?EClassifier $_classifier = null;
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

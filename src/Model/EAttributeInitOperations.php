@@ -32,7 +32,7 @@ trait EAttributeInitOperations
         // Check if the attribute associated with the initialisation exists
         if ($container instanceof EClassType) {
             $attribute = $container->findAttribute($this->getName());
-        } elseif ($container instanceof EDataType) {
+        } elseif ($container instanceof ERecordType) {
             $attribute = $container->findInAttributes($this->getName());
         } else {
             $attribute = null;

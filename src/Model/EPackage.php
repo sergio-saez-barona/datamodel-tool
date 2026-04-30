@@ -24,7 +24,7 @@ class EPackage extends ENamedElement
     // types => package : EClassifier { name }
     private array $_types = [];
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
@@ -52,7 +52,7 @@ class EPackage extends ENamedElement
 
     /**
      * Returns the list of attributes in #_parents
-     * @return EString[]
+     * @return string[]
      */
     public final function getParents(): array
     {

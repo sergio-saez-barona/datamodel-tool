@@ -1,12 +1,12 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp\Json;
+namespace ItiCps\Idmt\Code\Ada\Json;
 
 use ItiCps\Code\Core\View;
 use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EDataType;
+use ItiCps\Idmt\Model\ERecordType;
 
-class CppJsonDataType extends EDataType implements CodeEntityInterface
+class AdaJsonRecordType extends ERecordType implements CodeEntityInterface
 {
     public function __construct()
     {

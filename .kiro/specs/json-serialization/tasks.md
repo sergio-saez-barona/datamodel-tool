@@ -70,9 +70,9 @@ Este plan implementa la generación de código de serialización/deserializació
     - Para cada Atributo_Serializable (no transient), insertar en el método `insert{Tipo}Fields` del Writer la línea que serializa el atributo según su tipo:
       - BasicType: `$json['nombre'] = $obj->getNombre()`
       - EnumType: `$json['nombre'] = {EnumClass}::toString($obj->getNombre())`
-      - DataType: `$json['nombre'] = self::write{DataType}_DT($obj->getNombre())`
+      - RecordType: `$json['nombre'] = self::write{RecordType}Record($obj->getNombre())`
     - Manejar cardinalidades: Single, Optional (?), Array ([]), Map ({})
-    - Para arrays de DataType/EnumType, iterar y serializar cada elemento
+    - Para arrays de RecordType/EnumType, iterar y serializar cada elemento
     - Para maps, iterar claves y serializar cada valor
     - _Requisitos: 2.1, 4.1, 5.1, 5.2, 5.3, 5.4, 6.1, 7.1, 7.2, 7.3, 8.1, 8.2_
 
@@ -86,9 +86,9 @@ Este plan implementa la generación de código de serialización/deserializació
     - Para no-containment con cardinalidad Array/Map, iterar y serializar cada eId
     - _Requisitos: 2.6, 2.7, 9.1, 9.2, 9.3, 9.4, 7.1, 7.2_
 
-  - [x] 4.5 Implementar `PhpJsonDataType::generateCode()` — serialización de DataTypes
-    - Para cada DataType, generar en el Writer un método estático `write{NombreDataType}_DT($obj)` que crea un array JSON con todos los atributos del DataType
-    - Manejar DataTypes anidados (atributo cuyo tipo es otro DataType)
+  - [x] 4.5 Implementar `PhpJsonRecordType::generateCode()` — serialización de RecordTypes
+    - Para cada RecordType, generar en el Writer un método estático `write{NombreRecordType}Record($obj)` que crea un array JSON con todos los atributos del RecordType
+    - Manejar RecordTypes anidados (atributo cuyo tipo es otro RecordType)
     - _Requisitos: 4.1, 4.3_
 
   - [x] 4.6 Implementar `PhpJsonEnumType::generateCode()` — serialización de enumerados
@@ -125,7 +125,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - Para cada Atributo_Serializable, insertar en `extract{Tipo}Fields` del Reader:
       - BasicType: `$obj->setNombre($data['nombre'])`
       - EnumType: `$obj->setNombre({EnumClass}::toEnum($data['nombre']))`
-      - DataType: `$obj->setNombre(self::read{DataType}_DT($data['nombre']))`
+      - RecordType: `$obj->setNombre(self::read{RecordType}Record($data['nombre']))`
     - Manejar cardinalidades: Single (con validación estricta si es obligatorio), Optional, Array, Map
     - Añadir cada clave procesada a `$processedKeys`
     - _Requisitos: 3.1, 3.4, 3.5, 3.6, 4.2, 5.1, 5.2, 5.3, 5.4, 6.2, 6.3, 7.4, 7.5_
@@ -145,9 +145,9 @@ Este plan implementa la generación de código de serialización/deserializació
       - Para cada referencia no-containment propia, construir la clave `"eId#campo"`, buscar en el mapa del deserializer, resolver el targetEId en el EResource, y asignar via setter
     - _Requisitos: 9.5, 9.6, 13.3, 13.4_
 
-  - [x] 6.5 Implementar `PhpJsonDataType` — deserialización de DataTypes
-    - Para cada DataType, generar en el Reader un método estático `read{NombreDataType}_DT($data)` que crea una instancia via `{DataType}::create()` y asigna cada campo
-    - Manejar DataTypes anidados
+  - [x] 6.5 Implementar `PhpJsonRecordType` — deserialización de RecordTypes
+    - Para cada RecordType, generar en el Reader un método estático `read{NombreRecordType}Record($data)` que crea una instancia via `{RecordType}::create()` y asigna cada campo
+    - Manejar RecordTypes anidados
     - _Requisitos: 4.2_
 
   - [ ]* 6.6 Escribir tests unitarios para el Reader PHP generado
@@ -155,7 +155,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - Verificar resolución de referencias en segunda pasada
     - Verificar modo estricto: error con campos desconocidos, error con campos obligatorios ausentes
     - Verificar modo permisivo: campos desconocidos ignorados
-    - Verificar deserialización de DataTypes y EnumTypes
+    - Verificar deserialización de RecordTypes y EnumTypes
     - _Requisitos: 3.1, 3.2, 3.3, 3.4, 3.5, 6.2, 6.3, 9.5, 9.6, 13.3, 13.4_
 
 - [ ] 7. Checkpoint — Verificar Reader JSON PHP y round-trip
@@ -187,8 +187,8 @@ Este plan implementa la generación de código de serialización/deserializació
     - Usar convenciones C++ (shared_ptr, const ref, etc.)
     - _Requisitos: 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 7.1, 7.2, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 8.5 Implementar `CppJsonDataType`, `CppJsonEnumType`, `CppJsonBasicType`
-    - Generar métodos `write{DataType}_DT` / `read{DataType}_DT` para DataTypes
+  - [ ] 8.5 Implementar `CppJsonRecordType`, `CppJsonEnumType`, `CppJsonBasicType`
+    - Generar métodos `write{RecordType}Record` / `read{RecordType}Record` para RecordTypes
     - Generar serialización de enumerados usando `toString`/`toEnum`
     - Generar serialización de tipos básicos según el mapeo definido
     - _Requisitos: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_
@@ -228,8 +228,8 @@ Este plan implementa la generación de código de serialización/deserializació
     - Usar convenciones Ada (Access types, tagged types, etc.)
     - _Requisitos: 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 7.1, 7.2, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 10.5 Implementar `AdaJsonDataType`, `AdaJsonEnumType`, `AdaJsonBasicType`
-    - Generar funciones `Write_{DataType}_DT` / `Read_{DataType}_DT` para DataTypes
+  - [ ] 10.5 Implementar `AdaJsonRecordType`, `AdaJsonEnumType`, `AdaJsonBasicType`
+    - Generar funciones `Write_{RecordType}Record` / `Read_{RecordType}Record` para RecordTypes
     - Generar serialización de enumerados usando `To_String`/`To_Enum`
     - Generar serialización de tipos básicos según el mapeo definido
     - _Requisitos: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_

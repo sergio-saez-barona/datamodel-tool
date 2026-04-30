@@ -18,7 +18,7 @@ class MapCardinality extends ElementCardinality
     // usedIndex : EString = ""
     private string $_usedIndex = '';
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
 

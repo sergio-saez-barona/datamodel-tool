@@ -18,7 +18,7 @@ class EElementReference extends ENamedElement
     // packageAlias : EString
     private string $_packageAlias = '';
 
-    public function __construct()
+    protected function __construct()
     {
         parent::__construct();
     }
