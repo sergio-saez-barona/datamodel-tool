@@ -2,7 +2,7 @@
 # DEFINES
 #
 
-.PHONY : default check php html install clean distclean
+.PHONY : default check php html install distclean
 
 # GRAMMAR
 
