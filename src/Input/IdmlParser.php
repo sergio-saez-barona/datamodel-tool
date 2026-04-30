@@ -189,7 +189,6 @@ class IdmlParser extends Parser
 
         if ($this->getCurrentPackage()->isTransient()) {
             $classType->setTransient(true);
-            echo "Class: {$classType->getName()} Package: {$this->getCurrentPackage()->getName()}\n";
         }
 
         if (is_null($classType->getSuperType()) && !$classType->isTransient()) {
@@ -208,11 +207,19 @@ class IdmlParser extends Parser
         if ($this->getCurrentPackage()->isTransient()) {
             $attribute->setTransient(true);
         }
+
+        if ($attribute->isDerived()) {
+            $attribute->setTransient(true);
+        }
     }
 
     protected function endRuleReferenceDef(EReference $reference): void
     {
         if ($this->getCurrentPackage()->isTransient()) {
+            $reference->setTransient(true);
+        }
+
+        if ($reference->isDerived()) {
             $reference->setTransient(true);
         }
     }

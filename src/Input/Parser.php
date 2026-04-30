@@ -1286,7 +1286,7 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
     /*
      * @rule:
      * reference_flags ::=
-     *     "is" ( visibility_kind=visibility_kind [ structural_element_options ]
+     *     "is" ( visibility=visibility_kind [ structural_element_options ]
      *            | structural_element_options
      *            | resolution_kind=reference_resolution_kind ) .
      */
@@ -1304,8 +1304,8 @@ abstract class Parser extends \ItiCps\Input\Parser\ParserBase
                 case Keywords::K_PUBLIC:
                 case Keywords::K_PROTECTED:
                 case Keywords::K_PRIVATE:
-                    $_visibilityKind = $this->parseVisibilityKind();
-                    $_eReference->setVisibilityKind($_visibilityKind);
+                    $_visibility = $this->parseVisibilityKind();
+                    $_eReference->setVisibility($_visibility);
 
                     if ($stream->test(Token::IDENT, [Keywords::K_TRANSIENT, Keywords::K_DERIVED, Keywords::K_READONLY, Keywords::K_WRITEONLY])) {
                         $this->parseStructuralElementOptions($_eReference);
