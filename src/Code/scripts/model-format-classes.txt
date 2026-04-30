@@ -1,0 +1,9 @@
+EAttribute
+EBasicType
+EClassType
+EDataType
+EEnumType
+EPackage
+EParameter
+EReference
+ESpecification

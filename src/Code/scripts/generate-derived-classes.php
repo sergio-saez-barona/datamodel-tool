@@ -8,6 +8,7 @@ $factory = file_get_contents(__DIR__ . '/LangFactory.php');
 exec("rm -rf " . __DIR__ . "/Code");
 mkdir(__DIR__ . "/Code");
 
+echo "Reading {$input_file} ...\n";
 $types_l = file($input_file, FILE_IGNORE_NEW_LINES);
 
 sort($types_l);
