@@ -95,6 +95,11 @@ return [
 
         "lang.ada" => \ItiCps\Idmt\Output\AdaGenerator::class,
         "factory.ada" => \ItiCps\Idmt\Code\Ada\AdaCodeFactory::class,
+
+        // Serialization factories (JSON)
+        "serializer.php.json" => \ItiCps\Idmt\Code\Php\Json\PhpJsonCodeFactory::class,
+        "serializer.c++.json" => \ItiCps\Idmt\Code\Cpp\Json\CppJsonCodeFactory::class,
+        "serializer.ada.json" => \ItiCps\Idmt\Code\Ada\Json\AdaJsonCodeFactory::class,
     ],
 
     /**

@@ -9,25 +9,25 @@ fi
 SRC=$1
 DST=$2
 
-# Remove backup copy
-test -d "${SRC}"/old && rm -rf "${SRC}"/old
+OLD=${DST}-old
 
-test -d "${DST}" && mv "${DST}" "${SRC}"/old
+# Remove backup copy
+test -d "${OLD}" && rm -rf "${OLD}"
+
+test -d "${DST}" && mv "${DST}" "${OLD}"
 
 # Copy files
 mkdir ${DST}
-cp -vb $(find ${SRC}/src -name "*.php") ${DST}/
+cp -vb $(find ${SRC} -name "*.php" | grep -v "Operations.php") ${DST}/
 
 # Check for operations
-for f in $(find "${SRC}"/src -name "*.php")
+for f in $(find "${SRC}" -name "*Operations.php")
 do
-  i=${f#"${SRC}"/src/}
-  p="${i%.php}"
-  b=$(basename $p)
-  if [ -f "${SRC}"/old/${b}Operations.php ] ; then
-    mv -v "${SRC}"/old/${b}Operations.php "${DST}"/${b}Operations.php
-  elif [ -f "${SRC}"/templates/${p}Operations.php ] ; then
-    mv -v "${SRC}"/templates/${p}Operations.php "${DST}"/${b}Operations.php
+  b=$(basename $f)
+  if [ -f "${OLD}"/${b} ] ; then
+    mv -v "${OLD}"/${b} "${DST}"/${b}
+  else
+    mv -v $f "${DST}"/${b}
   fi
 done
 

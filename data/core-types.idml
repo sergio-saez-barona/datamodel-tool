@@ -121,12 +121,12 @@ package ECore is transient {
         referenceValue : EString;
     }
 
-    class ArrayReference extends PendingReference {
-        referenceArrayValues : EString [];
+    class ArrayReferences extends PendingReference {
+        arrayReferenceValues : EString [];
     }
 
-    class MapReference extends PendingReference {
-        referenceMapValues : EString {};
+    class MapReferences extends PendingReference {
+        mapReferenceValues : EString {};
     }
 
     class EDeserializer is abstract {
@@ -137,10 +137,14 @@ package ECore is transient {
 
         resolveReference(eId : EString, strict : EBoolean) -> EClass ?;
 
-        addSinglePendingReference (key : EString, eId : EString);
-        addArrayPendingReference (key : EString, eId : EString);
-        addMapPendingReference (key : EString, index: EString, eId : EString);
-        findPendingReference (key : EString) -> PendingReference ?;
+        addSingleReference (key : EString, eId : EString);
+        getSingleReference (key : EString, strict : EBoolean) -> SingleReference ?;
+
+        addArrayReference (key : EString, eId : EString);
+        getArrayReferences (key : EString, strict : EBoolean) -> ArrayReferences ?;
+
+        addMapReference (key : EString, index: EString, eId : EString);
+        getMapReferences (key : EString, strict : EBoolean) -> MapReferences ?;
 
         read (inputString : EString, strict : EBoolean) -> EClass is abstract;
         resolveReferences(obj -> EClass) is abstract;

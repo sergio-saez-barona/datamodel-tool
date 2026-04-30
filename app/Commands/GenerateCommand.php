@@ -44,6 +44,12 @@ class GenerateCommand extends BaseCommand
         $outputDir->setRequired(true);
         $this->getOptionList()->addOption($outputDir);
 
+        // Serialization format option
+        $serialize = new \ItiCps\Console\Value("serialize", "s", false);
+        $serialize->setLabel("format");
+        $serialize->setDescription("Generate serialization code for the specified format (e.g., json) instead of model code");
+        $this->getOptionList()->addOption($serialize);
+
         $this->loadOptions(Config::get("console.defs"));
     }
 
@@ -67,6 +73,8 @@ class GenerateCommand extends BaseCommand
         $lang = $this->getLang();
         Log::info("Selected language: {$lang}");
 
+        $serializeFormat = $this->config->get("serialize", "");
+
         /** @var Directory $root */
         if (is_null($this->root)) {
             $this->root = CodeFactory::create("directory", $this->config->get("outputdir"));
@@ -79,7 +87,20 @@ class GenerateCommand extends BaseCommand
         $codeGenerator->initOutputDirectory($root, $rootDirectory);
 
         $modelFactory = app("parser")->getModelFactory();
-        app()->resolve("factory.{$lang}")->updateFactory($modelFactory);
+
+        // Select the appropriate CodeFactory based on --serialize option
+        if (!empty($serializeFormat)) {
+            $serializerKey = "serializer.{$lang}.{$serializeFormat}";
+            Log::info("Serialization format: {$serializeFormat} (factory: {$serializerKey})");
+
+            try {
+                app()->resolve($serializerKey)->updateFactory($modelFactory);
+            } catch (Exception $e) {
+                Log::critical("No serializer registered for '{$serializerKey}'. Check config/app.php classes section.");
+            }
+        } else {
+            app()->resolve("factory.{$lang}")->updateFactory($modelFactory);
+        }
 
         foreach ($this->getActualArguments() as $inputFile) {
             $baseName = basename($inputFile);

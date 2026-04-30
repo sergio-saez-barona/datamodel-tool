@@ -32,6 +32,11 @@ php: clean-php
 	@echo "\n### Generating PHP code ...\n"
 	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o . ${FILES}
 
+php-json: php
+	@echo "\n### Generating PHP JSON code ...\n"
+	@${IDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o . ${FILES}
+
+
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
 	@rm -rf ${PHP-OUT} || true
@@ -59,7 +64,7 @@ clean-cpp:
 .PHONY : ada clean-ada
 
 ADA-OUT = ada
-ADA_FLAGS = --no-split-packages
+ADA_FLAGS = # --no-split-packages
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
