@@ -38,6 +38,8 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
         if (! $cardinality instanceof SingleCardinality) {
             // array or map
             $typeStr = "array";
+        } elseif (!$cardinality->isRequired()) {
+            $typeStr = "?$typeStr";
         }
 
         // Use as Parameter

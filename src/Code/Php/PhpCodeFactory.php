@@ -32,7 +32,6 @@ class PhpCodeFactory
         ModelObject::EReferenceValue => \ItiCps\Idmt\Code\Php\PhpReferenceValue::class,
         ModelObject::ESpecification => \ItiCps\Idmt\Code\Php\PhpSpecification::class,
         ModelObject::ETypeExpressionValue => \ItiCps\Idmt\Code\Php\PhpTypeExpressionValue::class,
-        ModelObject::ETypeReference => \ItiCps\Idmt\Code\Php\PhpTypeReference::class
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

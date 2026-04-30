@@ -4,6 +4,7 @@ namespace ItiCps\Idmt\Code\Php;
 
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Php\PhpClass;
+use ItiCps\Code\Php\PhpMatch;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Code\Php\PhpTrait;
 use ItiCps\Idmt\Contracts\CodeClassifierInterface;
@@ -31,7 +32,9 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
         $this->generateConstructor();
 
-        $this->generateCleanup();
+        if (!$this->isSingleton()) {
+            $this->generateCleanup();
+        }
 
         $this->generateInitializationCode();
 
@@ -52,6 +55,11 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         /** @var PhpOperation $operation */
         foreach ($this->getOperations() as $operation) {
             $operation->generateCode();
+        }
+
+        // Add factory creation method if serializable and not abstract
+        if ($this->isSerializable() && !$this->isAbstract()) {
+            $this->generateFactoryCode();
         }
     }
 
@@ -101,6 +109,14 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
     private function generateConstructor(): void
     {
         $methods = CodeView::at("class.methods");
+        $className = PhpHelper::getClassName($this);
+
+        // Singleton: add static instance member
+        if ($this->isSingleton()) {
+            $members = CodeView::at("class.members");
+            $members->addString("private static ?{$className} \$_instance = null;");
+            $members->addEmptyLine();
+        }
 
         // Class constructor
         /** @var PhpMethod $methodCode */
@@ -120,7 +136,11 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
                 $methodCode->addSentence("parent::__construct(\${$paramName})");
             }
         } else {
-            $methodCode->setVisibility(($this->isAbstract()) ? "protected" : "public");
+            if ($this->isSingleton()) {
+                $methodCode->setVisibility("private");
+            } else {
+                $methodCode->setVisibility("protected");
+            }
             if ($this->getSuperType()) {
                 $methodCode->addSentence("parent::__construct()");
             }
@@ -136,9 +156,23 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
 
         CodeView::link($initCode, "init-code");
 
-        // Factory method
-        if (!$this->isAbstract()) {
-            $className = PhpHelper::getClassName($this);
+        // Singleton: getInstance() replaces create()
+        if ($this->isSingleton()) {
+            /** @var PhpMethod $getInstanceMethod */
+            $getInstanceMethod = $methods->addMethod("getInstance");
+            $getInstanceMethod->setVisibility("public");
+            $getInstanceMethod->setStatic(true);
+            $getInstanceMethod->setReturn($className);
+
+            $ifCode = $getInstanceMethod->addIf("self::\$_instance === null");
+            if ($this->isSerializable()) {
+                $ifCode->addSentence("self::\$_instance = new {$className}(self::" . Std::EType . ")");
+            } else {
+                $ifCode->addSentence("self::\$_instance = new {$className}()");
+            }
+            $getInstanceMethod->addSentence("return self::\$_instance");
+        } elseif (!$this->isAbstract()) {
+            // Factory method (create) — only for non-singleton, non-abstract
             /** @var PhpMethod $methodCode */
             $methodCode = $methods->addMethod("create");
             $methodCode->setVisibility("public");
@@ -325,6 +359,22 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             return "[]";
         } else {
             return "null";
+        }
+    }
+
+    /**
+     * Adds this ClassType's creation arm to the package Factory match.
+     * Only called if the type is serializable and not abstract.
+     */
+    private function generateFactoryCode(): void
+    {
+        $typeName = PhpHelper::getClassName($this);
+
+        // Add arm to the match in the Factory's create() method
+        /** @var PhpMatch $matchCode */
+        $matchCode = CodeView::getPlace("factory-match", true);
+        if ($matchCode !== null) {
+            $matchCode->addMatchArm("'{$typeName}'", "{$typeName}::create()");
         }
     }
 

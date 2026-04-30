@@ -8,6 +8,7 @@ use ItiCps\Idmt\Contracts\CodeClassifierInterface;
 use ItiCps\Idmt\Facades\CodeView;
 use ItiCps\Idmt\Model\AttributeExpressionKind;
 use ItiCps\Idmt\Model\CardinalityKind;
+use ItiCps\Idmt\Model\ClassifierKind;
 use ItiCps\Idmt\Model\EAttribute;
 use ItiCps\Idmt\Model\EAttributeInit;
 use ItiCps\Idmt\Model\EClassType;
@@ -16,6 +17,7 @@ use ItiCps\Idmt\Model\ElementCardinality;
 use ItiCps\Idmt\Model\EReference;
 use ItiCps\Idmt\Model\MapCardinality;
 use ItiCps\Idmt\Model\Permission;
+use ItiCps\Idmt\Model\SingleCardinality;
 use ItiCps\Idmt\Model\TypeUsage;
 
 trait PhpStructuralElementTrait
@@ -138,6 +140,11 @@ trait PhpStructuralElementTrait
 
             // Add @return Type[] for collection getters
             if ($operation == "get" && $cardinalityKind != CardinalityKind::Single) {
+                if ($this->getType()->getClassifier()->getKind() == ClassifierKind::BasicType) {
+                    /** @var PhpBasicType $basicType */
+                    $basicType = $this->getType()->getClassifier();
+                    $typeName = $basicType->getTypeString(SingleCardinality::create(), TypeUsage::Return);
+                }
                 $comment->addLine("@return {$typeName}[]");
             }
         }
