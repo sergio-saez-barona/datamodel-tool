@@ -15,7 +15,7 @@ namespace ECore;
  */
 abstract class ESerializer
 {
-    // writers => serializer : EWriter { prefix } is transient
+    // writers => EWriter { prefix } is transient
     private array $_writers = [];
 
     protected function __construct()
@@ -28,7 +28,7 @@ abstract class ESerializer
      */
     public function cleanup(): void
     {
-        // Cleanup writers => serializer : EWriter { prefix } is transient
+        // Cleanup writers => EWriter { prefix } is transient
         foreach ($this->_writers as $element) {
             $element->cleanup();
         }
@@ -64,7 +64,6 @@ abstract class ESerializer
     {
         $_key = ($_key === '') ? $eWriter->getPrefix() : $_key;
         $this->_writers[$_key] = $eWriter;
-        $eWriter->setSerializer($this);
     }
 
     /**
@@ -73,7 +72,6 @@ abstract class ESerializer
     public final function removeFromWriters(string $_key): void
     {
         if (array_key_exists($_key, $this->_writers)) {
-            $this->_writers[$_key]->unsetSerializer();
             unset($this->_writers[$_key]);
         }
     }
@@ -91,9 +89,6 @@ abstract class ESerializer
      */
     public final function unsetWriters(): void
     {
-        foreach ($this->_writers as $_element) {
-            $_element->unsetSerializer();
-        }
         $this->_writers = [];
     }
 

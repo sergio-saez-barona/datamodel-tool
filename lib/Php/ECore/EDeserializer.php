@@ -21,7 +21,7 @@ abstract class EDeserializer
     private array $_pendingRefs = [];
     // registry -> EFactoryRegistry is transient
     private ?EFactoryRegistry $_registry = null;
-    // readers => deserializer : EReader { prefix } is transient
+    // readers => EReader { prefix } is transient
     private array $_readers = [];
 
     protected function __construct()
@@ -40,7 +40,7 @@ abstract class EDeserializer
         }
         $this->_pendingRefs = [];
 
-        // Cleanup readers => deserializer : EReader { prefix } is transient
+        // Cleanup readers => EReader { prefix } is transient
         foreach ($this->_readers as $element) {
             $element->cleanup();
         }
@@ -158,7 +158,6 @@ abstract class EDeserializer
     {
         $_key = ($_key === '') ? $eReader->getPrefix() : $_key;
         $this->_readers[$_key] = $eReader;
-        $eReader->setDeserializer($this);
     }
 
     /**
@@ -167,7 +166,6 @@ abstract class EDeserializer
     public final function removeFromReaders(string $_key): void
     {
         if (array_key_exists($_key, $this->_readers)) {
-            $this->_readers[$_key]->unsetDeserializer();
             unset($this->_readers[$_key]);
         }
     }
@@ -185,9 +183,6 @@ abstract class EDeserializer
      */
     public final function unsetReaders(): void
     {
-        foreach ($this->_readers as $_element) {
-            $_element->unsetDeserializer();
-        }
         $this->_readers = [];
     }
 

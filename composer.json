@@ -23,7 +23,8 @@
   "autoload": {
     "psr-4": {
       "App\\": "app",
-      "ItiCps\\Idmt\\": "src"
+      "ItiCps\\Idmt\\": "src",
+      "ECore\\" : "lib/Php/ECore"
     }
   },
   "minimum-stability": "dev",

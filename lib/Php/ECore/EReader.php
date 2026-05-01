@@ -17,21 +17,9 @@ abstract class EReader
 {
     // prefix : EString is transient
     private string $_prefix = '';
-    // deserializer -> readers : EDeserializer is transient
-    private ?EDeserializer $_deserializer = null;
 
     protected function __construct()
     {
-    }
-
-    /**
-     * Remove internal references recursively
-     * Objects are useless after this method has been invoked
-     */
-    public function cleanup(): void
-    {
-        // Release normal references
-        $this->_deserializer = null;
     }
 
     /**
@@ -56,30 +44,6 @@ abstract class EReader
     public final function unsetPrefix(): void
     {
         $this->_prefix = '';
-    }
-
-    /**
-     * Returns reference #_deserializer
-     */
-    public final function getDeserializer(): EDeserializer
-    {
-        return $this->_deserializer;
-    }
-
-    /**
-     * Sets reference #_deserializer
-     */
-    public final function setDeserializer(EDeserializer $deserializer): void
-    {
-        $this->_deserializer = $deserializer;
-    }
-
-    /**
-     * Unsets reference #_deserializer
-     */
-    public final function unsetDeserializer(): void
-    {
-        $this->_deserializer = null;
     }
 
 }

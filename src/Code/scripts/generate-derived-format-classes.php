@@ -11,7 +11,7 @@ if (count($argv) < 2) {
 }
 
 $LANG = ucfirst($argv[1]);
-$FORMAT = "Json"; 
+$FORMAT = "JSON"; 
 echo "Language: $LANG\n";
 echo "Format: $FORMAT\n";
 

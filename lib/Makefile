@@ -39,17 +39,17 @@ default: php
 
 .PHONY : php install-php clean-php clean-target-php all-php
 
-PHP-OUT = Code/php
+PHP-OUT = auto/php
 PHP-TARGET = Php/ECore
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o Code ${FILES}
+	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@${ROOTDIR}/scripts/install_php.sh ${PHP-OUT}/ECore/ ${PHP-TARGET}
+	@${ROOTDIR}/scripts/merge_php.sh ${PHP-OUT}/ECore/ ${PHP-TARGET}
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
@@ -67,11 +67,11 @@ all-php: php clean-target-php install-php
 
 .PHONY : cpp clean-cpp
 
-CPP-OUT = Code/cpp
+CPP-OUT = auto/cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o Code ${FILES}
+	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -84,11 +84,11 @@ clean-cpp:
 
 .PHONY : ada clean-ada
 
-ADA-OUT = Code/ada
+ADA-OUT = auto/ada
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
-	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o Code ${FILES}
+	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
 
 clean-ada:
 	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true

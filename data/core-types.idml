@@ -99,16 +99,14 @@ package ECore is transient {
 
     class EWriter is abstract {
         prefix : EString;
-        serializer -> writers : ESerializer;
     }
 
     class EReader is abstract {
         prefix : EString;
-        deserializer -> readers : EDeserializer;
     }
 
     class ESerializer is abstract {
-        writers => serializer : EWriter { prefix };
+        writers => EWriter { prefix };
 
         write (obj -> EClass) : EString is abstract;
     }
@@ -133,7 +131,7 @@ package ECore is transient {
         pendingRefs => PendingReference { referenceKey } is private;
         registry -> EFactoryRegistry;
 
-        readers => deserializer : EReader { prefix };
+        readers => EReader { prefix };
 
         resolveReference(eId : EString, strict : EBoolean) -> EClass ?;
 
@@ -162,26 +160,24 @@ package ECore is transient {
         in "php" as "array";
     }
 
-    class JsonWriter extends EWriter {
-        jsonSerializer -> JsonSerializer refines serializer;
+    class JSONWriter extends EWriter {
         writeObject (obj -> EClass) : EJSONOutput;
     }
 
-    class JsonReader extends EReader {
-        jsonDeserializer -> JsonDeserializer refines deserializer;
-        readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass;
+    class JSONReader extends EReader {
+        readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass;
     }
 
-    class JsonSerializer extends ESerializer is singleton {
+    class JSONSerializer extends ESerializer is singleton {
 
         write (obj -> EClass) : EString;
         writeObject (obj -> EClass) : EJSONOutput;
     }
 
-    class JsonDeserializer extends EDeserializer is singleton {
+    class JSONDeserializer extends EDeserializer is singleton {
 
         read (inputString : EString, strict : EBoolean) -> EClass;
-        readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass;
+        readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass;
         resolveReferences(obj -> EClass);
     }
 

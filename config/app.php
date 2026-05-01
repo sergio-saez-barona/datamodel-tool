@@ -97,9 +97,9 @@ return [
         "factory.ada" => \ItiCps\Idmt\Code\Ada\AdaCodeFactory::class,
 
         // Serialization factories (JSON)
-        "serializer.php.json" => \ItiCps\Idmt\Code\Php\Json\PhpJsonCodeFactory::class,
-        "serializer.c++.json" => \ItiCps\Idmt\Code\Cpp\Json\CppJsonCodeFactory::class,
-        "serializer.ada.json" => \ItiCps\Idmt\Code\Ada\Json\AdaJsonCodeFactory::class,
+        "serializer.php.json" => \ItiCps\Idmt\Code\Php\JSON\PhpJSONCodeFactory::class,
+        "serializer.c++.json" => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONCodeFactory::class,
+        "serializer.ada.json" => \ItiCps\Idmt\Code\Ada\JSON\AdaJSONCodeFactory::class,
     ],
 
     /**

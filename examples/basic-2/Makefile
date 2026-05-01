@@ -26,15 +26,15 @@ default: php
 
 .PHONY : php clean-php
 
-PHP-OUT = php
+PHP-OUT = auto/php
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o . ${FILES}
+	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 php-json: php
 	@echo "\n### Generating PHP JSON code ...\n"
-	@${IDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o . ${FILES}
+	@${IDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 
 clean-php:
@@ -47,11 +47,11 @@ clean-php:
 
 .PHONY : cpp clean-cpp
 
-CPP-OUT = cpp
+CPP-OUT = auto/cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o . ${FILES}
+	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -63,12 +63,12 @@ clean-cpp:
 
 .PHONY : ada clean-ada
 
-ADA-OUT = ada
+ADA-OUT = auto/ada
 ADA_FLAGS = # --no-split-packages
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
-	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o . ${FILES}
+	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
 
 clean-ada:
 	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true

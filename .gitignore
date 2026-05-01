@@ -6,3 +6,9 @@ composer.lock
 **/auto/
 **/vendor/
 **/tmp/
+*.tgz
+*.tar.gz
+*.zip
+*.log
+*.cache
+*.bak

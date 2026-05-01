@@ -12,7 +12,7 @@ namespace ECore;
 class ECoreJSONWriter
 {
     public static function insertEClassFields(
-        EClass $obj, array &$json, JsonSerializer $serializer): void
+        EClass $obj, array &$json, JSONSerializer $serializer): void
     {
         $json['eType'] = $obj->getEType();
         $json['eId'] = $obj->getEId();
@@ -150,31 +150,31 @@ class ECoreJSONWriter
         $json[$field] = $reference;
     }
 
-    public static function addEObject(array & $json, EClass $object, JsonSerializer $serializer): void
+    public static function addEObject(array & $json, EClass $object, JSONSerializer $serializer): void
     {
-        $objectJson = $object !== null ? $serializer->writeObject($object) : null;
+        $objectJSON = $object !== null ? $serializer->writeObject($object) : null;
 
-        $json[] = $objectJson;
+        $json[] = $objectJSON;
     }
 
-    public static function putEObject(array & $json, string $field, EClass $object, JsonSerializer $serializer): void
+    public static function putEObject(array & $json, string $field, EClass $object, JSONSerializer $serializer): void
     {
-        $objectJson = $object !== null ? $serializer->writeObject($object) : null;
+        $objectJSON = $object !== null ? $serializer->writeObject($object) : null;
 
-        $json[$field] = $objectJson;
+        $json[$field] = $objectJSON;
     }
 
-    public static function putJsonArray(array & $json, string $field, array $value): void
+    public static function putJSONArray(array & $json, string $field, array $value): void
     {
         $json[$field] = $value;
     }
 
-    public static function addJsonObject(array & $json, array $value): void
+    public static function addJSONObject(array & $json, array $value): void
     {
         $json[] = $value;
     }
 
-    public static function putJsonObject(array & $json, string $field, array $value): void
+    public static function putJSONObject(array & $json, string $field, array $value): void
     {
         $json[$field] = $value;
     }

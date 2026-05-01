@@ -17,21 +17,9 @@ abstract class EWriter
 {
     // prefix : EString is transient
     private string $_prefix = '';
-    // serializer -> writers : ESerializer is transient
-    private ?ESerializer $_serializer = null;
 
     protected function __construct()
     {
-    }
-
-    /**
-     * Remove internal references recursively
-     * Objects are useless after this method has been invoked
-     */
-    public function cleanup(): void
-    {
-        // Release normal references
-        $this->_serializer = null;
     }
 
     /**
@@ -56,30 +44,6 @@ abstract class EWriter
     public final function unsetPrefix(): void
     {
         $this->_prefix = '';
-    }
-
-    /**
-     * Returns reference #_serializer
-     */
-    public final function getSerializer(): ESerializer
-    {
-        return $this->_serializer;
-    }
-
-    /**
-     * Sets reference #_serializer
-     */
-    public final function setSerializer(ESerializer $serializer): void
-    {
-        $this->_serializer = $serializer;
-    }
-
-    /**
-     * Unsets reference #_serializer
-     */
-    public final function unsetSerializer(): void
-    {
-        $this->_serializer = null;
     }
 
 }
