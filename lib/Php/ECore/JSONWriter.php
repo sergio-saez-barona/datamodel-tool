@@ -15,8 +15,6 @@ namespace ECore;
  */
 class JSONWriter extends EWriter
 {
-    use JSONWriterOperations;
-
 
     protected function __construct()
     {
@@ -28,6 +26,7 @@ class JSONWriter extends EWriter
         return new JSONWriter();
     }
 
-
+    // writeObject (obj -> EClass, serializer -> JSONSerializer) : EJSONOutput is abstract
+    abstract public function writeObject(EClass $obj, JSONSerializer $serializer): array;
 }
 

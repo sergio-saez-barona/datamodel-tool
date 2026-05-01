@@ -15,20 +15,43 @@ trait JSONDeserializerOperations
     // read (inputString : EString, strict : EBoolean) -> EClass
     public function read(string $inputString, bool $strict): EClass
     {
-        // TODO: To be implemented
+        $data = json_decode($inputString, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \RuntimeException("Invalid JSON input: " . json_last_error_msg());
+        }
+
+        // First pass: create objects without resolving references
+        $obj = $this->readObject($data, $strict);
+        // Second pass: resolve references
+        $this->resolveObjectReferences($obj);
+
+        return $obj;
     }
 
     // readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass
     public function readObject(array $inputJSON, bool $strict): EClass
     {
-        // TODO: To be implemented
+        list($ePackage, $typeName) = explode('/', $obj->getEType());
+        $reader = $this->findInReaders($ePackage);
+        if (!$reader) {
+            throw new \Exception("No JSON reader found for package '$ePackage'");
+        }
+
+        $obj = $reader->readObject($inputJSON, $this, $strict);
+
+        return $obj;
     }
 
-    // resolveReferences (obj -> EClass)
-    public function resolveReferences(EClass $obj): void
+    // resolveObjectReferences (obj -> EClass)
+    public function resolveObjectReferences(EClass $obj): void
     {
-        // TODO: To be implemented
-    }
+        list($ePackage, $typeName) = explode('/', $obj->getEType());
+        $reader = $this->findInReaders($ePackage);
+        if (!$reader) {
+            throw new \Exception("No JSON reader found for package '$ePackage'");
+        }
 
+        $reader->resolveObjectReferences($obj, EFactoryRegistry::getInstance()->getEResource(), $this);
+    }
 }
 

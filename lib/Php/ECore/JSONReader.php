@@ -15,8 +15,6 @@ namespace ECore;
  */
 class JSONReader extends EReader
 {
-    use JSONReaderOperations;
-
 
     protected function __construct()
     {
@@ -28,6 +26,7 @@ class JSONReader extends EReader
         return new JSONReader();
     }
 
-
+    // readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract
+    abstract public function readObject(array $data, JSONDeserializer $deserializer, bool $strict): EClass;
 }
 

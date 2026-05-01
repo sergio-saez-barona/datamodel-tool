@@ -53,13 +53,9 @@ install-php:
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
-	@rm -rf ${PHP-OUT} php-old || true
+	@rm -rf ${PHP-OUT} || true
 
-clean-target-php:
-	@echo "\n### Cleaning previous PHP code ...\n"
-	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | xargs rm -f
-
-all-php: php clean-target-php install-php
+all-php: php install-php
 
 ########################################
 # C++
@@ -99,7 +95,9 @@ clean-ada:
 # COMMON
 ########################################
 
-distclean: clean-php clean-cpp clean-ada
+distclean: 
+	@echo "\n### Cleaning all generated code ...\n"
+	@rm -rf auto || true
 
 install: install-php
 

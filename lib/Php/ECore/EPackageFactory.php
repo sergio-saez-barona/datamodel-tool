@@ -46,7 +46,7 @@ abstract class EPackageFactory
         $this->_prefix = '';
     }
 
-    // create (typeName : EString, eId : EString, eResource -> EResource) -> EClass is abstract
-    abstract public function create(string $typeName, string $eId, EResource $eResource): EClass;
+    // create (typeName : EString, eId : EString) -> EClass is abstract
+    abstract public function create(string $typeName, string $eId): EClass;
 }
 

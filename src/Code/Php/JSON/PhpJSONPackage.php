@@ -91,10 +91,10 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
         $writeObject = $classCode->at("methods.public")->addMethod("writeObject");
         $writeObject->setVisibility("public");
         $writeObject->addParameter("obj", "EClass");
+        $writeObject->addParameter("serializer", "JSONSerializer");
         $writeObject->setReturn("array");
 
         $writeObject->addSentence("\$json = []");
-        $writeObject->addSentence("\$serializer = JSONSerializer::getInstance()");
         $writeObject->addSentence("ECoreJSONWriter::insertEClassFields(\$obj, \$json, \$serializer)");
 
         /** @var PhpMatch $matchCode */
@@ -159,11 +159,11 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
         $readObject = $classCode->at("methods.public")->addMethod("readObject");
         $readObject->setVisibility("public");
         $readObject->addParameter("data", "array");
+        $readObject->addParameter("deserializer", "JSONDeserializer");
         $readObject->addParameter("strict", "bool", "false");
         $readObject->setReturn("EClass");
 
         $readObject->addSentence("\$processedKeys = []");
-        $readObject->addSentence("\$deserializer = JSONDeserializer::getInstance()");
         $readObject->addSentence("\$obj = ECoreJSONReader::createEObject(\$data, \$processedKeys)");
 
         /** @var PhpMatch $readMatchCode */
@@ -184,8 +184,7 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
         $resolveRefs->setVisibility("public");
         $resolveRefs->addParameter("obj", "EClass");
         $resolveRefs->addParameter("eResource", "EResource");
-
-        $resolveRefs->addSentence("\$deserializer = \$this->getDeserializer()");
+        $resolveRefs->addParameter("deserializer", "JSONDeserializer");
 
         /** @var PhpMatch $resolveMatchCode */
         $resolveMatchCode = $resolveRefs->addMatch('$obj->getEType()');

@@ -15,13 +15,21 @@ trait JSONSerializerOperations
     // write (obj -> EClass) : EString
     public function write(EClass $obj): string
     {
-        // TODO: To be implemented
+        $data = $this->writeObject($obj);
+        $json = json_encode($data, JSON_PRETTY_PRINT);
+        return $json;
     }
 
     // writeObject (obj -> EClass) : EJSONOutput
     public function writeObject(EClass $obj): array
     {
-        // TODO: To be implemented
+        list($ePackage, $typeName) = explode('/', $obj->getEType());
+        $writer = $this->findInWriters($ePackage);
+        if (!$writer) {
+            throw new \Exception("No JSON writer found for package '$ePackage'");
+        }
+
+        return $writer->writeObject($obj, $this);
     }
 
 }

@@ -83,7 +83,6 @@ class PhpPackage extends EPackage implements CodeEntityInterface
         $createMethod->setVisibility("public");
         $createMethod->addParameter("typeName", "string");
         $createMethod->addParameter("eId", "string");
-        $createMethod->addParameter("eResource", "\\ECore\\EResource");
         $createMethod->setReturn("\\ECore\\EClass");
 
         /** @var PhpMatch $matchCode */
@@ -92,7 +91,6 @@ class PhpPackage extends EPackage implements CodeEntityInterface
         CodeView::link($matchCode, "factory-match");
 
         $createMethod->addSentence("\$obj->setEId(\$eId)");
-        $createMethod->addSentence("\$eResource->addToContents(\$obj)");
         $createMethod->addSentence("return \$obj");
 
         // Auto-register this factory in the EFactoryRegistry (after the class)

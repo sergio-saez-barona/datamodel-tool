@@ -87,7 +87,7 @@ package ECore is transient {
 
     class EPackageFactory is abstract {
         prefix : EString;
-        create(typeName : EString, eId: EString, eResource -> EResource) -> EClass is abstract;
+        create(typeName : EString, eId: EString) -> EClass is abstract;
     }
 
     class EFactoryRegistry is singleton {
@@ -96,6 +96,8 @@ package ECore is transient {
 
         create (eType: EString, eId: EString) -> EClass;
     }
+
+    // Serialization support
 
     class EWriter is abstract {
         prefix : EString;
@@ -109,6 +111,25 @@ package ECore is transient {
         writers => EWriter { prefix };
 
         write (obj -> EClass) : EString is abstract;
+    }
+
+    class EDeserializer is abstract {
+        readers => EReader { prefix };
+
+        pendingRefs => PendingReference { referenceKey } is private;
+
+        resolveReference(eId : EString, strict : EBoolean) -> EClass ?;
+
+        addSingleReference (key : EString, eId : EString);
+        getSingleReference (key : EString, strict : EBoolean) -> SingleReference ?;
+
+        addArrayReference (key : EString, eId : EString);
+        getArrayReferences (key : EString, strict : EBoolean) -> ArrayReferences ?;
+
+        addMapReference (key : EString, index: EString, eId : EString);
+        getMapReferences (key : EString, strict : EBoolean) -> MapReferences ?;
+
+        read (inputString : EString, strict : EBoolean) -> EClass is abstract;
     }
 
     class PendingReference is abstract {
@@ -127,27 +148,6 @@ package ECore is transient {
         mapReferenceValues : EString {};
     }
 
-    class EDeserializer is abstract {
-        pendingRefs => PendingReference { referenceKey } is private;
-        registry -> EFactoryRegistry;
-
-        readers => EReader { prefix };
-
-        resolveReference(eId : EString, strict : EBoolean) -> EClass ?;
-
-        addSingleReference (key : EString, eId : EString);
-        getSingleReference (key : EString, strict : EBoolean) -> SingleReference ?;
-
-        addArrayReference (key : EString, eId : EString);
-        getArrayReferences (key : EString, strict : EBoolean) -> ArrayReferences ?;
-
-        addMapReference (key : EString, index: EString, eId : EString);
-        getMapReferences (key : EString, strict : EBoolean) -> MapReferences ?;
-
-        read (inputString : EString, strict : EBoolean) -> EClass is abstract;
-        resolveReferences(obj -> EClass) is abstract;
-    }
-
     // JSON support
 
     type EJSONInput {
@@ -161,11 +161,11 @@ package ECore is transient {
     }
 
     class JSONWriter extends EWriter {
-        writeObject (obj -> EClass) : EJSONOutput;
+        writeObject (obj -> EClass, serializer -> JSONSerializer) : EJSONOutput is abstract;
     }
 
     class JSONReader extends EReader {
-        readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass;
+        readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract;
     }
 
     class JSONSerializer extends ESerializer is singleton {
@@ -178,7 +178,7 @@ package ECore is transient {
 
         read (inputString : EString, strict : EBoolean) -> EClass;
         readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass;
-        resolveReferences(obj -> EClass);
+        resolveObjectReferences(obj -> EClass);
     }
 
 }

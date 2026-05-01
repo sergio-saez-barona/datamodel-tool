@@ -17,12 +17,10 @@ abstract class EDeserializer
 {
     use EDeserializerOperations;
 
-    // pendingRefs => PendingReference { referenceKey } is private transient
-    private array $_pendingRefs = [];
-    // registry -> EFactoryRegistry is transient
-    private ?EFactoryRegistry $_registry = null;
     // readers => EReader { prefix } is transient
     private array $_readers = [];
+    // pendingRefs => PendingReference { referenceKey } is private transient
+    private array $_pendingRefs = [];
 
     protected function __construct()
     {
@@ -34,100 +32,18 @@ abstract class EDeserializer
      */
     public function cleanup(): void
     {
-        // Cleanup pendingRefs => PendingReference { referenceKey } is private transient
-        foreach ($this->_pendingRefs as $element) {
-            $element->cleanup();
-        }
-        $this->_pendingRefs = [];
-
         // Cleanup readers => EReader { prefix } is transient
         foreach ($this->_readers as $element) {
             $element->cleanup();
         }
         $this->_readers = [];
 
-        // Release normal references
-        $this->_registry = null;
-    }
-
-    /**
-     * Returns the map of references in #_pendingRefs
-     * @return PendingReference[]
-     */
-    private final function getPendingRefs(): array
-    {
-        return $this->_pendingRefs;
-    }
-
-    /**
-     * Finds a #PendingReference in map #_pendingRefs, null otherwise
-     */
-    private final function findInPendingRefs(string $_key): ?PendingReference
-    {
-        if (array_key_exists($_key, $this->_pendingRefs)) {
-            return $this->_pendingRefs[$_key];
-        } else {
-            return null;
+        // Cleanup pendingRefs => PendingReference { referenceKey } is private transient
+        foreach ($this->_pendingRefs as $element) {
+            $element->cleanup();
         }
-    }
-
-    /**
-     * Adds a #PendingReference to the map in #_pendingRefs
-     */
-    private final function addToPendingRefs(PendingReference $pendingReference, string $_key = ''): void
-    {
-        $_key = ($_key === '') ? $pendingReference->getReferenceKey() : $_key;
-        $this->_pendingRefs[$_key] = $pendingReference;
-    }
-
-    /**
-     * Removes a #PendingReference from the map in #_pendingRefs
-     */
-    private final function removeFromPendingRefs(string $_key): void
-    {
-        if (array_key_exists($_key, $this->_pendingRefs)) {
-            unset($this->_pendingRefs[$_key]);
-        }
-    }
-
-    /**
-     * Deletes a #PendingReference from the map in #_pendingRefs
-     */
-    private final function deleteFromPendingRefs(PendingReference $pendingReference): void
-    {
-        $this->removeFromPendingRefs($pendingReference->getReferenceKey());
-    }
-
-    /**
-     * Clears the map of references in #_pendingRefs
-     */
-    private final function unsetPendingRefs(): void
-    {
         $this->_pendingRefs = [];
-    }
 
-    /**
-     * Returns reference #_registry
-     */
-    public final function getRegistry(): EFactoryRegistry
-    {
-        return $this->_registry;
-    }
-
-    /**
-     * Sets reference #_registry
-     */
-    public final function setRegistry(EFactoryRegistry $registry): void
-    {
-        $this->_registry = $registry;
-    }
-
-    /**
-     * Unsets reference #_registry
-     */
-    public final function unsetRegistry(): void
-    {
-        $this->_registry = null;
     }
 
     /**
@@ -186,10 +102,64 @@ abstract class EDeserializer
         $this->_readers = [];
     }
 
+    /**
+     * Returns the map of references in #_pendingRefs
+     * @return PendingReference[]
+     */
+    private final function getPendingRefs(): array
+    {
+        return $this->_pendingRefs;
+    }
+
+    /**
+     * Finds a #PendingReference in map #_pendingRefs, null otherwise
+     */
+    private final function findInPendingRefs(string $_key): ?PendingReference
+    {
+        if (array_key_exists($_key, $this->_pendingRefs)) {
+            return $this->_pendingRefs[$_key];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * Adds a #PendingReference to the map in #_pendingRefs
+     */
+    private final function addToPendingRefs(PendingReference $pendingReference, string $_key = ''): void
+    {
+        $_key = ($_key === '') ? $pendingReference->getReferenceKey() : $_key;
+        $this->_pendingRefs[$_key] = $pendingReference;
+    }
+
+    /**
+     * Removes a #PendingReference from the map in #_pendingRefs
+     */
+    private final function removeFromPendingRefs(string $_key): void
+    {
+        if (array_key_exists($_key, $this->_pendingRefs)) {
+            unset($this->_pendingRefs[$_key]);
+        }
+    }
+
+    /**
+     * Deletes a #PendingReference from the map in #_pendingRefs
+     */
+    private final function deleteFromPendingRefs(PendingReference $pendingReference): void
+    {
+        $this->removeFromPendingRefs($pendingReference->getReferenceKey());
+    }
+
+    /**
+     * Clears the map of references in #_pendingRefs
+     */
+    private final function unsetPendingRefs(): void
+    {
+        $this->_pendingRefs = [];
+    }
+
     // read (inputString : EString, strict : EBoolean) -> EClass is abstract
     abstract public function read(string $inputString, bool $strict): EClass;
-    // resolveReferences (obj -> EClass) is abstract
-    abstract public function resolveReferences(EClass $obj): void;
 
 }
 

@@ -11,6 +11,17 @@ namespace ECore;
 
 class ECoreJSONReader
 {
+    public static function createEObject(array $json, array & $processedKeys): EClass
+    {
+        $eType = self::getEString($json, 'eType', true);
+        $eId = self::getEString($json, 'eId', true);
+        $obj = EFactoryRegistry::create($eType, $eId);
+        $processedKeys[] = 'eType';
+        $processedKeys[] = 'eId';
+
+        return $obj;
+    }
+    
     public static function getEBoolean(array $json, string $field, bool $strict): bool
     {
         if (isset($json[$field])) {
