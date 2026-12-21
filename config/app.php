@@ -27,10 +27,9 @@ return [
 
         // List authors
         'authors' => [
-            "Sergio Sáez <ssaez@iti.es>",
-            "Cyber-Physical Real-Time Systems Group",
-            "Research and Development Department",
-            "Instituto Tecnológico de Informática"
+            "Sergio Sáez <ssaezba@upv.edu.es>",
+            "Instituto Universitario Mixto Tecnológico de Informática",
+            "Universitat Politècnica de València"
         ],
     ],
 

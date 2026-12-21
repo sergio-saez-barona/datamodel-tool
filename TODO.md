@@ -1,3 +1,39 @@
+# Pending: reverted commit `1ea29e8` (ECore-based model)
+
+Commit `1ea29e8b5d61c9682c038282d281ee70498f0f90` ("ültimas modificaciones en el
+modelo autoconstruido", 2026-12-21) was reverted by `c4ac9b9` during the migration
+to GitHub, because it left the tool unable to parse any IDML file:
+
+* The regenerated `src/Model` classes extend `Ssaezba\ParserSupport\ParserNode`
+  but expect it to be based on `\ECore\EClass` (`setEContainer()`, `eType`,
+  constructor with `$eType`). The `ParserNode` of the `ssaezba/parsersupport`
+  library is not ECore-based, so parsing fails with
+  `Call to undefined method ...\ImportSpec::setEContainer()`.
+* The ECore-based `ParserNode` generated in `data/php/.../ParserNode.php` is
+  incomplete: `semanticError()` is a `TODO` stub, and `getLocationString()` and
+  `cleanup()` are missing. `ParserBase::currentNode()` of the library calls
+  `new ParserNode()` without arguments.
+
+To be done before redoing it:
+
+[ ] Decide where ECore lives: move `lib/Php/ECore` to its own library
+    (e.g. `ssaezba/ecore`) or into `ssaezba/parsersupport`.
+[ ] Make the `ParserNode` of `ssaezba/parsersupport` ECore-based (generated from
+    `data/parser-support.idml`) keeping `getLocationString()`, `semanticError()`
+    and `cleanup()`; fix `ParserBase::currentNode()`.
+[ ] Check the impact on `grammar-gen` (its generated parsers use `ParserNode`).
+[ ] Recover the non-generated changes of the commit that are still wanted
+    (`git show 1ea29e8 -- <file>`):
+    `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
+    `data/core-types.idml`, `data/parser-support.idml`, `lib/Php/ECore/EClass.php`,
+    `lib/Php/ECore/ECoreJSONWriter.php`, `lib/Php/ECore/JSONReader.php`,
+    `lib/Php/ECore/JSONWriter.php`, `src/1-idml-ng/Makefile`,
+    `src/1-idml-ng/model.idml2` (renamed to `model.idml`),
+    `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
+    `src/Code/Php/PhpOperation.php`.
+[ ] Regenerate `src/Model` (including `ModelFactory`, `ModelJSONReader` and
+    `ModelJSONWriter`) and check that `ssb-datamodel-tool php|c++|ada` still work.
+
 
 # PHP code generation
 

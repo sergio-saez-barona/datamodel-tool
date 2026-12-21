@@ -2,7 +2,9 @@
 /*
  * test
  * @file: Condole.php
- * @author: ssaez
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
 namespace App;
