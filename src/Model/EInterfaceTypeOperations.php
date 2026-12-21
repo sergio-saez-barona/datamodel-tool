@@ -55,5 +55,10 @@ trait EInterfaceTypeOperations
         return $text;
     }
 
+    // getUsedTypes () -> ETypeReference {fullName}
+    public function getUsedTypes(): array
+    {
+        // TODO: To be implemented
+    }
 }
 

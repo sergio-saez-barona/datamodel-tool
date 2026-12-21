@@ -101,7 +101,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // EType constant, if needed
         if ($this->isSerializable()) {
             $members = $classCode->at("members");
-            $members->addConst(Std::EType, $this->getEType(), false, true);
+            $members->addConst(Std::EType, $this->getClassifierEType(), false, true);
             $members->addEmptyLine();
         }
     }
@@ -127,7 +127,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             $methodCode->setVisibility("protected");
             $paramName = Std::EType;
             $methodName = "set" . ucfirst($paramName);
-            $methodCode->addParameter($paramName, "string");
+            $methodCode->addParameter($paramName, "string", "self::". Std::EType);
             if ($this->getSuperType()->getLocalName() == Std::EClass) {
                 $methodCode->addCommentLine("Parent is EClass");
                 $methodCode->addSentence("parent::__construct()");

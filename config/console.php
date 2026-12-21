@@ -10,6 +10,11 @@ return [
     ],
     'defs' => [
     ],
+    "check" => [
+        "flags" => [
+            "json" => [false, "Save the parsed IDML files in JSON format"],
+        ]
+    ],
     "php" => [
         "defs" => [
         ],

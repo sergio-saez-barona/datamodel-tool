@@ -15,19 +15,21 @@ namespace ItiCps\Idmt\Model;
  */
 class EEnumLiteral extends ENamedElement
 {
+    const eType = 'ItiCps.Idmt.Model/EEnumLiteral';
+
     // label : EString
     private string $_label = '';
     // value : EInt ?
     private ?int $_value = 0;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EEnumLiteral
     {
-        return new EEnumLiteral();
+        return new EEnumLiteral(self::eType);
     }
 
     /**

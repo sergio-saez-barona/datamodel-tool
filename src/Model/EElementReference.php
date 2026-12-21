@@ -15,17 +15,19 @@ namespace ItiCps\Idmt\Model;
  */
 class EElementReference extends ENamedElement
 {
+    const eType = 'ItiCps.Idmt.Model/EElementReference';
+
     // packageAlias : EString
     private string $_packageAlias = '';
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EElementReference
     {
-        return new EElementReference();
+        return new EElementReference(self::eType);
     }
 
     /**

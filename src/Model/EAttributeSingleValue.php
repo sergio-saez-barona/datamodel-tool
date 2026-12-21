@@ -15,10 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class EAttributeSingleValue extends EAttributeExpression
 {
+    const eType = 'ItiCps.Idmt.Model/EAttributeSingleValue';
 
-    protected function __construct()
+
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
 }

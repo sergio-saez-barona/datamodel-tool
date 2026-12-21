@@ -25,7 +25,7 @@ PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-ge
 CPP_FLAGS = # 
 ADA_FLAGS = #
 
-FILES = model.idml2
+FILES = model.idml
 
 # RULES
 
@@ -39,27 +39,28 @@ default: php
 
 .PHONY : php install-php clean-php clean-target-php all-php
 
-PHP-OUT = auto/php
+PHP-DIR = auto/php
+PHP-OUT = ${PHP-DIR}/ItiCps/Idmt/Model
 PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
 	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
+php-json: php
+	@echo "\n### Generating PHP JSON code ...\n"
+	@${IDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@${ROOTDIR}/scripts/install_php_ng.sh ${PHP-OUT} ${PHP-TARGET}
+	@${ROOTDIR}/scripts/merge_php.sh ${PHP-OUT} ${PHP-TARGET}
 
 clean-php:
-	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
-	@rm -rf ${PHP-OUT} php-old || true
+	@test -d ${PHP-DIR} && echo "\n### Cleaning PHP code ...\n" || true
+	@rm -rf ${PHP-DIR} || true
 
-clean-target-php:
-	@echo "\n### Cleaning previous PHP code ...\n"
-	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | xargs rm -f
-
-all-php: php clean-target-php install-php
+all-php: php install-php
 
 ########################################
 # C++

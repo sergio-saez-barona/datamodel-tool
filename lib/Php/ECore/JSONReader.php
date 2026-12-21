@@ -11,19 +11,14 @@
 namespace ECore;
 
 /**
- * class JSONReader extends EReader is transient
+ * class JSONReader extends EReader is transient abstract
  */
-class JSONReader extends EReader
+abstract class JSONReader extends EReader
 {
 
     protected function __construct()
     {
         parent::__construct();
-    }
-
-    public static function create(): JSONReader
-    {
-        return new JSONReader();
     }
 
     // readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract

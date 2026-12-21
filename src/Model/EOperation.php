@@ -17,6 +17,8 @@ class EOperation extends EMemberElement
 {
     use EOperationOperations;
 
+    const eType = 'ItiCps.Idmt.Model/EOperation';
+
     // abstract : EBoolean
     private bool $_abstract = false;
     // final : EBoolean
@@ -28,14 +30,14 @@ class EOperation extends EMemberElement
     // parameters => operation : EParameter { name }
     private array $_parameters = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EOperation
     {
-        return new EOperation();
+        return new EOperation(self::eType);
     }
 
     /**
@@ -178,6 +180,7 @@ class EOperation extends EMemberElement
     {
         $_key = ($_key === '') ? $eParameter->getName() : $_key;
         $this->_parameters[$_key] = $eParameter;
+        $eParameter->setEContainer($this);
         $eParameter->setOperation($this);
     }
 
@@ -187,6 +190,7 @@ class EOperation extends EMemberElement
     public final function removeFromParameters(string $_key): void
     {
         if (array_key_exists($_key, $this->_parameters)) {
+            $this->_parameters[$_key]->unsetEContainer();
             $this->_parameters[$_key]->unsetOperation();
             unset($this->_parameters[$_key]);
         }
@@ -206,6 +210,7 @@ class EOperation extends EMemberElement
     public final function unsetParameters(): void
     {
         foreach ($this->_parameters as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetOperation();
         }
         $this->_parameters = [];

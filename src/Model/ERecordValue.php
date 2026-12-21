@@ -17,12 +17,14 @@ class ERecordValue extends EAttributeSingleValue
 {
     use ERecordValueOperations;
 
+    const eType = 'ItiCps.Idmt.Model/ERecordValue';
+
     // attributeInits => EAttributeInit { name }
     private array $_attributeInits = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(AttributeExpressionKind::Record);
@@ -30,7 +32,7 @@ class ERecordValue extends EAttributeSingleValue
 
     public static function create(): ERecordValue
     {
-        return new ERecordValue();
+        return new ERecordValue(self::eType);
     }
 
     /**
@@ -77,6 +79,7 @@ class ERecordValue extends EAttributeSingleValue
     {
         $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         $this->_attributeInits[$_key] = $eAttributeInit;
+        $eAttributeInit->setEContainer($this);
     }
 
     /**
@@ -85,6 +88,7 @@ class ERecordValue extends EAttributeSingleValue
     public final function removeFromAttributeInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributeInits)) {
+            $this->_attributeInits[$_key]->unsetEContainer();
             unset($this->_attributeInits[$_key]);
         }
     }
@@ -102,6 +106,9 @@ class ERecordValue extends EAttributeSingleValue
      */
     public final function unsetAttributeInits(): void
     {
+        foreach ($this->_attributeInits as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_attributeInits = [];
     }
 

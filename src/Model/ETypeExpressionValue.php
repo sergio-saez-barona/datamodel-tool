@@ -17,12 +17,14 @@ class ETypeExpressionValue extends EAttributeInlineValue
 {
     use ETypeExpressionValueOperations;
 
+    const eType = 'ItiCps.Idmt.Model/ETypeExpressionValue';
+
     // type => ETypeReference
     private ?ETypeReference $_type = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(AttributeExpressionKind::Typeexp);
@@ -30,7 +32,7 @@ class ETypeExpressionValue extends EAttributeInlineValue
 
     public static function create(): ETypeExpressionValue
     {
-        return new ETypeExpressionValue();
+        return new ETypeExpressionValue(self::eType);
     }
 
     /**
@@ -63,6 +65,7 @@ class ETypeExpressionValue extends EAttributeInlineValue
     public final function setType(ETypeReference $type): void
     {
         $this->_type = $type;
+        $this->_type->setEContainer($this);
     }
 
     /**
@@ -70,6 +73,10 @@ class ETypeExpressionValue extends EAttributeInlineValue
      */
     public final function unsetType(): void
     {
+        $_element = $this->_type;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_type = null;
     }
 

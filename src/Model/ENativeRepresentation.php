@@ -15,6 +15,8 @@ namespace ItiCps\Idmt\Model;
  */
 class ENativeRepresentation extends EModelElement
 {
+    const eType = 'ItiCps.Idmt.Model/ENativeRepresentation';
+
     // nativeType : EString
     private string $_nativeType = '';
     // nativeKind : NativeKind = normal
@@ -24,14 +26,14 @@ class ENativeRepresentation extends EModelElement
     // defaultValue => ELiteralValue ?
     private ?ELiteralValue $_defaultValue = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): ENativeRepresentation
     {
-        return new ENativeRepresentation();
+        return new ENativeRepresentation(self::eType);
     }
 
     /**
@@ -148,6 +150,7 @@ class ENativeRepresentation extends EModelElement
     public final function setDefaultValue(?ELiteralValue $defaultValue): void
     {
         $this->_defaultValue = $defaultValue;
+        $this->_defaultValue->setEContainer($this);
     }
 
     /**
@@ -155,6 +158,10 @@ class ENativeRepresentation extends EModelElement
      */
     public final function unsetDefaultValue(): void
     {
+        $_element = $this->_defaultValue;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_defaultValue = null;
     }
 

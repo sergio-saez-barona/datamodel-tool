@@ -15,6 +15,9 @@ namespace ECore;
  */
 class EClass
 {
+    private const _salt = 'EClass';
+    private static $_counter = 0;
+
     // eId : EString is transient
     private string $_eId = '';
     // eType : EString is transient
@@ -26,6 +29,10 @@ class EClass
 
     protected function __construct()
     {
+        $hash = md5(self::$_counter . self::_salt);
+        self::$_counter++;
+
+        $this->setEId(substr($hash, 0, 12));
     }
 
     public static function create(): EClass

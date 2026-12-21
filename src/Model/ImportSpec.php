@@ -15,19 +15,21 @@ namespace ItiCps\Idmt\Model;
  */
 class ImportSpec extends \ItiCps\Input\Parser\ParserNode
 {
+    const eType = 'ItiCps.Idmt.Model/ImportSpec';
+
     // alias : EString
     private string $_alias = '';
     // filename : EString
     private string $_filename = '';
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): ImportSpec
     {
-        return new ImportSpec();
+        return new ImportSpec(self::eType);
     }
 
     /**

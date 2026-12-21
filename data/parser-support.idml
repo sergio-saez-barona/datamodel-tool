@@ -2,10 +2,12 @@
 package ItiCps.Input.Parser {
 
     // Base class
-    class ParserNode is transient {
+    class ParserNode {
         tokenFilename : EString;
         tokenLine : EInt;
         tokenColumn : EInt;
+
+        semanticError(message : EString, stop : EBoolean = true) -> EString;
     }
 
 }

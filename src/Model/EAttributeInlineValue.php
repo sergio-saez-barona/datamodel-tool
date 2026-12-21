@@ -15,10 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class EAttributeInlineValue extends EAttributeSingleValue
 {
+    const eType = 'ItiCps.Idmt.Model/EAttributeInlineValue';
 
-    protected function __construct()
+
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     // getValue () : EString is abstract

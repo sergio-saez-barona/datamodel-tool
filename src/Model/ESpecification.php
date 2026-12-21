@@ -17,6 +17,8 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
 {
     use ESpecificationOperations;
 
+    const eType = 'ItiCps.Idmt.Model/ESpecification';
+
     // imports => ImportSpec { alias }
     private array $_imports = [];
     // extensions => ExtensionSpec { name }
@@ -30,14 +32,14 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     // package => EPackage
     private ?EPackage $_package = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): ESpecification
     {
-        return new ESpecification();
+        return new ESpecification(self::eType);
     }
 
     /**
@@ -100,6 +102,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     {
         $_key = ($_key === '') ? $importSpec->getAlias() : $_key;
         $this->_imports[$_key] = $importSpec;
+        $importSpec->setEContainer($this);
     }
 
     /**
@@ -108,6 +111,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     public final function removeFromImports(string $_key): void
     {
         if (array_key_exists($_key, $this->_imports)) {
+            $this->_imports[$_key]->unsetEContainer();
             unset($this->_imports[$_key]);
         }
     }
@@ -125,6 +129,9 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     public final function unsetImports(): void
     {
+        foreach ($this->_imports as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_imports = [];
     }
 
@@ -156,6 +163,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     {
         $_key = ($_key === '') ? $extensionSpec->getName() : $_key;
         $this->_extensions[$_key] = $extensionSpec;
+        $extensionSpec->setEContainer($this);
     }
 
     /**
@@ -164,6 +172,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     public final function removeFromExtensions(string $_key): void
     {
         if (array_key_exists($_key, $this->_extensions)) {
+            $this->_extensions[$_key]->unsetEContainer();
             unset($this->_extensions[$_key]);
         }
     }
@@ -181,6 +190,9 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     public final function unsetExtensions(): void
     {
+        foreach ($this->_extensions as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_extensions = [];
     }
 
@@ -346,6 +358,7 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
     public final function setPackage(EPackage $package): void
     {
         $this->_package = $package;
+        $this->_package->setEContainer($this);
     }
 
     /**
@@ -353,6 +366,10 @@ class ESpecification extends \ItiCps\Input\Parser\ParserNode
      */
     public final function unsetPackage(): void
     {
+        $_element = $this->_package;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_package = null;
     }
 

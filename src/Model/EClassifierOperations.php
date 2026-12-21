@@ -31,10 +31,10 @@ trait EClassifierOperations
     }
 
     /**
-     * Returns attribute #referenceEType
+     * Returns attribute #classifierEType
      * @return string
      */
-    public function getEType(): string
+    public function getClassifierEType(): string
     {
         return $this->getPackage()->getFullName() . "/" . $this->getName();
     }

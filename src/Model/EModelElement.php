@@ -17,12 +17,14 @@ abstract class EModelElement extends ENamedElement
 {
     use EModelElementOperations;
 
+    const eType = 'ItiCps.Idmt.Model/EModelElement';
+
     // annotations => EAnnotation { name }
     private array $_annotations = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     /**
@@ -69,6 +71,7 @@ abstract class EModelElement extends ENamedElement
     {
         $_key = ($_key === '') ? $eAnnotation->getName() : $_key;
         $this->_annotations[$_key] = $eAnnotation;
+        $eAnnotation->setEContainer($this);
     }
 
     /**
@@ -77,6 +80,7 @@ abstract class EModelElement extends ENamedElement
     public final function removeFromAnnotations(string $_key): void
     {
         if (array_key_exists($_key, $this->_annotations)) {
+            $this->_annotations[$_key]->unsetEContainer();
             unset($this->_annotations[$_key]);
         }
     }
@@ -94,6 +98,9 @@ abstract class EModelElement extends ENamedElement
      */
     public final function unsetAnnotations(): void
     {
+        foreach ($this->_annotations as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_annotations = [];
     }
 

@@ -17,6 +17,8 @@ class EInterfaceType extends EClassifier
 {
     use EInterfaceTypeOperations;
 
+    const eType = 'ItiCps.Idmt.Model/EInterfaceType';
+
     // virtual : EBoolean
     private bool $_virtual = false;
     // superType => ETypeReference ?
@@ -24,9 +26,9 @@ class EInterfaceType extends EClassifier
     // operations => container : EOperation { name }
     private array $_operations = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(ClassifierKind::InterfaceType);
@@ -34,7 +36,7 @@ class EInterfaceType extends EClassifier
 
     public static function create(): EInterfaceType
     {
-        return new EInterfaceType();
+        return new EInterfaceType(self::eType);
     }
 
     /**
@@ -97,6 +99,7 @@ class EInterfaceType extends EClassifier
     public final function setSuperType(?ETypeReference $superType): void
     {
         $this->_superType = $superType;
+        $this->_superType->setEContainer($this);
     }
 
     /**
@@ -104,6 +107,10 @@ class EInterfaceType extends EClassifier
      */
     public final function unsetSuperType(): void
     {
+        $_element = $this->_superType;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_superType = null;
     }
 
@@ -135,6 +142,7 @@ class EInterfaceType extends EClassifier
     {
         $_key = ($_key === '') ? $eOperation->getName() : $_key;
         $this->_operations[$_key] = $eOperation;
+        $eOperation->setEContainer($this);
         $eOperation->setContainer($this);
     }
 
@@ -144,6 +152,7 @@ class EInterfaceType extends EClassifier
     public final function removeFromOperations(string $_key): void
     {
         if (array_key_exists($_key, $this->_operations)) {
+            $this->_operations[$_key]->unsetEContainer();
             $this->_operations[$_key]->unsetContainer();
             unset($this->_operations[$_key]);
         }
@@ -163,6 +172,7 @@ class EInterfaceType extends EClassifier
     public final function unsetOperations(): void
     {
         foreach ($this->_operations as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_operations = [];

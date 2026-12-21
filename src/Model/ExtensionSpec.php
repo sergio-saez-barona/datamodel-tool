@@ -15,17 +15,19 @@ namespace ItiCps\Idmt\Model;
  */
 class ExtensionSpec extends ENamedElement
 {
+    const eType = 'ItiCps.Idmt.Model/ExtensionSpec';
+
     // url : EString
     private string $_url = '';
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): ExtensionSpec
     {
-        return new ExtensionSpec();
+        return new ExtensionSpec(self::eType);
     }
 
     /**

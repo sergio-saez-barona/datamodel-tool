@@ -48,7 +48,7 @@ class PhpOperation extends EOperation implements CodeEntityInterface
                 $parameter->getDirection());
             $parameterCode = $methodCode->addParameter($parameter->getName(), $paramType);
             if ($parameter->getDefaultValue() !== null) {
-                $parameterCode->seValue($parameter->getDefaultValue()->getValue(), $classifier->getEType() == Std::EString);
+                $parameterCode->setValue($parameter->getDefaultValue()->getValue(), $classifier->getClassifierEType() == Std::EString);
             }
         }
 

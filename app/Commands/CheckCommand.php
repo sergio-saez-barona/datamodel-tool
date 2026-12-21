@@ -2,12 +2,13 @@
 
 namespace App\Commands;
 
-use App\Console;
+use ECore\JSONSerializer;
 use ItiCps\Console\Flag;
-use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Cache;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
+use ItiCps\Idmt\Model\ModelJSONWriter;
 
 class CheckCommand extends BaseCommand
 {
@@ -33,6 +34,8 @@ class CheckCommand extends BaseCommand
         $debugOpt = new Flag("debug", "d");
         $debugOpt->setDescription("Activates debug info about the parsed tokens");
         $this->getOptionList()->addOption($debugOpt);
+
+        $this->loadFlags(Config::get("console.check.flags"));
     }
 
     /**
@@ -41,6 +44,13 @@ class CheckCommand extends BaseCommand
     public function execute(): void
     {
         parent::execute();
+
+        if ($this->config->get("json", false)) {
+            app()->resolve("json.model.writer");
+            app()->resolve("json.model.factory");
+            app()->resolve("json.parser.writer");
+            app()->resolve("json.parser.factory");
+        }
 
         foreach ($this->getActualArguments() as $inputFile) {
 
@@ -53,6 +63,13 @@ class CheckCommand extends BaseCommand
 
                 if (is_null($specification)) {
                     Log::critical("Parse of file '$inputFile' has failed!");
+                }
+
+                if ($this->config->get("json", false)) {
+                    $content = JSONSerializer::getInstance()->write($specification);
+                    $jsonFile = $inputFile . ".json";
+                    Log::info("Writing JSON to '{$jsonFile}'");
+                    file_put_contents($jsonFile, $content);
                 }
 
                 unset($specification);

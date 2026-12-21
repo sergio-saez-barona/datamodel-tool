@@ -60,6 +60,15 @@ return [
 
     'singletons' => [
         \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
+
+        // Model serialization support
+        "json.model.reader" => \ItiCps\Idmt\Model\ModelJSONReader::class,
+        "json.model.writer" => \ItiCps\Idmt\Model\ModelJSONWriter::class,
+        "json.model.factory" => \ItiCps\Idmt\Model\ModelFactory::class,
+
+        "json.parser.reader" => \ItiCps\Input\Parser\ParserJSONReader::class,
+        "json.parser.writer" => \ItiCps\Input\Parser\ParserJSONWriter::class,
+        "json.parser.factory" => \ItiCps\Input\Parser\ParserFactory::class,
     ],
 
     /**

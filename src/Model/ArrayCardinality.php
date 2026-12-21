@@ -15,14 +15,16 @@ namespace ItiCps\Idmt\Model;
  */
 class ArrayCardinality extends ElementCardinality
 {
+    const eType = 'ItiCps.Idmt.Model/ArrayCardinality';
+
     // min : EInt = 0
     private int $_min = 0;
     // max : EInt = 0
     private int $_max = 0;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(CardinalityKind::Array);
@@ -30,7 +32,7 @@ class ArrayCardinality extends ElementCardinality
 
     public static function create(): ArrayCardinality
     {
-        return new ArrayCardinality();
+        return new ArrayCardinality(self::eType);
     }
 
     /**
