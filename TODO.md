@@ -18,10 +18,13 @@ To be done before redoing it:
 
 [ ] Decide where ECore lives: move `lib/Php/ECore` to its own library
     (e.g. `ssaezba/ecore`) or into `ssaezba/parsersupport`.
+    
 [ ] Make the `ParserNode` of `ssaezba/parsersupport` ECore-based (generated from
     `data/parser-support.idml`) keeping `getLocationString()`, `semanticError()`
     and `cleanup()`; fix `ParserBase::currentNode()`.
+    
 [ ] Check the impact on `grammar-gen` (its generated parsers use `ParserNode`).
+
 [ ] Recover the non-generated changes of the commit that are still wanted
     (`git show 1ea29e8 -- <file>`):
     `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
@@ -31,6 +34,7 @@ To be done before redoing it:
     `src/1-idml-ng/model.idml2` (renamed to `model.idml`),
     `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
     `src/Code/Php/PhpOperation.php`.
+    
 [ ] Regenerate `src/Model` (including `ModelFactory`, `ModelJSONReader` and
     `ModelJSONWriter`) and check that `ssb-datamodel-tool php|c++|ada` still work.
 
