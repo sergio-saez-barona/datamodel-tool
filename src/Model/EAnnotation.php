@@ -15,19 +15,17 @@ namespace ItiCps\Idmt\Model;
  */
 class EAnnotation extends ENamedElement
 {
-    const eType = 'ItiCps.Idmt.Model/EAnnotation';
-
     // details => EDetail { key }
     private array $_details = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EAnnotation
     {
-        return new EAnnotation(self::eType);
+        return new EAnnotation();
     }
 
     /**
@@ -74,7 +72,6 @@ class EAnnotation extends ENamedElement
     {
         $_key = ($_key === '') ? $eDetail->getKey() : $_key;
         $this->_details[$_key] = $eDetail;
-        $eDetail->setEContainer($this);
     }
 
     /**
@@ -83,7 +80,6 @@ class EAnnotation extends ENamedElement
     public final function removeFromDetails(string $_key): void
     {
         if (array_key_exists($_key, $this->_details)) {
-            $this->_details[$_key]->unsetEContainer();
             unset($this->_details[$_key]);
         }
     }
@@ -101,9 +97,6 @@ class EAnnotation extends ENamedElement
      */
     public final function unsetDetails(): void
     {
-        foreach ($this->_details as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_details = [];
     }
 

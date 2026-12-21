@@ -17,21 +17,19 @@ class EAttributeInit extends EElementInitialization
 {
     use EAttributeInitOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EAttributeInit';
-
     // attribute -> EAttribute
     private ?EAttribute $_attribute = null;
     // expression => EAttributeExpression
     private ?EAttributeExpression $_expression = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EAttributeInit
     {
-        return new EAttributeInit(self::eType);
+        return new EAttributeInit();
     }
 
     /**
@@ -90,7 +88,6 @@ class EAttributeInit extends EElementInitialization
     public final function setExpression(EAttributeExpression $expression): void
     {
         $this->_expression = $expression;
-        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -98,10 +95,6 @@ class EAttributeInit extends EElementInitialization
      */
     public final function unsetExpression(): void
     {
-        $_element = $this->_expression;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_expression = null;
     }
 

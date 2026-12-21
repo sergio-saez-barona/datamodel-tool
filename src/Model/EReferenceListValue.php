@@ -17,14 +17,12 @@ class EReferenceListValue extends EReferenceExpression
 {
     use EReferenceListValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EReferenceListValue';
-
     // values => EObjectValue []
     private array $_values = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(ReferenceExpressionKind::List);
@@ -32,7 +30,7 @@ class EReferenceListValue extends EReferenceExpression
 
     public static function create(): EReferenceListValue
     {
-        return new EReferenceListValue(self::eType);
+        return new EReferenceListValue();
     }
 
     /**
@@ -66,7 +64,6 @@ class EReferenceListValue extends EReferenceExpression
     public final function addToValues(EObjectValue $eObjectValue): void
     {
         $this->_values[] = $eObjectValue;
-        $eObjectValue->setEContainer($this);
     }
 
     /**
@@ -76,7 +73,6 @@ class EReferenceListValue extends EReferenceExpression
     {
         $_key = array_search($eObjectValue, $this->_values);
         if ($_key !== false) {
-            $eObjectValue->unsetEContainer();
             unset($this->_values[$_key]);
         }
     }
@@ -86,9 +82,6 @@ class EReferenceListValue extends EReferenceExpression
      */
     public final function unsetValues(): void
     {
-        foreach ($this->_values as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_values = [];
     }
 

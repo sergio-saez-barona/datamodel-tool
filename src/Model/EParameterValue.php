@@ -17,21 +17,19 @@ class EParameterValue extends EElementInitValue
 {
     use EParameterValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EParameterValue';
-
     // parameter -> EParameter
     private ?EParameter $_parameter = null;
     // expression => ELiteralValue
     private ?ELiteralValue $_expression = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EParameterValue
     {
-        return new EParameterValue(self::eType);
+        return new EParameterValue();
     }
 
     /**
@@ -90,7 +88,6 @@ class EParameterValue extends EElementInitValue
     public final function setExpression(ELiteralValue $expression): void
     {
         $this->_expression = $expression;
-        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -98,10 +95,6 @@ class EParameterValue extends EElementInitValue
      */
     public final function unsetExpression(): void
     {
-        $_element = $this->_expression;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_expression = null;
     }
 

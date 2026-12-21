@@ -26,7 +26,7 @@ trait ETypeExpressionValueOperations
 
     function getValue(): string
     {
-        return $this->getType()->getClassifier()->getClassifierEType();
+        return $this->getType()->getClassifier()->getEType();
     }
 
     /**

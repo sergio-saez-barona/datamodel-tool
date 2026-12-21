@@ -64,7 +64,7 @@ package ItiCps.Idmt.Model {
             with eData::get = "has";
 
         fullName : EString is derived readonly;
-        classifierEType : EString is derived readonly;
+        eType : EString is derived readonly;
 
         isSerializable () : EBoolean;
         getDefaultValue(cardinality -> ElementCardinality) : EString;
@@ -127,7 +127,7 @@ package ItiCps.Idmt.Model {
     class EMemberElement extends ETypedElement is abstract {
         visibility : Visibility = public;
 
-        container -> EClassifier is transient;
+        container -> EClassifier;
     }
 
     class EStructuralElement extends EMemberElement is abstract {
@@ -351,7 +351,7 @@ package ItiCps.Idmt.Model {
         literalValue : EString;
         literalKind : LiteralKind;
 
-        classifier -> EClassifier ?;
+        classifier => EClassifier;
 
         semanticCheck (container -> EClassifier);
         generateText () : EString;
@@ -460,6 +460,7 @@ package ItiCps.Idmt.Model {
         kind = list;
 
         values => EObjectValue [1..];
+
 
         semanticCheck (container -> EClassifier);
         generateText () : EString;

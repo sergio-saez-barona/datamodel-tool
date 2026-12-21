@@ -17,18 +17,16 @@ class ELiteralValue extends EAttributeInlineValue
 {
     use ELiteralValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/ELiteralValue';
-
     // literalValue : EString
     private string $_literalValue = '';
     // literalKind : LiteralKind
     private int $_literalKind = LiteralKind::Boolean;
-    // classifier -> EClassifier ?
+    // classifier => EClassifier
     private ?EClassifier $_classifier = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(AttributeExpressionKind::Literal);
@@ -36,7 +34,7 @@ class ELiteralValue extends EAttributeInlineValue
 
     public static function create(): ELiteralValue
     {
-        return new ELiteralValue(self::eType);
+        return new ELiteralValue();
     }
 
     /**
@@ -47,8 +45,12 @@ class ELiteralValue extends EAttributeInlineValue
     {
         parent::cleanup();
 
-        // Release normal references
-        $this->_classifier = null;
+        // Cleanup classifier => EClassifier
+        if ($this->_classifier) {
+            $this->_classifier->cleanup();
+            $this->_classifier = null;
+        }
+
     }
 
     /**
@@ -102,7 +104,7 @@ class ELiteralValue extends EAttributeInlineValue
     /**
      * Returns reference #_classifier
      */
-    public final function getClassifier(): ?EClassifier
+    public final function getClassifier(): EClassifier
     {
         return $this->_classifier;
     }
@@ -110,7 +112,7 @@ class ELiteralValue extends EAttributeInlineValue
     /**
      * Sets reference #_classifier
      */
-    public final function setClassifier(?EClassifier $classifier): void
+    public final function setClassifier(EClassifier $classifier): void
     {
         $this->_classifier = $classifier;
     }

@@ -17,8 +17,6 @@ class EAttribute extends EStructuralElement
 {
     use EAttributeOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EAttribute';
-
     // alias : EBoolean
     private bool $_alias = false;
     // aliasMember : EString ?
@@ -28,14 +26,14 @@ class EAttribute extends EStructuralElement
     // initValue => attribute : EAttributeValue ?
     private ?EAttributeValue $_initValue = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EAttribute
     {
-        return new EAttribute(self::eType);
+        return new EAttribute();
     }
 
     /**
@@ -158,7 +156,6 @@ class EAttribute extends EStructuralElement
     public final function setInitValue(?EAttributeValue $initValue): void
     {
         $this->_initValue = $initValue;
-        $this->_initValue->setEContainer($this);
         $this->_initValue->setAttribute($this);
     }
 
@@ -169,7 +166,6 @@ class EAttribute extends EStructuralElement
     {
         $_element = $this->_initValue;
         if (!is_null($_element)) {
-            $_element->unsetEContainer();
             $_element->unsetAttribute();
         }
         $this->_initValue = null;

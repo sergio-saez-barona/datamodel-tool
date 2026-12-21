@@ -15,14 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class EAttributeExpression extends \ItiCps\Input\Parser\ParserNode
 {
-    const eType = 'ItiCps.Idmt.Model/EAttributeExpression';
-
     // kind : AttributeExpressionKind
     private int $_kind = AttributeExpressionKind::Literal;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**

@@ -17,14 +17,12 @@ class SingleCardinality extends ElementCardinality
 {
     use SingleCardinalityOperations;
 
-    const eType = 'ItiCps.Idmt.Model/SingleCardinality';
-
     // required : EBoolean = true
     private bool $_required = true;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(CardinalityKind::Single);
@@ -32,7 +30,7 @@ class SingleCardinality extends ElementCardinality
 
     public static function create(): SingleCardinality
     {
-        return new SingleCardinality(self::eType);
+        return new SingleCardinality();
     }
 
     /**

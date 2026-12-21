@@ -17,14 +17,12 @@ class EAttributeListValue extends EAttributeExpression
 {
     use EAttributeListValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EAttributeListValue';
-
     // values => EAttributeSingleValue []
     private array $_values = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(AttributeExpressionKind::List);
@@ -32,7 +30,7 @@ class EAttributeListValue extends EAttributeExpression
 
     public static function create(): EAttributeListValue
     {
-        return new EAttributeListValue(self::eType);
+        return new EAttributeListValue();
     }
 
     /**
@@ -66,7 +64,6 @@ class EAttributeListValue extends EAttributeExpression
     public final function addToValues(EAttributeSingleValue $eAttributeSingleValue): void
     {
         $this->_values[] = $eAttributeSingleValue;
-        $eAttributeSingleValue->setEContainer($this);
     }
 
     /**
@@ -76,7 +73,6 @@ class EAttributeListValue extends EAttributeExpression
     {
         $_key = array_search($eAttributeSingleValue, $this->_values);
         if ($_key !== false) {
-            $eAttributeSingleValue->unsetEContainer();
             unset($this->_values[$_key]);
         }
     }
@@ -86,9 +82,6 @@ class EAttributeListValue extends EAttributeExpression
      */
     public final function unsetValues(): void
     {
-        foreach ($this->_values as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_values = [];
     }
 

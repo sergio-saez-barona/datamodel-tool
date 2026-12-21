@@ -15,14 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class ENamedElement extends \ItiCps\Input\Parser\ParserNode
 {
-    const eType = 'ItiCps.Idmt.Model/ENamedElement';
-
     // name : EString
     private string $_name = '';
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**

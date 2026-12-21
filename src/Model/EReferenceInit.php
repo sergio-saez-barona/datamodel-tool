@@ -17,21 +17,19 @@ class EReferenceInit extends EElementInitialization
 {
     use EReferenceInitOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EReferenceInit';
-
     // reference -> EReference
     private ?EReference $_reference = null;
     // expression => EReferenceExpression
     private ?EReferenceExpression $_expression = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EReferenceInit
     {
-        return new EReferenceInit(self::eType);
+        return new EReferenceInit();
     }
 
     /**
@@ -90,7 +88,6 @@ class EReferenceInit extends EElementInitialization
     public final function setExpression(EReferenceExpression $expression): void
     {
         $this->_expression = $expression;
-        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -98,10 +95,6 @@ class EReferenceInit extends EElementInitialization
      */
     public final function unsetExpression(): void
     {
-        $_element = $this->_expression;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_expression = null;
     }
 

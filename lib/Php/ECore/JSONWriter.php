@@ -11,14 +11,19 @@
 namespace ECore;
 
 /**
- * class JSONWriter extends EWriter is transient abstract
+ * class JSONWriter extends EWriter is transient
  */
-abstract class JSONWriter extends EWriter
+class JSONWriter extends EWriter
 {
 
     protected function __construct()
     {
         parent::__construct();
+    }
+
+    public static function create(): JSONWriter
+    {
+        return new JSONWriter();
     }
 
     // writeObject (obj -> EClass, serializer -> JSONSerializer) : EJSONOutput is abstract

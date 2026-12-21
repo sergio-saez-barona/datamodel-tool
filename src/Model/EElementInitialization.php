@@ -15,19 +15,17 @@ namespace ItiCps\Idmt\Model;
  */
 class EElementInitialization extends ENamedElement
 {
-    const eType = 'ItiCps.Idmt.Model/EElementInitialization';
-
     // container -> EClassifier ?
     private ?EClassifier $_container = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EElementInitialization
     {
-        return new EElementInitialization(self::eType);
+        return new EElementInitialization();
     }
 
     /**

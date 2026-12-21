@@ -15,14 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 class MapCardinality extends ElementCardinality
 {
-    const eType = 'ItiCps.Idmt.Model/MapCardinality';
-
     // usedIndex : EString = ""
     private string $_usedIndex = '';
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(CardinalityKind::Map);
@@ -30,7 +28,7 @@ class MapCardinality extends ElementCardinality
 
     public static function create(): MapCardinality
     {
-        return new MapCardinality(self::eType);
+        return new MapCardinality();
     }
 
     /**

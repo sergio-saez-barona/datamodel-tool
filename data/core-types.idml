@@ -160,11 +160,11 @@ package ECore is transient {
         in "php" as "array";
     }
 
-    class JSONWriter extends EWriter is abstract {
+    class JSONWriter extends EWriter {
         writeObject (obj -> EClass, serializer -> JSONSerializer) : EJSONOutput is abstract;
     }
 
-    class JSONReader extends EReader is abstract {
+    class JSONReader extends EReader {
         readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract;
     }
 

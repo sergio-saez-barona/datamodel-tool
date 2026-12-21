@@ -17,21 +17,19 @@ class EAttributeValue extends EElementInitValue
 {
     use EAttributeValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EAttributeValue';
-
     // attribute -> EAttribute
     private ?EAttribute $_attribute = null;
     // expression => EAttributeInlineValue
     private ?EAttributeInlineValue $_expression = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EAttributeValue
     {
-        return new EAttributeValue(self::eType);
+        return new EAttributeValue();
     }
 
     /**
@@ -90,7 +88,6 @@ class EAttributeValue extends EElementInitValue
     public final function setExpression(EAttributeInlineValue $expression): void
     {
         $this->_expression = $expression;
-        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -98,10 +95,6 @@ class EAttributeValue extends EElementInitValue
      */
     public final function unsetExpression(): void
     {
-        $_element = $this->_expression;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_expression = null;
     }
 

@@ -17,21 +17,19 @@ class EReferenceValue extends EElementInitValue
 {
     use EReferenceValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EReferenceValue';
-
     // reference -> EReference
     private ?EReference $_reference = null;
     // expression => EReferenceInlineValue
     private ?EReferenceInlineValue $_expression = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EReferenceValue
     {
-        return new EReferenceValue(self::eType);
+        return new EReferenceValue();
     }
 
     /**
@@ -90,7 +88,6 @@ class EReferenceValue extends EElementInitValue
     public final function setExpression(EReferenceInlineValue $expression): void
     {
         $this->_expression = $expression;
-        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -98,10 +95,6 @@ class EReferenceValue extends EElementInitValue
      */
     public final function unsetExpression(): void
     {
-        $_element = $this->_expression;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_expression = null;
     }
 

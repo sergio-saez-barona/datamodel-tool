@@ -15,8 +15,6 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class EStructuralElement extends EMemberElement
 {
-    const eType = 'ItiCps.Idmt.Model/EStructuralElement';
-
     // transient : EBoolean
     private bool $_transient = false;
     // derived : EBoolean
@@ -24,9 +22,9 @@ abstract class EStructuralElement extends EMemberElement
     // permissionKind : Permission = ReadWrite
     private int $_permissionKind = Permission::ReadWrite;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**

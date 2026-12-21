@@ -15,14 +15,12 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class ElementCardinality extends \ItiCps\Input\Parser\ParserNode
 {
-    const eType = 'ItiCps.Idmt.Model/ElementCardinality';
-
     // kind : CardinalityKind
     private int $_kind = CardinalityKind::Single;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**

@@ -143,19 +143,21 @@ class ECoreJSONWriter
         $json[] = $reference->getEId();
     }
 
-    public static function putEReference(array & $json, string $field, ?EClass $reference): void
+    public static function putEReference(array & $json, string $field, EClass $reference): void
     {
-        $json[$field] = $reference?->getEId();
+        $reference = $reference !== null ? $reference->getEId() : null;
+
+        $json[$field] = $reference;
     }
 
     public static function addEObject(array & $json, EClass $object, JSONSerializer $serializer): void
     {
-        $objectJSON = $serializer->writeObject($object);
+        $objectJSON = $object !== null ? $serializer->writeObject($object) : null;
 
         $json[] = $objectJSON;
     }
 
-    public static function putEObject(array & $json, string $field, ?EClass $object, JSONSerializer $serializer): void
+    public static function putEObject(array & $json, string $field, EClass $object, JSONSerializer $serializer): void
     {
         $objectJSON = $object !== null ? $serializer->writeObject($object) : null;
 

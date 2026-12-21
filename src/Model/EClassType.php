@@ -17,8 +17,6 @@ class EClassType extends EClassifier
 {
     use EClassTypeOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EClassType';
-
     // abstract : EBoolean
     private bool $_abstract = false;
     // final : EBoolean
@@ -40,9 +38,9 @@ class EClassType extends EClassifier
     // referenceInits => container : EReferenceInit { name }
     private array $_referenceInits = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(ClassifierKind::ClassType);
@@ -50,7 +48,7 @@ class EClassType extends EClassifier
 
     public static function create(): EClassType
     {
-        return new EClassType(self::eType);
+        return new EClassType();
     }
 
     /**
@@ -191,7 +189,6 @@ class EClassType extends EClassifier
     public final function setSuperType(?ETypeReference $superType): void
     {
         $this->_superType = $superType;
-        $this->_superType->setEContainer($this);
     }
 
     /**
@@ -199,10 +196,6 @@ class EClassType extends EClassifier
      */
     public final function unsetSuperType(): void
     {
-        $_element = $this->_superType;
-        if (!is_null($_element)) {
-            $_element->unsetEContainer();
-        }
         $this->_superType = null;
     }
 
@@ -221,7 +214,6 @@ class EClassType extends EClassifier
     public final function addToInterfaces(ETypeReference $eTypeReference): void
     {
         $this->_interfaces[] = $eTypeReference;
-        $eTypeReference->setEContainer($this);
     }
 
     /**
@@ -231,7 +223,6 @@ class EClassType extends EClassifier
     {
         $_key = array_search($eTypeReference, $this->_interfaces);
         if ($_key !== false) {
-            $eTypeReference->unsetEContainer();
             unset($this->_interfaces[$_key]);
         }
     }
@@ -241,9 +232,6 @@ class EClassType extends EClassifier
      */
     public final function unsetInterfaces(): void
     {
-        foreach ($this->_interfaces as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_interfaces = [];
     }
 
@@ -275,7 +263,6 @@ class EClassType extends EClassifier
     {
         $_key = ($_key === '') ? $eAttribute->getName() : $_key;
         $this->_attributes[$_key] = $eAttribute;
-        $eAttribute->setEContainer($this);
         $eAttribute->setContainer($this);
     }
 
@@ -285,7 +272,6 @@ class EClassType extends EClassifier
     public final function removeFromAttributes(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributes)) {
-            $this->_attributes[$_key]->unsetEContainer();
             $this->_attributes[$_key]->unsetContainer();
             unset($this->_attributes[$_key]);
         }
@@ -305,7 +291,6 @@ class EClassType extends EClassifier
     public final function unsetAttributes(): void
     {
         foreach ($this->_attributes as $_element) {
-            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_attributes = [];
@@ -339,7 +324,6 @@ class EClassType extends EClassifier
     {
         $_key = ($_key === '') ? $eReference->getName() : $_key;
         $this->_references[$_key] = $eReference;
-        $eReference->setEContainer($this);
         $eReference->setContainer($this);
     }
 
@@ -349,7 +333,6 @@ class EClassType extends EClassifier
     public final function removeFromReferences(string $_key): void
     {
         if (array_key_exists($_key, $this->_references)) {
-            $this->_references[$_key]->unsetEContainer();
             $this->_references[$_key]->unsetContainer();
             unset($this->_references[$_key]);
         }
@@ -369,7 +352,6 @@ class EClassType extends EClassifier
     public final function unsetReferences(): void
     {
         foreach ($this->_references as $_element) {
-            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_references = [];
@@ -403,7 +385,6 @@ class EClassType extends EClassifier
     {
         $_key = ($_key === '') ? $eOperation->getName() : $_key;
         $this->_operations[$_key] = $eOperation;
-        $eOperation->setEContainer($this);
         $eOperation->setContainer($this);
     }
 
@@ -413,7 +394,6 @@ class EClassType extends EClassifier
     public final function removeFromOperations(string $_key): void
     {
         if (array_key_exists($_key, $this->_operations)) {
-            $this->_operations[$_key]->unsetEContainer();
             $this->_operations[$_key]->unsetContainer();
             unset($this->_operations[$_key]);
         }
@@ -433,7 +413,6 @@ class EClassType extends EClassifier
     public final function unsetOperations(): void
     {
         foreach ($this->_operations as $_element) {
-            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_operations = [];
@@ -467,7 +446,6 @@ class EClassType extends EClassifier
     {
         $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         $this->_attributeInits[$_key] = $eAttributeInit;
-        $eAttributeInit->setEContainer($this);
         $eAttributeInit->setContainer($this);
     }
 
@@ -477,7 +455,6 @@ class EClassType extends EClassifier
     public final function removeFromAttributeInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributeInits)) {
-            $this->_attributeInits[$_key]->unsetEContainer();
             $this->_attributeInits[$_key]->unsetContainer();
             unset($this->_attributeInits[$_key]);
         }
@@ -497,7 +474,6 @@ class EClassType extends EClassifier
     public final function unsetAttributeInits(): void
     {
         foreach ($this->_attributeInits as $_element) {
-            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_attributeInits = [];
@@ -531,7 +507,6 @@ class EClassType extends EClassifier
     {
         $_key = ($_key === '') ? $eReferenceInit->getName() : $_key;
         $this->_referenceInits[$_key] = $eReferenceInit;
-        $eReferenceInit->setEContainer($this);
         $eReferenceInit->setContainer($this);
     }
 
@@ -541,7 +516,6 @@ class EClassType extends EClassifier
     public final function removeFromReferenceInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_referenceInits)) {
-            $this->_referenceInits[$_key]->unsetEContainer();
             $this->_referenceInits[$_key]->unsetContainer();
             unset($this->_referenceInits[$_key]);
         }
@@ -561,7 +535,6 @@ class EClassType extends EClassifier
     public final function unsetReferenceInits(): void
     {
         foreach ($this->_referenceInits as $_element) {
-            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_referenceInits = [];

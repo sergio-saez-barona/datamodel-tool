@@ -15,21 +15,19 @@ namespace ItiCps\Idmt\Model;
  */
 class EDetail extends \ItiCps\Input\Parser\ParserNode
 {
-    const eType = 'ItiCps.Idmt.Model/EDetail';
-
     // key : EString
     private string $_key = '';
     // value : EString
     private string $_value = '';
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EDetail
     {
-        return new EDetail(self::eType);
+        return new EDetail();
     }
 
     /**

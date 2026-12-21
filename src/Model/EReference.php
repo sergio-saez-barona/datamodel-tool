@@ -17,8 +17,6 @@ class EReference extends EStructuralElement
 {
     use EReferenceOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EReference';
-
     // resolutionKind : ReferenceResolution = immediate
     private int $_resolutionKind = ReferenceResolution::Immediate;
     // relationKind : ReferenceRelationship
@@ -32,14 +30,14 @@ class EReference extends EStructuralElement
     // initValue => reference : EReferenceValue ?
     private ?EReferenceValue $_initValue = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): EReference
     {
-        return new EReference(self::eType);
+        return new EReference();
     }
 
     /**
@@ -201,7 +199,6 @@ class EReference extends EStructuralElement
     public final function setInitValue(?EReferenceValue $initValue): void
     {
         $this->_initValue = $initValue;
-        $this->_initValue->setEContainer($this);
         $this->_initValue->setReference($this);
     }
 
@@ -212,7 +209,6 @@ class EReference extends EStructuralElement
     {
         $_element = $this->_initValue;
         if (!is_null($_element)) {
-            $_element->unsetEContainer();
             $_element->unsetReference();
         }
         $this->_initValue = null;

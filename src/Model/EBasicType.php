@@ -17,14 +17,12 @@ class EBasicType extends EClassifier
 {
     use EBasicTypeOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EBasicType';
-
     // representations => ENativeRepresentation { name }
     private array $_representations = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
 
         // Initialization code
         $this->setKind(ClassifierKind::BasicType);
@@ -32,7 +30,7 @@ class EBasicType extends EClassifier
 
     public static function create(): EBasicType
     {
-        return new EBasicType(self::eType);
+        return new EBasicType();
     }
 
     /**
@@ -79,7 +77,6 @@ class EBasicType extends EClassifier
     {
         $_key = ($_key === '') ? $eNativeRepresentation->getName() : $_key;
         $this->_representations[$_key] = $eNativeRepresentation;
-        $eNativeRepresentation->setEContainer($this);
     }
 
     /**
@@ -88,7 +85,6 @@ class EBasicType extends EClassifier
     public final function removeFromRepresentations(string $_key): void
     {
         if (array_key_exists($_key, $this->_representations)) {
-            $this->_representations[$_key]->unsetEContainer();
             unset($this->_representations[$_key]);
         }
     }
@@ -106,9 +102,6 @@ class EBasicType extends EClassifier
      */
     public final function unsetRepresentations(): void
     {
-        foreach ($this->_representations as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_representations = [];
     }
 

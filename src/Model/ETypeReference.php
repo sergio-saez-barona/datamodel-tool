@@ -17,19 +17,17 @@ class ETypeReference extends EElementReference
 {
     use ETypeReferenceOperations;
 
-    const eType = 'ItiCps.Idmt.Model/ETypeReference';
-
     // classifier -> EClassifier ?
     private ?EClassifier $_classifier = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     public static function create(): ETypeReference
     {
-        return new ETypeReference(self::eType);
+        return new ETypeReference();
     }
 
     /**

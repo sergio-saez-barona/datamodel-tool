@@ -17,8 +17,6 @@ abstract class EClassifier extends EModelElement
 {
     use EClassifierOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EClassifier';
-
     // kind : ClassifierKind
     private int $_kind = ClassifierKind::None;
     // transient : EBoolean
@@ -28,9 +26,9 @@ abstract class EClassifier extends EModelElement
     // package -> types : EPackage
     private ?EPackage $_package = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**

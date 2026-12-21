@@ -17,12 +17,10 @@ abstract class EElementInitValue extends \ItiCps\Input\Parser\ParserNode
 {
     use EElementInitValueOperations;
 
-    const eType = 'ItiCps.Idmt.Model/EElementInitValue';
 
-
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     // generateText () : EString is abstract

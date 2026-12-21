@@ -15,16 +15,14 @@ namespace ItiCps\Idmt\Model;
  */
 abstract class EMemberElement extends ETypedElement
 {
-    const eType = 'ItiCps.Idmt.Model/EMemberElement';
-
     // visibility : Visibility = public
     private int $_visibility = Visibility::Public;
-    // container -> EClassifier is transient
+    // container -> EClassifier
     private ?EClassifier $_container = null;
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
+        parent::__construct();
     }
 
     /**
