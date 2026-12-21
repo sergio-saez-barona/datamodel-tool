@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Idmt\Providers;
+namespace Ssaezba\DataModel\Providers;
 
-use ItiCps\Idmt\Contracts\ModelInterface;
-use ItiCps\Idmt\Model\ESpecification;
+use Ssaezba\DataModel\Contracts\ModelInterface;
+use Ssaezba\DataModel\Model\ESpecification;
 
 class ModelSpec implements ModelInterface
 {

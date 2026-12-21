@@ -1,12 +1,12 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EClassValue;
-use ItiCps\Idmt\Model\EStructuralElement;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\EClassValue;
+use Ssaezba\DataModel\Model\EStructuralElement;
 
 class CppClassValue extends EClassValue implements CodeExpressionInterface
 {

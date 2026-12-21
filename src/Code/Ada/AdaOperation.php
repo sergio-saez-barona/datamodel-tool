@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\DataKind;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EOperation;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Support\Std;
-use ItiCps\Utilities\Str;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\DataKind;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\EOperation;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Support\Std;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class AdaOperation extends EOperation implements CodeEntityInterface
 {

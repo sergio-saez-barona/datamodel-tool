@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EReference;
-use ItiCps\Idmt\Model\MapCardinality;
-use ItiCps\Idmt\Model\ReferenceRelationship;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EReference;
+use Ssaezba\DataModel\Model\MapCardinality;
+use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
 
 class CppReference extends EReference implements CodeEntityInterface
 {

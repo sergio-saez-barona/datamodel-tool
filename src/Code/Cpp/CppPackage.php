@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class CppPackage extends EPackage implements CodeEntityInterface
 {

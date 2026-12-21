@@ -19,7 +19,7 @@ $types_l = file($input_file, FILE_IGNORE_NEW_LINES);
 $types_l = array_filter($types_l, "has_createObject");
 $types_l = array_map("extracts_object_id", $types_l);
 
-$ns = 'ItiCps\Idmt\Model';
+$ns = 'Ssaezba\DataModel\Model';
 
 foreach ($types_l as $type) {
     $type = trim($type);

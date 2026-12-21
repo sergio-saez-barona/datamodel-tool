@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 interface CodeClassifierInterface extends CodeEntityInterface
 {

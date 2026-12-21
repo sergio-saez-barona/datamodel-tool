@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Facades;
+namespace Ssaezba\DataModel\Facades;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeViewInterface;
-use ItiCps\Support\Facades\Facade;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeViewInterface;
+use Ssaezba\AppSupport\Support\Facades\Facade;
 
 /**
  * Code View

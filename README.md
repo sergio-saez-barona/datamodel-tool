@@ -1,4 +1,4 @@
-# iti-datamodel-tool
+# ssb-datamodel-tool
 
 A tool for generating OO data models in multiple programming languages from an IDML description file.  
 

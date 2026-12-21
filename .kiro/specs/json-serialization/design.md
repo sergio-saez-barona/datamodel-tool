@@ -2,7 +2,7 @@
 
 ## Visión General
 
-Este diseño describe la extensión del generador de código `iti-datamodel-tool` para producir clases de serialización/deserialización JSON independientes del modelo, para los tres lenguajes destino: PHP, C++ y Ada.
+Este diseño describe la extensión del generador de código `ssb-datamodel-tool` para producir clases de serialización/deserialización JSON independientes del modelo, para los tres lenguajes destino: PHP, C++ y Ada.
 
 La funcionalidad se implementa como un nuevo conjunto de clases generadas por paquete IDML:
 - **`{Paquete}JSONWriter`** — serializa instancias del modelo a JSON canónico
@@ -239,15 +239,15 @@ Los serializadores disponibles para cada lenguaje se registran en `config/app.ph
     // ... clases existentes ...
 
     // Code generators (existentes)
-    "lang.php" => \ItiCps\Idmt\Output\PhpGenerator::class,
-    "factory.php" => \ItiCps\Idmt\Code\Php\PhpCodeFactory::class,
+    "lang.php" => \Ssaezba\DataModel\Output\PhpGenerator::class,
+    "factory.php" => \Ssaezba\DataModel\Code\Php\PhpCodeFactory::class,
 
     // Serialization factories (NUEVO)
-    "serializer.php.json" => \ItiCps\Idmt\Code\Php\Json\PhpJsonCodeFactory::class,
-    // "serializer.php.xml" => \ItiCps\Idmt\Code\Php\Xml\PhpXmlCodeFactory::class,  // futuro
+    "serializer.php.json" => \Ssaezba\DataModel\Code\Php\Json\PhpJsonCodeFactory::class,
+    // "serializer.php.xml" => \Ssaezba\DataModel\Code\Php\Xml\PhpXmlCodeFactory::class,  // futuro
 
-    "serializer.c++.json" => \ItiCps\Idmt\Code\Cpp\Json\CppJsonCodeFactory::class,
-    "serializer.ada.json" => \ItiCps\Idmt\Code\Ada\Json\AdaJsonCodeFactory::class,
+    "serializer.c++.json" => \Ssaezba\DataModel\Code\Cpp\Json\CppJsonCodeFactory::class,
+    "serializer.ada.json" => \Ssaezba\DataModel\Code\Ada\Json\AdaJsonCodeFactory::class,
 ],
 ```
 

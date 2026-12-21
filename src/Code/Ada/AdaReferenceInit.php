@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EReferenceInit;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EReferenceInit;
 
 class AdaReferenceInit extends EReferenceInit implements CodeEntityInterface
 {

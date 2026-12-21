@@ -2,11 +2,11 @@
 
 ## Introducción
 
-Esta funcionalidad extiende el generador de código `iti-datamodel-tool` para producir clases independientes de serialización y deserialización JSON para todos los lenguajes soportados (Ada, C++ y PHP). El código de serialización se genera en clases separadas del modelo (Writer y Reader), de forma que el modelo generado actualmente no se modifica. Esta separación permite soportar múltiples mecanismos de serialización (JSON ahora, XML/OSLC en el futuro) sin alterar el código del modelo. Los serializadores utilizan la API pública existente del modelo (getters, setters, constructores) para leer los objetos durante la serialización y para crearlos durante la deserialización, garantizando la interoperabilidad entre lenguajes: un objeto serializado en cualquier lenguaje producirá un JSON idéntico que podrá ser deserializado en cualquier otro lenguaje soportado.
+Esta funcionalidad extiende el generador de código `ssb-datamodel-tool` para producir clases independientes de serialización y deserialización JSON para todos los lenguajes soportados (Ada, C++ y PHP). El código de serialización se genera en clases separadas del modelo (Writer y Reader), de forma que el modelo generado actualmente no se modifica. Esta separación permite soportar múltiples mecanismos de serialización (JSON ahora, XML/OSLC en el futuro) sin alterar el código del modelo. Los serializadores utilizan la API pública existente del modelo (getters, setters, constructores) para leer los objetos durante la serialización y para crearlos durante la deserialización, garantizando la interoperabilidad entre lenguajes: un objeto serializado en cualquier lenguaje producirá un JSON idéntico que podrá ser deserializado en cualquier otro lenguaje soportado.
 
 ## Glosario
 
-- **Generador**: La herramienta `iti-datamodel-tool` que lee definiciones IDML y genera código en los lenguajes destino.
+- **Generador**: La herramienta `ssb-datamodel-tool` que lee definiciones IDML y genera código en los lenguajes destino.
 - **Modelo_IDML**: Definición de un modelo de objetos escrita en el lenguaje IDML, compuesta por paquetes, tipos y sus miembros.
 - **Modelo_Generado**: Código fuente generado por el Generador a partir del Modelo_IDML que define las clases, atributos, referencias y sus métodos de acceso (getters, setters, constructores). Este código no se modifica por la funcionalidad de serialización.
 - **API_Pública_Modelo**: Conjunto de métodos públicos del Modelo_Generado (getters, setters, constructores, métodos `create`) que los serializadores utilizan para leer y construir instancias del modelo.

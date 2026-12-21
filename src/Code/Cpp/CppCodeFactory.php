@@ -1,37 +1,37 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Input\ModelFactory;
-use ItiCps\Idmt\Input\ModelObject;
+use Ssaezba\DataModel\Input\ModelFactory;
+use Ssaezba\DataModel\Input\ModelObject;
 
 class CppCodeFactory
 {
     private static array $classes = [
         // Refined objects
-        ModelObject::EAttribute => \ItiCps\Idmt\Code\Cpp\CppAttribute::class,
-        ModelObject::EAttributeInit => \ItiCps\Idmt\Code\Cpp\CppAttributeInit::class,
-        ModelObject::EAttributeListValue => \ItiCps\Idmt\Code\Cpp\CppAttributeListValue::class,
-        ModelObject::EAttributeValue => \ItiCps\Idmt\Code\Cpp\CppAttributeValue::class,
-        ModelObject::EBasicType => \ItiCps\Idmt\Code\Cpp\CppBasicType::class,
-        ModelObject::EClassType => \ItiCps\Idmt\Code\Cpp\CppClassType::class,
-        ModelObject::EClassValue => \ItiCps\Idmt\Code\Cpp\CppClassValue::class,
-        ModelObject::EEnumType => \ItiCps\Idmt\Code\Cpp\CppEnumType::class,
-        ModelObject::EInterfaceType => \ItiCps\Idmt\Code\Cpp\CppInterfaceType::class,
-        ModelObject::ELiteralValue => \ItiCps\Idmt\Code\Cpp\CppLiteralValue::class,
-        ModelObject::EObjectValue => \ItiCps\Idmt\Code\Cpp\CppObjectValue::class,
-        ModelObject::EOperation => \ItiCps\Idmt\Code\Cpp\CppOperation::class,
-        ModelObject::EPackage => \ItiCps\Idmt\Code\Cpp\CppPackage::class,
-        ModelObject::EParameter => \ItiCps\Idmt\Code\Cpp\CppParameter::class,
-        ModelObject::EParameterValue => \ItiCps\Idmt\Code\Cpp\CppParameterValue::class,
-        ModelObject::ERecordType => \ItiCps\Idmt\Code\Cpp\CppRecordType::class,
-        ModelObject::ERecordValue => \ItiCps\Idmt\Code\Cpp\CppRecordValue::class,
-        ModelObject::EReference => \ItiCps\Idmt\Code\Cpp\CppReference::class,
-        ModelObject::EReferenceInit => \ItiCps\Idmt\Code\Cpp\CppReferenceInit::class,
-        ModelObject::EReferenceListValue => \ItiCps\Idmt\Code\Cpp\CppReferenceListValue::class,
-        ModelObject::EReferenceValue => \ItiCps\Idmt\Code\Cpp\CppReferenceValue::class,
-        ModelObject::ESpecification => \ItiCps\Idmt\Code\Cpp\CppSpecification::class,
-        ModelObject::ETypeExpressionValue => \ItiCps\Idmt\Code\Cpp\CppTypeExpressionValue::class,
+        ModelObject::EAttribute => \Ssaezba\DataModel\Code\Cpp\CppAttribute::class,
+        ModelObject::EAttributeInit => \Ssaezba\DataModel\Code\Cpp\CppAttributeInit::class,
+        ModelObject::EAttributeListValue => \Ssaezba\DataModel\Code\Cpp\CppAttributeListValue::class,
+        ModelObject::EAttributeValue => \Ssaezba\DataModel\Code\Cpp\CppAttributeValue::class,
+        ModelObject::EBasicType => \Ssaezba\DataModel\Code\Cpp\CppBasicType::class,
+        ModelObject::EClassType => \Ssaezba\DataModel\Code\Cpp\CppClassType::class,
+        ModelObject::EClassValue => \Ssaezba\DataModel\Code\Cpp\CppClassValue::class,
+        ModelObject::EEnumType => \Ssaezba\DataModel\Code\Cpp\CppEnumType::class,
+        ModelObject::EInterfaceType => \Ssaezba\DataModel\Code\Cpp\CppInterfaceType::class,
+        ModelObject::ELiteralValue => \Ssaezba\DataModel\Code\Cpp\CppLiteralValue::class,
+        ModelObject::EObjectValue => \Ssaezba\DataModel\Code\Cpp\CppObjectValue::class,
+        ModelObject::EOperation => \Ssaezba\DataModel\Code\Cpp\CppOperation::class,
+        ModelObject::EPackage => \Ssaezba\DataModel\Code\Cpp\CppPackage::class,
+        ModelObject::EParameter => \Ssaezba\DataModel\Code\Cpp\CppParameter::class,
+        ModelObject::EParameterValue => \Ssaezba\DataModel\Code\Cpp\CppParameterValue::class,
+        ModelObject::ERecordType => \Ssaezba\DataModel\Code\Cpp\CppRecordType::class,
+        ModelObject::ERecordValue => \Ssaezba\DataModel\Code\Cpp\CppRecordValue::class,
+        ModelObject::EReference => \Ssaezba\DataModel\Code\Cpp\CppReference::class,
+        ModelObject::EReferenceInit => \Ssaezba\DataModel\Code\Cpp\CppReferenceInit::class,
+        ModelObject::EReferenceListValue => \Ssaezba\DataModel\Code\Cpp\CppReferenceListValue::class,
+        ModelObject::EReferenceValue => \Ssaezba\DataModel\Code\Cpp\CppReferenceValue::class,
+        ModelObject::ESpecification => \Ssaezba\DataModel\Code\Cpp\CppSpecification::class,
+        ModelObject::ETypeExpressionValue => \Ssaezba\DataModel\Code\Cpp\CppTypeExpressionValue::class,
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

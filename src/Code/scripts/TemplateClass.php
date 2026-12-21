@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\LANG;
+namespace Ssaezba\DataModel\Code\LANG;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\SRC_CLASS;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\SRC_CLASS;
 
 class DST_CLASS extends SRC_CLASS implements CodeEntityInterface
 {

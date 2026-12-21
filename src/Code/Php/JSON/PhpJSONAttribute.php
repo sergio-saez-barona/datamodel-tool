@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php\JSON;
+namespace Ssaezba\DataModel\Code\Php\JSON;
 
-use ItiCps\Idmt\Code\Php\PhpHelper;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\EBasicType;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\EEnumType;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Code\Php\PhpHelper;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EAttribute;
+use Ssaezba\DataModel\Model\EBasicType;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\EEnumType;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpJSONAttribute extends EAttribute implements CodeEntityInterface
 {

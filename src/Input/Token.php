@@ -8,9 +8,9 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace ItiCps\Idmt\Input;
+namespace Ssaezba\DataModel\Input;
 
-class Token extends \ItiCps\Input\Parser\TokenBase
+class Token extends \Ssaezba\ParserSupport\TokenBase
 {
     // No external tokens defined 
 

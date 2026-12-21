@@ -6,11 +6,11 @@
 
 # GRAMMAR
 
-IGRAMMAR_TOOL = iti-grammar-tool
+IGRAMMAR_TOOL = ssb-grammar-gen
 GRAMMAR_FILE = idml.ebnf
 
-PARSER_NS = 'ItiCps\Idmt\Input'
-MODEL_NS = 'ItiCps\Idmt\Model'
+PARSER_NS = 'Ssaezba\DataModel\Input'
+MODEL_NS = 'Ssaezba\DataModel\Model'
 
 IGRAMMAR_OPTS = -k 10 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
 

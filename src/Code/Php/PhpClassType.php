@@ -1,22 +1,22 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpMatch;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Code\Php\PhpTrait;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\ReferenceRelationship;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Support\Std;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpMatch;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\PhpFastCode\Php\PhpTrait;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Support\Std;
 
 class PhpClassType extends EClassType implements CodeClassifierInterface
 {

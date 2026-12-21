@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Idmt\Model\ETypeExpressionValue;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EStructuralElement;
+use Ssaezba\DataModel\Model\ETypeExpressionValue;
 
 class CppTypeExpressionValue extends ETypeExpressionValue implements CodeExpressionInterface
 {

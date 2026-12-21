@@ -8,7 +8,7 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace ItiCps\Idmt\Input;
+namespace Ssaezba\DataModel\Input;
 
 class Rules
 {

@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EAttributeInit;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EAttributeInit;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpAttributeInit extends EAttributeInit implements CodeEntityInterface
 {

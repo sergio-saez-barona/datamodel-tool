@@ -1,21 +1,21 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EReference;
-use ItiCps\Idmt\Model\MapCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\ReferenceRelationship;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
-use ItiCps\Idmt\Support\Std;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EReference;
+use Ssaezba\DataModel\Model\MapCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
+use Ssaezba\DataModel\Support\Std;
 
 class PhpReference extends EReference implements CodeEntityInterface
 {

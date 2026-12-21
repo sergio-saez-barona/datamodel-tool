@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\ESpecification;
-use ItiCps\Code\Facades\Buffer;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\ESpecification;
+use Ssaezba\PhpFastCode\Facades\Buffer;
 
 class AdaSpecification extends ESpecification implements CodeEntityInterface
 {

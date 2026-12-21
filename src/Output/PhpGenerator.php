@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\Idmt\Output;
+namespace Ssaezba\DataModel\Output;
 
-use ItiCps\Code\Facades\Code;
-use ItiCps\Contracts\Config;
-use ItiCps\Idmt\Code\Php\PhpSpecification;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Facades\Model;
-use ItiCps\Idmt\Output\CodeGenerator;
+use Ssaezba\PhpFastCode\Facades\Code;
+use Ssaezba\AppSupport\Contracts\Config;
+use Ssaezba\DataModel\Code\Php\PhpSpecification;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Facades\Model;
+use Ssaezba\DataModel\Output\CodeGenerator;
 
 class PhpGenerator extends CodeGenerator
 {

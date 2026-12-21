@@ -1,17 +1,17 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Support\Std;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EAttribute;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Support\Std;
 
 class AdaAttribute extends EAttribute implements CodeEntityInterface
 {
@@ -109,14 +109,14 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
-            if ($cardinality->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
+            if ($cardinality->getKind() == \Ssaezba\DataModel\Model\CardinalityKind::Single) {
                 $defaultValue = $this->getInitValue()?->getValue()
                     ?? $classifier->getDefaultValue($cardinality);
                 if ($classifier->getFullName() === Std::EString) {
                     $defaultValue = "To_Unbounded_String ($defaultValue)";
                 }
                 $impl->addSentence("{$target}.{$fieldName} := {$defaultValue}");
-            } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
                 $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
                 $impl->addSentence("{$mapPkg}.Clear ({$target}.{$fieldName})");
             } else {
@@ -168,7 +168,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $usedIndex = $cardinality->getUsedIndex();
@@ -203,7 +203,7 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $decl->addParameter("Key", "String");

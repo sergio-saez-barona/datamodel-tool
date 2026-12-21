@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EReferenceInit;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EReferenceInit;
 
 class PhpReferenceInit extends EReferenceInit implements CodeEntityInterface
 {

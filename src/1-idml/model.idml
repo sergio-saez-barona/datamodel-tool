@@ -1,7 +1,7 @@
 
 import "parser-support.idml" as Input
 
-package ItiCps.Idmt.Model
+package Ssaezba.DataModel.Model
 
     # ESpecification
 

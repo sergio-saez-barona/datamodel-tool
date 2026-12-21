@@ -1,5 +1,5 @@
 
-package ItiCps.Input.Parser {
+package Ssaezba.ParserSupport {
 
     // Base class
     class ParserNode is transient {

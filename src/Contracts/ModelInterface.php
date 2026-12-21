@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
-use ItiCps\Idmt\Model\ESpecification;
+use Ssaezba\DataModel\Model\ESpecification;
 
 interface ModelInterface
 {

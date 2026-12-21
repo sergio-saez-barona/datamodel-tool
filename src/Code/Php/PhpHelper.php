@@ -1,15 +1,15 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\EEnumLiteral;
-use ItiCps\Idmt\Model\EEnumType;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Idmt\Model\Visibility;
-use ItiCps\Utilities\Str;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\EEnumLiteral;
+use Ssaezba\DataModel\Model\EEnumType;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\DataModel\Model\EStructuralElement;
+use Ssaezba\DataModel\Model\Visibility;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class PhpHelper
 {

@@ -8,9 +8,9 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace ItiCps\Idmt\Input;
+namespace Ssaezba\DataModel\Input;
 
-abstract class Scanner extends \ItiCps\Input\Parser\ScannerBase
+abstract class Scanner extends \Ssaezba\ParserSupport\ScannerBase
 {
     protected array $symbols = [';', '{', '}', '.', ',', ':', '->', '=>', '->>', '(', ')', '=', '@', '[', ']', '<-', '::', '?', '..'];
 

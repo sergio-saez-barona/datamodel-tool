@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EEnumType;
-use ItiCps\Idmt\Model\ELiteralValue;
-use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Idmt\Model\LiteralKind;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EEnumType;
+use Ssaezba\DataModel\Model\ELiteralValue;
+use Ssaezba\DataModel\Model\EStructuralElement;
+use Ssaezba\DataModel\Model\LiteralKind;
 
 class CppLiteralValue extends ELiteralValue implements CodeExpressionInterface
 {

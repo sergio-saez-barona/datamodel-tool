@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Idmt\Traits;
+namespace Ssaezba\DataModel\Traits;
 
-use ItiCps\Code\Core\Directory;
+use Ssaezba\PhpFastCode\Core\Directory;
 
 trait OutputDirectoryTrait
 {

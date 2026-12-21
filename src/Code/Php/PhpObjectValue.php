@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\EObjectValue;
-use ItiCps\Idmt\Model\EStructuralElement;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\EObjectValue;
+use Ssaezba\DataModel\Model\EStructuralElement;
 
 class PhpObjectValue extends EObjectValue implements CodeExpressionInterface
 {

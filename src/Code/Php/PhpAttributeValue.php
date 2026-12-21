@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Idmt\Model\AttributeExpressionKind;
-use ItiCps\Idmt\Model\EAttributeValue;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Model\AttributeExpressionKind;
+use Ssaezba\DataModel\Model\EAttributeValue;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpAttributeValue extends EAttributeValue
 {

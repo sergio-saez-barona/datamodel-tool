@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EOperation;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Support\Std;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EOperation;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Support\Std;
 
 class PhpOperation extends EOperation implements CodeEntityInterface
 {

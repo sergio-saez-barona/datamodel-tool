@@ -11,7 +11,7 @@ INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 
 # TOOLS
 
-IDMT = ${ROOTDIR}/bin/iti-datamodel-tool
+IDMT = ${ROOTDIR}/bin/ssb-datamodel-tool
 FILES = example.idml
 
 # RULES

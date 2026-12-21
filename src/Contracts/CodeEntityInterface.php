@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
-use ItiCps\Code\Core\View;
+use Ssaezba\PhpFastCode\Core\View;
 
 interface CodeEntityInterface
 {

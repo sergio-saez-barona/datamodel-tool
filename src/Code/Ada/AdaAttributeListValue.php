@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EAttributeListValue;
-use ItiCps\Idmt\Model\EStructuralElement;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EAttributeListValue;
+use Ssaezba\DataModel\Model\EStructuralElement;
 
 class AdaAttributeListValue extends EAttributeListValue implements CodeExpressionInterface
 {

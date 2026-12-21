@@ -1,4 +1,4 @@
-# ITI DataModel Tool - Project Context
+# DataModel Tool - Project Context
 
 ## Overview
 This is a code generation tool that takes data model definitions written in a custom grammar (IDML/IDML2) and generates code in multiple programming languages. The tool is written in PHP and uses a custom library called `phpfastcode` for code generation.
@@ -66,7 +66,7 @@ Each target language follows the same pattern:
 - AdaHelper::generateImports for with/use clauses
 - Parameter default values support
 
-## phpfastcode Library (`vendor/iticps/phpfastcode/`)
+## phpfastcode Library (`vendor/ssaezba/phpfastcode/`)
 Custom code generation library with language-specific constructs:
 - **Core**: Node, Block, TextBlock, Text, View, PlaceHolderTrait, File, Directory
 - **C**: CFile, CFunction, CParameter, CIf, CForEach, CSentence, CCommentBlock, CTypedef

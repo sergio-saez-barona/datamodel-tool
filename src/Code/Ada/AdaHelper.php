@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EClassifier;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\EEnumLiteral;
-use ItiCps\Idmt\Model\EEnumType;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Utilities\Str;
-use ItiCps\Code\Core\TextBlock;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\EClassifier;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\EEnumLiteral;
+use Ssaezba\DataModel\Model\EEnumType;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\DataModel\Model\EStructuralElement;
+use Ssaezba\AppSupport\Utilities\Str;
+use Ssaezba\PhpFastCode\Core\TextBlock;
 
 class AdaHelper
 {
@@ -92,7 +92,7 @@ class AdaHelper
     {
         $baseName = Str::pascal($member->getName());
 
-        if ($member instanceof \ItiCps\Idmt\Model\EReference) {
+        if ($member instanceof \Ssaezba\DataModel\Model\EReference) {
             return $baseName . "_Reference";
         }
 
@@ -108,28 +108,28 @@ class AdaHelper
     {
         $baseName = Str::pascal($member->getName());
 
-        if ($member instanceof \ItiCps\Idmt\Model\EReference) {
+        if ($member instanceof \Ssaezba\DataModel\Model\EReference) {
             $suffix = "_Ref";
         } else {
             $suffix = "_Field";
         }
 
         $cardinality = $member->getCardinality();
-        if ($cardinality instanceof \ItiCps\Idmt\Model\ArrayCardinality) {
+        if ($cardinality instanceof \Ssaezba\DataModel\Model\ArrayCardinality) {
             $suffix .= "_Array";
-        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $suffix .= "_Map";
         }
 
         return $baseName . $suffix;
     }
 
-    public static function getOperationName(\ItiCps\Idmt\Model\EOperation $operation): string
+    public static function getOperationName(\Ssaezba\DataModel\Model\EOperation $operation): string
     {
         return Str::pascal($operation->getName());
     }
 
-    public static function getParameterName(\ItiCps\Idmt\Model\EParameter $parameter): string
+    public static function getParameterName(\Ssaezba\DataModel\Model\EParameter $parameter): string
     {
         return Str::pascal($parameter->getName());
     }
@@ -143,9 +143,9 @@ class AdaHelper
      * Returns true if the native Ada type needs String<->Unbounded_String conversion
      * in getters/setters
      */
-    public static function needsStringConversion(\ItiCps\Idmt\Model\EClassifier $classifier): bool
+    public static function needsStringConversion(\Ssaezba\DataModel\Model\EClassifier $classifier): bool
     {
-        if ($classifier->getKind() != \ItiCps\Idmt\Model\ClassifierKind::BasicType) {
+        if ($classifier->getKind() != \Ssaezba\DataModel\Model\ClassifierKind::BasicType) {
             return false;
         }
         $native = $classifier->findInRepresentations("ada");
@@ -187,7 +187,7 @@ class AdaHelper
             $kind = $usedClassifier->getKind();
 
             // Basic types: add required packages (e.g. Interfaces)
-            if ($kind == \ItiCps\Idmt\Model\ClassifierKind::BasicType) {
+            if ($kind == \Ssaezba\DataModel\Model\ClassifierKind::BasicType) {
                 $native = $usedClassifier->findInRepresentations("ada");
                 if ($native) {
                     foreach ($native->getRequiredUrls() as $url) {
@@ -201,7 +201,7 @@ class AdaHelper
             }
 
             // Enums from own package: no with needed (in root package)
-            if ($kind == \ItiCps\Idmt\Model\ClassifierKind::EnumType) {
+            if ($kind == \Ssaezba\DataModel\Model\ClassifierKind::EnumType) {
                 $enumPackage = self::getPackageName($usedClassifier->getPackage());
                 if ($enumPackage === $ownPackageName) {
                     // Same package root, just need with of root package

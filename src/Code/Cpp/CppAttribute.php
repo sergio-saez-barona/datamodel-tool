@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EAttribute;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
 
 class CppAttribute extends EAttribute implements CodeEntityInterface
 {
@@ -164,7 +164,7 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
 
         [$decl, $impl] = $this->createAccessMethod("remove");
 
-        if ($this->getCardinality() instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        if ($this->getCardinality() instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             // Map: remove by key
             $decl->setReturn("void");
             $decl->addParameter("key", "const std::string &");

@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Model\EStructuralElement;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Model\EStructuralElement;
 
 interface CodeExpressionInterface
 {

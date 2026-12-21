@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EAttributeListValue;
-use ItiCps\Idmt\Model\EStructuralElement;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EAttributeListValue;
+use Ssaezba\DataModel\Model\EStructuralElement;
 
 class PhpAttributeListValue extends EAttributeListValue implements CodeExpressionInterface
 {

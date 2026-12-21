@@ -1,24 +1,24 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Php\PhpMember;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\AttributeExpressionKind;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\ClassifierKind;
-use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\EAttributeInit;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\EReference;
-use ItiCps\Idmt\Model\MapCardinality;
-use ItiCps\Idmt\Model\Permission;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\PhpFastCode\Php\PhpMember;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\AttributeExpressionKind;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\ClassifierKind;
+use Ssaezba\DataModel\Model\EAttribute;
+use Ssaezba\DataModel\Model\EAttributeInit;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\EReference;
+use Ssaezba\DataModel\Model\MapCardinality;
+use Ssaezba\DataModel\Model\Permission;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 trait PhpStructuralElementTrait
 {

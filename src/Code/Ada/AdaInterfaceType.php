@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EInterfaceType;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EInterfaceType;
 
 class AdaInterfaceType extends EInterfaceType implements CodeEntityInterface
 {

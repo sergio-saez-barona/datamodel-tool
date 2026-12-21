@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EParameter;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EParameter;
 
 class PhpParameter extends EParameter implements CodeEntityInterface
 {

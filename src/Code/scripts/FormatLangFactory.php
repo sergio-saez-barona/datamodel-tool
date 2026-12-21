@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Idmt\Code\LANG\FORMAT;
+namespace Ssaezba\DataModel\Code\LANG\FORMAT;
 
-use ItiCps\Idmt\Input\ModelFactory;
-use ItiCps\Idmt\Input\ModelObject;
+use Ssaezba\DataModel\Input\ModelFactory;
+use Ssaezba\DataModel\Input\ModelObject;
 
 class FACTORY_CLASS
 {

@@ -1,19 +1,19 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Code\Php\PhpTrait;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\ERecordType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\PhpFastCode\Php\PhpTrait;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\ERecordType;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 class PhpRecordType extends ERecordType implements CodeClassifierInterface
 {

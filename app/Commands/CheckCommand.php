@@ -3,11 +3,11 @@
 namespace App\Commands;
 
 use App\Console;
-use ItiCps\Console\Flag;
-use ItiCps\Console\OptionList;
-use ItiCps\Console\Terminal;
-use ItiCps\Support\Facades\Cache;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Flag;
+use Ssaezba\AppSupport\Console\OptionList;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Support\Facades\Cache;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class CheckCommand extends BaseCommand
 {

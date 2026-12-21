@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
 interface ParserInterface
 {

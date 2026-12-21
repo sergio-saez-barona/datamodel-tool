@@ -1,6 +1,6 @@
 ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
-ITI-DATAMODEL-GEN = iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
+SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -15,8 +15,8 @@ INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 # TOOLS
 #
 
-# ITI-DATAMODEL-GEN = ${ROOTDIR}/vendor/art2kitekt/iti-datamodel-gen/bin/iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
-ITI-DATAMODEL-GEN = iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
+# SSB-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -40,7 +40,7 @@ PHP-OUT = php
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} -i ${FILES} -o ${PHP-OUT} -l php
+	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} -i ${FILES} -o ${PHP-OUT} -l php
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
@@ -56,7 +56,7 @@ CPP-OUT = cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${ITI-DATAMODEL-GEN} ${CPP_FLAGS} ${INCLUDES} -i ${FILES} -o ${CPP-OUT} -l c++
+	@${SSB-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} -i ${FILES} -o ${CPP-OUT} -l c++
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true

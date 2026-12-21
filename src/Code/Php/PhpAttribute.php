@@ -1,19 +1,19 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\ClassifierKind;
-use ItiCps\Idmt\Model\EAttribute;
-use ItiCps\Idmt\Model\MapCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\ClassifierKind;
+use Ssaezba\DataModel\Model\EAttribute;
+use Ssaezba\DataModel\Model\MapCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
 
 class PhpAttribute extends EAttribute implements CodeEntityInterface
 {

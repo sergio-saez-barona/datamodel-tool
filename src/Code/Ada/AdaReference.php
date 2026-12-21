@@ -1,17 +1,17 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EReference;
-use ItiCps\Idmt\Model\ReferenceRelationship;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Model\Visibility;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ERecordType;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EReference;
+use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Model\Visibility;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ERecordType;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {
@@ -124,13 +124,13 @@ class AdaReference extends EReference implements CodeEntityInterface
             $target = $this->getTargetPrefix();
             $targetUnsetMethod = $this->getTargetMethodName("unset");
 
-            if ($cardinality->getKind() == \ItiCps\Idmt\Model\CardinalityKind::Single) {
+            if ($cardinality->getKind() == \Ssaezba\DataModel\Model\CardinalityKind::Single) {
                 if ($targetUnsetMethod) {
                     $impl->addIf("{$target}.{$fieldName} /= null")
                         ->addSentence("{$target}.{$fieldName}.{$targetUnsetMethod}");
                 }
                 $impl->addSentence("{$target}.{$fieldName} := null");
-            } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+            } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
                 $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
                 if ($targetUnsetMethod) {
                     $forCode = $impl->addFor("Cursor", "{$mapPkg}.Iterate ({$target}.{$fieldName})");
@@ -189,7 +189,7 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $usedIndex = $cardinality->getUsedIndex();
@@ -233,7 +233,7 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-        } elseif ($cardinality instanceof \ItiCps\Idmt\Model\MapCardinality) {
+        } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
             $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
             $decl->addParameter("Key", "String");

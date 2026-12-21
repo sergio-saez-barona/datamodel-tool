@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php\JSON;
+namespace Ssaezba\DataModel\Code\Php\JSON;
 
-use ItiCps\Idmt\Code\Php\PhpHelper;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EReference;
-use ItiCps\Idmt\Model\ReferenceRelationship;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Code\Php\PhpHelper;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EReference;
+use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpJSONReference extends EReference implements CodeEntityInterface
 {

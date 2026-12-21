@@ -2,7 +2,7 @@
 
 namespace App\Commands;
 
-use ItiCps\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Config;
 
 class AdaCommand extends GenerateCommand
 {

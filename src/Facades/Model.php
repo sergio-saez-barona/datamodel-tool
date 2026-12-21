@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Facades;
+namespace Ssaezba\DataModel\Facades;
 
-use ItiCps\Idmt\Model\ESpecification;
-use ItiCps\Idmt\Contracts\ModelInterface;
-use ItiCps\Support\Facades\Facade;
+use Ssaezba\DataModel\Model\ESpecification;
+use Ssaezba\DataModel\Contracts\ModelInterface;
+use Ssaezba\AppSupport\Support\Facades\Facade;
 
 /**
  * Class Model

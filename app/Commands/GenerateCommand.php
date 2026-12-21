@@ -3,16 +3,16 @@
 namespace App\Commands;
 
 use Exception;
-use ItiCps\Code\Core\Directory;
-use ItiCps\Code\Facades\Code;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\Console\OutputDirectory;
-use ItiCps\Console\Terminal;
-use ItiCps\Idmt\Facades\Model;
-use ItiCps\Idmt\Model\ESpecification;
-use ItiCps\Support\Facades\Cache;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\Directory;
+use Ssaezba\PhpFastCode\Facades\Code;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
+use Ssaezba\AppSupport\Console\OutputDirectory;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\DataModel\Facades\Model;
+use Ssaezba\DataModel\Model\ESpecification;
+use Ssaezba\AppSupport\Support\Facades\Cache;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class GenerateCommand extends BaseCommand
 {
@@ -45,7 +45,7 @@ class GenerateCommand extends BaseCommand
         $this->getOptionList()->addOption($outputDir);
 
         // Serialization format option
-        $serialize = new \ItiCps\Console\Value("serialize", "s", false);
+        $serialize = new \Ssaezba\AppSupport\Console\Value("serialize", "s", false);
         $serialize->setLabel("format");
         $serialize->setDescription("Generate serialization code for the specified format (e.g., json) instead of model code");
         $this->getOptionList()->addOption($serialize);

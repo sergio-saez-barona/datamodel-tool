@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Code\Core\Node;
-use ItiCps\Idmt\Contracts\CodeExpressionInterface;
-use ItiCps\Idmt\Model\EStructuralElement;
-use ItiCps\Idmt\Model\ETypeExpressionValue;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\DataModel\Contracts\CodeExpressionInterface;
+use Ssaezba\DataModel\Model\EStructuralElement;
+use Ssaezba\DataModel\Model\ETypeExpressionValue;
 
 class AdaTypeExpressionValue extends ETypeExpressionValue implements CodeExpressionInterface
 {

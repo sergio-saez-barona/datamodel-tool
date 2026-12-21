@@ -1,9 +1,9 @@
 <?php
 
 
-namespace ItiCps\Idmt\Traits;
+namespace Ssaezba\DataModel\Traits;
 
-use ItiCps\Idmt\Model\ESpecification;
+use Ssaezba\DataModel\Model\ESpecification;
 
 trait ModelReferencesTrait
 {

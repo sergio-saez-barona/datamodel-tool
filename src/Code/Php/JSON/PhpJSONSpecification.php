@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php\JSON;
+namespace Ssaezba\DataModel\Code\Php\JSON;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\ESpecification;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\ESpecification;
 
 class PhpJSONSpecification extends ESpecification implements CodeEntityInterface
 {

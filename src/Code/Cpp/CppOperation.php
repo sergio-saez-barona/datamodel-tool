@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\DataKind;
-use ItiCps\Idmt\Model\EOperation;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Idmt\Support\Std;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\DataKind;
+use Ssaezba\DataModel\Model\EOperation;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Support\Std;
 
 class CppOperation extends EOperation implements CodeEntityInterface
 {

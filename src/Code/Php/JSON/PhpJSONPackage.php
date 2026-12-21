@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php\JSON;
+namespace Ssaezba\DataModel\Code\Php\JSON;
 
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpMatch;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Idmt\Code\Php\PhpHelper;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpMatch;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\DataModel\Code\Php\PhpHelper;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpJSONPackage extends EPackage implements CodeEntityInterface
 {

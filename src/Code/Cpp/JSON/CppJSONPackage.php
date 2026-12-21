@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp\JSON;
+namespace Ssaezba\DataModel\Code\Cpp\JSON;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EPackage;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EPackage;
 
 class CppJSONPackage extends EPackage implements CodeEntityInterface
 {

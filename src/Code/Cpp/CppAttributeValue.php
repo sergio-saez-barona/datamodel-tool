@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\AttributeExpressionKind;
-use ItiCps\Idmt\Model\EAttributeValue;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\AttributeExpressionKind;
+use Ssaezba\DataModel\Model\EAttributeValue;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class CppAttributeValue extends EAttributeValue implements CodeEntityInterface
 {

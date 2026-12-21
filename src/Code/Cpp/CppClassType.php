@@ -1,17 +1,17 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\MapCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\MapCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 class CppClassType extends EClassType implements CodeClassifierInterface
 {
@@ -141,7 +141,7 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $ctor = $impl->addMethod("{$typeName}::{$typeName}", true);
         $ctor->setReturn("");
         if ($this->isSerializable()) {
-            if ($this->getSuperType()->getLocalName() == \ItiCps\Idmt\Support\Std::EClass) {
+            if ($this->getSuperType()->getLocalName() == \Ssaezba\DataModel\Support\Std::EClass) {
                 $ctor->addCommentLine("Root serializable class");
             } else {
                 $ctor->addSentence("{$superClass}::{$superClass}()");

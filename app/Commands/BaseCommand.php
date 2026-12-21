@@ -3,16 +3,16 @@
 namespace App\Commands;
 
 use App\Console;
-use ItiCps\Console\Command;
-use ItiCps\Console\InputDirectory;
-use ItiCps\Console\InputFile;
-use ItiCps\Console\Terminal;
-use ItiCps\Idmt\Contracts\ParserInterface;
-use ItiCps\Idmt\Facades\Model;
-use ItiCps\Idmt\Model\ESpecification;
-use ItiCps\Idmt\Providers\ModelSpec;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Command;
+use Ssaezba\AppSupport\Console\InputDirectory;
+use Ssaezba\AppSupport\Console\InputFile;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\DataModel\Contracts\ParserInterface;
+use Ssaezba\DataModel\Facades\Model;
+use Ssaezba\DataModel\Model\ESpecification;
+use Ssaezba\DataModel\Providers\ModelSpec;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 abstract class BaseCommand extends Command
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Idmt\Model\EReferenceValue;
+use Ssaezba\DataModel\Model\EReferenceValue;
 
 class PhpReferenceValue extends EReferenceValue
 {

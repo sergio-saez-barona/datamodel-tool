@@ -1,32 +1,37 @@
 {
-  "name": "iticps/iti-datamodel-tool",
+  "name": "ssaezba/datamodel-tool",
+  "description": "Data model definition tool (IDML) and multi-language code generator",
   "version": "0.1",
   "require": {
-    "iticps/appsupport": "dev-master",
-    "iticps/parsersupport": "dev-develop",
-    "iticps/phpfastcode": "dev-develop"
+    "php": ">=8.2",
+    "ssaezba/appsupport": "^2.0",
+    "ssaezba/parsersupport": "dev-main",
+    "ssaezba/phpfastcode": "dev-main"
   },
   "repositories": [
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/app-support.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/app-support.git"
     },
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/php-fast-code.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/php-fast-code.git"
     },
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/parser-support.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/parser-support.git"
     }
   ],
   "autoload": {
     "psr-4": {
       "App\\": "app",
-      "ItiCps\\Idmt\\": "src",
-      "ECore\\" : "lib/Php/ECore"
+      "Ssaezba\\DataModel\\": "src",
+      "ECore\\": "lib/Php/ECore"
     }
   },
+  "bin": [
+    "bin/ssb-datamodel-tool"
+  ],
   "minimum-stability": "dev",
   "prefer-stable": true
 }

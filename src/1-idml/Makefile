@@ -8,8 +8,8 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-# ITI-DATAMODEL-GEN = ${ROOTDIR}/vendor/art2kitekt/iti-datamodel-gen/bin/iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
-ITI-DATAMODEL-GEN = iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
+# SSB-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -22,7 +22,7 @@ SETTINGS =
 # IDML
 
 PHP_FLAGS = --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
-INCLUDES = -I ${ROOTDIR}/vendor/iticps/parsersupport/src/Input/Parser/auto
+INCLUDES = -I ${ROOTDIR}/vendor/ssaezba/parsersupport/src/Input/Parser/auto
 
 FILES = -i model.idml
 
@@ -43,7 +43,7 @@ PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
+	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
@@ -71,7 +71,7 @@ CPP-OUT = cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${ITI-DATAMODEL-GEN} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
+	@${SSB-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -86,7 +86,7 @@ clean-cpp:
 DOC-OUT = doc
 
 html:
-	@${ITI-DATAMODEL-GEN} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
+	@${SSB-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
 
 clean-html:
 	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true

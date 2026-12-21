@@ -14,7 +14,7 @@ return [
 
     'info' => [
         // Name
-        'name' => 'ITI DataModel Tool',
+        'name' => 'DataModel Tool',
 
         // Version
         'version' => '0.1',
@@ -59,7 +59,7 @@ return [
      */
 
     'singletons' => [
-        \ItiCps\Idmt\Contracts\ParserInterface::class => \ItiCps\Idmt\Input\IdmlParser::class,
+        \Ssaezba\DataModel\Contracts\ParserInterface::class => \Ssaezba\DataModel\Input\IdmlParser::class,
     ],
 
     /**
@@ -77,29 +77,29 @@ return [
 
     'classes' => [
         // Required for Code facade
-        \ItiCps\Code\Contracts\CodeInterface::class => \ItiCps\Code\CodeManager::class,
+        \Ssaezba\PhpFastCode\Contracts\CodeInterface::class => \Ssaezba\PhpFastCode\CodeManager::class,
         // Required for CodeView facade
-        \ItiCps\Idmt\Contracts\CodeViewInterface::class => \ItiCps\Code\Core\View::class,
+        \Ssaezba\DataModel\Contracts\CodeViewInterface::class => \Ssaezba\PhpFastCode\Core\View::class,
         // Required for Cache facade
-        \ItiCps\Contracts\CacheInterface::class => \ItiCps\Support\Cache::class,
+        \Ssaezba\AppSupport\Contracts\CacheInterface::class => \Ssaezba\AppSupport\Support\Cache::class,
 
         // Required for Model facade (app specific)
-        \ItiCps\Idmt\Contracts\ModelInterface::class => \ItiCps\Idmt\Providers\ModelSpec::class,
+        \Ssaezba\DataModel\Contracts\ModelInterface::class => \Ssaezba\DataModel\Providers\ModelSpec::class,
 
         // Code generators
-        "lang.php" => \ItiCps\Idmt\Output\PhpGenerator::class,
-        "factory.php" => \ItiCps\Idmt\Code\Php\PhpCodeFactory::class,
+        "lang.php" => \Ssaezba\DataModel\Output\PhpGenerator::class,
+        "factory.php" => \Ssaezba\DataModel\Code\Php\PhpCodeFactory::class,
 
-        "lang.c++" => \ItiCps\Idmt\Output\CppGenerator::class,
-        "factory.c++" => \ItiCps\Idmt\Code\Cpp\CppCodeFactory::class,
+        "lang.c++" => \Ssaezba\DataModel\Output\CppGenerator::class,
+        "factory.c++" => \Ssaezba\DataModel\Code\Cpp\CppCodeFactory::class,
 
-        "lang.ada" => \ItiCps\Idmt\Output\AdaGenerator::class,
-        "factory.ada" => \ItiCps\Idmt\Code\Ada\AdaCodeFactory::class,
+        "lang.ada" => \Ssaezba\DataModel\Output\AdaGenerator::class,
+        "factory.ada" => \Ssaezba\DataModel\Code\Ada\AdaCodeFactory::class,
 
         // Serialization factories (JSON)
-        "serializer.php.json" => \ItiCps\Idmt\Code\Php\JSON\PhpJSONCodeFactory::class,
-        "serializer.c++.json" => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONCodeFactory::class,
-        "serializer.ada.json" => \ItiCps\Idmt\Code\Ada\JSON\AdaJSONCodeFactory::class,
+        "serializer.php.json" => \Ssaezba\DataModel\Code\Php\JSON\PhpJSONCodeFactory::class,
+        "serializer.c++.json" => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONCodeFactory::class,
+        "serializer.ada.json" => \Ssaezba\DataModel\Code\Ada\JSON\AdaJSONCodeFactory::class,
     ],
 
     /**
@@ -116,7 +116,7 @@ return [
      */
 
     'aliases' => [
-        "parser" => \ItiCps\Idmt\Contracts\ParserInterface::class
+        "parser" => \Ssaezba\DataModel\Contracts\ParserInterface::class
     ],
 
     /**
@@ -131,10 +131,10 @@ return [
      */
 
     'providers' => [
-        "code.c" => \ItiCps\Code\C\CLangSupport::class,
-        "code.c++" => \ItiCps\Code\Cpp\CppLangSupport::class,
-        "code.ada" => \ItiCps\Code\Ada\AdaLangSupport::class,
-        "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
+        "code.c" => \Ssaezba\PhpFastCode\C\CLangSupport::class,
+        "code.c++" => \Ssaezba\PhpFastCode\Cpp\CppLangSupport::class,
+        "code.ada" => \Ssaezba\PhpFastCode\Ada\AdaLangSupport::class,
+        "code.php" => \Ssaezba\PhpFastCode\Php\PhpLangSupport::class,
     ],
 
 ];

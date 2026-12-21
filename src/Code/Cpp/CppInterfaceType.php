@@ -1,14 +1,15 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp;
+namespace Ssaezba\DataModel\Code\Cpp;
 
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EInterfaceType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EInterfaceType;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 class CppInterfaceType extends EInterfaceType implements CodeClassifierInterface
 {
@@ -77,8 +78,11 @@ class CppInterfaceType extends EInterfaceType implements CodeClassifierInterface
         return "std::vector<{$ptrType}>";
     }
 
-    function getDefaultValue(): string
+    function getDefaultValue(ElementCardinality $cardinality): string
     {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
+            return "";
+        }
         return "nullptr";
     }
 }

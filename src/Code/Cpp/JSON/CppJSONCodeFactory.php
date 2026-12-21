@@ -1,23 +1,23 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Cpp\JSON;
+namespace Ssaezba\DataModel\Code\Cpp\JSON;
 
-use ItiCps\Idmt\Input\ModelFactory;
-use ItiCps\Idmt\Input\ModelObject;
+use Ssaezba\DataModel\Input\ModelFactory;
+use Ssaezba\DataModel\Input\ModelObject;
 
 class CppJSONCodeFactory
 {
     private static array $classes = [
         // Refined objects
-        ModelObject::EAttribute => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONAttribute::class,
-        ModelObject::EBasicType => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONBasicType::class,
-        ModelObject::EClassType => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONClassType::class,
-        ModelObject::EEnumType => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONEnumType::class,
-        ModelObject::EPackage => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONPackage::class,
-        ModelObject::EParameter => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONParameter::class,
-        ModelObject::ERecordType => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONRecordType::class,
-        ModelObject::EReference => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONReference::class,
-        ModelObject::ESpecification => \ItiCps\Idmt\Code\Cpp\JSON\CppJSONSpecification::class
+        ModelObject::EAttribute => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONAttribute::class,
+        ModelObject::EBasicType => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONBasicType::class,
+        ModelObject::EClassType => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONClassType::class,
+        ModelObject::EEnumType => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONEnumType::class,
+        ModelObject::EPackage => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONPackage::class,
+        ModelObject::EParameter => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONParameter::class,
+        ModelObject::ERecordType => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONRecordType::class,
+        ModelObject::EReference => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONReference::class,
+        ModelObject::ESpecification => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONSpecification::class
     ];
 
     public static function updateFactory(ModelFactory $modelFactory): void

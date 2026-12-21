@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Idmt\Input;
+namespace Ssaezba\DataModel\Input;
 
 class IdmlScanner extends Scanner
 {

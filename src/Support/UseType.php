@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\Idmt\Support;
+namespace Ssaezba\DataModel\Support;
 
 enum UseType
 {

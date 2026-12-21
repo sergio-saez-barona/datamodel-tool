@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada\JSON;
+namespace Ssaezba\DataModel\Code\Ada\JSON;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EClassType;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EClassType;
 
 class AdaJSONClassType extends EClassType implements CodeEntityInterface
 {

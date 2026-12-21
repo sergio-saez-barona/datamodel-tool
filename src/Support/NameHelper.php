@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\Idmt\Support;
+namespace Ssaezba\DataModel\Support;
 
-use ItiCps\Utilities\Str;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class NameHelper
 {

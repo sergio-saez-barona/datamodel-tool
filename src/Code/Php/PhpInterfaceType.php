@@ -1,14 +1,15 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Php\PhpInterface;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EInterfaceType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\TypeUsage;
+use Ssaezba\PhpFastCode\Php\PhpInterface;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EInterfaceType;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\TypeUsage;
 
 class PhpInterfaceType extends EInterfaceType implements CodeClassifierInterface
 {
@@ -60,8 +61,11 @@ class PhpInterfaceType extends EInterfaceType implements CodeClassifierInterface
         return $this->getName();
     }
 
-    function getDefaultValue(): string
+    function getDefaultValue(ElementCardinality $cardinality): string
     {
+        if ($cardinality->getKind() != CardinalityKind::Single) {
+            return "[]";
+        }
         return "null";
     }
 

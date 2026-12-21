@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada\JSON;
+namespace Ssaezba\DataModel\Code\Ada\JSON;
 
-use ItiCps\Code\Core\View;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Model\EReference;
+use Ssaezba\PhpFastCode\Core\View;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Model\EReference;
 
 class AdaJSONReference extends EReference implements CodeEntityInterface
 {

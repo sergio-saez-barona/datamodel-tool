@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php\JSON;
+namespace Ssaezba\DataModel\Code\Php\JSON;
 
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Idmt\Code\Php\PhpHelper;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\EClassType;
-use ItiCps\Idmt\Support\Std;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\DataModel\Code\Php\PhpHelper;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Support\Std;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpJSONClassType extends EClassType implements CodeEntityInterface
 {

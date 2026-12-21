@@ -1,19 +1,19 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Php;
+namespace Ssaezba\DataModel\Code\Php;
 
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Idmt\Contracts\CodeClassifierInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\CardinalityKind;
-use ItiCps\Idmt\Model\EEnumLiteral;
-use ItiCps\Idmt\Model\EEnumType;
-use ItiCps\Idmt\Model\ElementCardinality;
-use ItiCps\Idmt\Model\ELiteralValue;
-use ItiCps\Idmt\Model\ParameterDirection;
-use ItiCps\Idmt\Model\SingleCardinality;
-use ItiCps\Idmt\Model\TypeUsage;
-use ItiCps\Utilities\Str;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\CardinalityKind;
+use Ssaezba\DataModel\Model\EEnumLiteral;
+use Ssaezba\DataModel\Model\EEnumType;
+use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ELiteralValue;
+use Ssaezba\DataModel\Model\ParameterDirection;
+use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class PhpEnumType extends EEnumType implements CodeClassifierInterface
 {

@@ -1,15 +1,15 @@
 <?php
 
-namespace ItiCps\Idmt\Code\Ada;
+namespace Ssaezba\DataModel\Code\Ada;
 
-use ItiCps\Code\Ada\AdaWith;
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Idmt\Contracts\CodeEntityInterface;
-use ItiCps\Idmt\Facades\CodeView;
-use ItiCps\Idmt\Model\ClassifierKind;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Support\Facades\Log;
-use ItiCps\Utilities\Str;
+use Ssaezba\PhpFastCode\Ada\AdaWith;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\DataModel\Contracts\CodeEntityInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\ClassifierKind;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class AdaPackage extends EPackage implements CodeEntityInterface
 {

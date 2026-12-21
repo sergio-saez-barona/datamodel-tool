@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Contracts;
+namespace Ssaezba\DataModel\Contracts;
 
-use ItiCps\Code\Contracts\PlaceHolderInterface;
-use ItiCps\Code\Core\Node;
-use ItiCps\Code\Core\View;
+use Ssaezba\PhpFastCode\Contracts\PlaceHolderInterface;
+use Ssaezba\PhpFastCode\Core\Node;
+use Ssaezba\PhpFastCode\Core\View;
 
 interface CodeViewInterface extends PlaceHolderInterface
 {

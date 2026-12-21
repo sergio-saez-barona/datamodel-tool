@@ -3,8 +3,8 @@
 namespace App\Commands;
 
 use App\Commands\GenerateCommand;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpCommand extends GenerateCommand
 {

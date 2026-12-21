@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\Idmt\Output;
+namespace Ssaezba\DataModel\Output;
 
-use ItiCps\Contracts\Config;
-use ItiCps\Idmt\Model\EPackage;
-use ItiCps\Idmt\Traits\OutputDirectoryTrait;
+use Ssaezba\AppSupport\Contracts\Config;
+use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\DataModel\Traits\OutputDirectoryTrait;
 
 abstract class CodeGenerator
 {
@@ -15,7 +15,7 @@ abstract class CodeGenerator
      */
     public function __construct()
     {
-        \ItiCps\Support\Facades\Config::load("code");
+        \Ssaezba\AppSupport\Support\Facades\Config::load("code");
     }
 
     protected function preparePackageDirectory(EPackage $package, bool $hierarchical = true): void
