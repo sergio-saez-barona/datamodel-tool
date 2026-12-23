@@ -6,13 +6,13 @@
 
 # GRAMMAR
 
-IGRAMMAR_TOOL = cdt-grammar-gen
+GRAMMAR_GEN = cdt-grammar-gen
 GRAMMAR_FILE = cdml.ebnf
 
 PARSER_NS = 'Ssaezba\DataModel\Input'
 MODEL_NS = 'Ssaezba\DataModel\Model'
 
-IGRAMMAR_OPTS = -k 10 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
+GRAMMAR_GEN_OPTS = -k 10 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
 
 #
 # RULES
@@ -30,7 +30,7 @@ PHP-OUT = auto/php
 PHP-TARGET = ../Input
 
 php: clean-php
-	${IGRAMMAR_TOOL} generate --lang php ${IGRAMMAR_OPTS} -o ${PHP-OUT} ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} generate --lang php ${GRAMMAR_GEN_OPTS} -o ${PHP-OUT} ${GRAMMAR_FILE}
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
@@ -49,10 +49,10 @@ all-php: php install-php
 ########################################
 
 check:
-	${IGRAMMAR_TOOL} check ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} check ${GRAMMAR_FILE}
 
 html:
-	${IGRAMMAR_TOOL} html -o doc.html ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} html -o doc.html ${GRAMMAR_FILE}
 
 clean-html:
 	@rm -rf doc || true

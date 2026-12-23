@@ -1,6 +1,6 @@
 ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
-IGRAMMAR_TOOL = cdt-grammar-gen
+GRAMMAR_GEN = cdt-grammar-gen
 
 GRAMMAR_BASENAME = ${ROOTDIR}/src/0-ebnf/cdml
 
@@ -9,13 +9,13 @@ GRAMMAR_FILE = ${GRAMMAR_BASENAME}.ebnf
 BASENAME = $(shell basename ${GRAMMAR_BASENAME})
 
 html:
-	${IGRAMMAR_TOOL} html -f inline -o ${BASENAME}.html ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} html -f inline -o ${BASENAME}.html ${GRAMMAR_FILE}
 
 markdown:
-	${IGRAMMAR_TOOL} markdown -o ${BASENAME}.md ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} markdown -o ${BASENAME}.md ${GRAMMAR_FILE}
 
 dom:
-	${IGRAMMAR_TOOL} dom -o ${BASENAME}.xml ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} dom -o ${BASENAME}.xml ${GRAMMAR_FILE}
 
 clean:
 	@rm -rf *.html *.md *.xml images
