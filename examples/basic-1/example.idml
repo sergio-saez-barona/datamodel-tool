@@ -1,5 +1,5 @@
 
-import "otro.cdml" as Otro
+import "otro.idml" as Otro
 
 package Basic.Example
 

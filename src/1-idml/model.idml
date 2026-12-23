@@ -1,0 +1,533 @@
+
+import "parser-support.idml" as Input
+
+package Ssaezba.DataModel.Model
+
+    # ESpecification
+
+    class ESpecification extends Input::ParserNode
+        imports => ImportSpec * is map indexedBy alias
+        extensions => ExtensionSpec * is map indexedBy name
+
+        # indexed with the alias of the import
+        loadedPackages -> EPackage * is map indexedBy name
+
+        importedTypes -> EClassifier * is map indexedBy name
+        usedTypes -> ETypeReference *
+
+        package => EPackage
+
+        importTypesFrom (packageAlias : EString)
+
+    class ImportSpec extends Input::ParserNode
+        alias : EString
+        filename : EString
+
+    class ExtensionSpec extends ENamedElement
+        url : EString
+
+    # EPackage
+
+    class EPackage extends ENamedElement
+        parents : EString *
+
+        # Options
+        transient : EBoolean
+            with eData::prefix = "is"
+
+        # dot concatenated parents
+        path : EString is readonly, derived
+        # path plus name
+        fullName : EString is readonly, derived
+
+        types => package : EClassifier * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    # EClassifier
+
+    class EClassifier extends EModelElement is abstract
+        kind : ClassifierKind
+        package -> types : EPackage
+
+        # Options
+        transient : EBoolean
+            with eData::prefix = "is"
+
+        # Indicates if there are operations or derived code
+        userCode : EBoolean
+            with eData::prefix = "has"
+
+        fullName : EString is readonly, derived
+        eType : EString is derived, readonly
+
+        isSerializable () : EBoolean
+        getDefaultValue(cardinality -> ElementCardinality) : EString
+
+        semanticCheck () is abstract
+        generateText (includeMembers : EBoolean) : EString is abstract
+
+    enum ClassifierKind
+        "none" as "none"
+        "ClassType" as "class"
+        "InterfaceType" as "interface"
+        "RecordType" as "record"
+        "EnumType" as "enum"
+        "BasicType" as "basic"
+
+    ####################################
+    ## Types
+    ####################################
+
+    ## EClassType
+    class EClassType extends EClassifier
+        kind = ClassType
+
+        superType => ETypeReference ?
+        interfaces => ETypeReference *
+
+        # Options
+        abstract : EBoolean
+            with eData::prefix = "is"
+        final : EBoolean
+            with eData::prefix = "is"
+        singleton : EBoolean
+            with eData::prefix = "is"
+
+        # Elements
+        attributes => container : EAttribute * is map indexedBy name
+        references => container : EReference * is map indexedBy name
+        operations => container : EOperation * is map indexedBy name
+
+        attributeInits => container : EAttributeInit * is map indexedBy name
+        referenceInits => container : EReferenceInit * is map indexedBy name
+
+        isSerializable () : EBoolean
+        getParentClass () -> EClassType ?
+        instanceOf (parent : EClassType) : EBoolean
+
+        findAttribute (name : EString) -> EAttribute ?
+        findReference (name : EString) -> EReference ?
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    class EMemberElement extends ETypedElement is abstract
+        visibility : Visibility = public
+
+        container -> EClassifier
+
+    class EStructuralElement extends EMemberElement is abstract
+        # Options
+        transient : EBoolean
+            with eData::prefix = "is"
+        derived : EBoolean
+            with eData::prefix = "is"
+
+        permissionKind : Permission = ReadWrite
+        generateText () : EString is abstract
+
+    class EAttribute extends EStructuralElement
+        alias : EBoolean
+            with eData::prefix = "is"
+        aliasMember : EString ?
+        aliasField : EString ?
+
+        containerClass -> EClassType is readonly alias container
+        containerRecordType -> ERecordType is readonly alias container
+
+        initValue => attribute : EAttributeValue ?
+
+        findAliasedReference () -> EReference ?
+        findAliasedAttribute (aliasedReference -> EReference) -> EAttribute ?
+
+        semanticCheck ()
+        generateText () : EString
+
+    class EReference extends EStructuralElement
+        # Options
+        resolutionKind : ReferenceResolution = immediate
+
+        # Elements
+        relationKind : ReferenceRelationship
+        target : EString ?
+
+        refinement : EBoolean
+            with eData::prefix = "is"
+        refinedReference : EString ?
+
+        containerClass -> EClassType is readonly alias container
+        typeClass -> EClassType is readonly, derived
+
+        initValue => reference : EReferenceValue ?
+
+        findRefinedReference () -> EReference ?
+
+        semanticCheck ()
+        generateText () : EString
+
+    class EOperation extends EMemberElement
+        # Options
+        abstract : EBoolean
+            with eData::prefix = "is"
+        final : EBoolean
+            with eData::prefix = "is"
+        static : EBoolean
+            with eData::prefix = "is"
+
+        returnKind : DataKind = none
+
+        parameters => operation : EParameter * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeParameters : EBoolean) : EString
+
+    class EParameter extends ETypedElement
+        operation -> parameters : EOperation
+
+        direction : ParameterDirection = in
+        dataKind : DataKind
+
+        semanticCheck ()
+        generateText () : EString
+
+    ## EInterfaceType
+    class EInterfaceType extends EClassifier
+        kind = InterfaceType
+
+        superType => ETypeReference ?
+
+        # Options
+        virtual : EBoolean
+            with eData::prefix = "is"
+
+        # Elements
+        operations => container : EOperation * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    ## ERecordType
+    class ERecordType extends EClassifier
+        kind = RecordType
+
+        # Elements
+        attributes => container : EAttribute * is map indexedBy name
+        operations => container : EOperation * is map indexedBy name
+
+        attributeInits => container : EAttributeInit * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    ## EBasicType
+    class EBasicType extends EClassifier
+        kind = BasicType
+
+        representations => ENativeRepresentation * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    class ENativeRepresentation extends EModelElement
+        # lang = name
+        nativeType : EString
+
+        # Options
+        nativeKind : NativeKind = normal
+        requiredUrls : EString *
+
+        # Elements
+        defaultValue => ELiteralValue ?
+
+    ## EEnumType
+    class EEnumType extends EClassifier
+        kind = EnumType
+
+        # Elements
+        literals => EEnumLiteral * is map indexedBy name
+
+        semanticCheck ()
+        generateText (includeMembers : EBoolean) : EString
+
+    class EEnumLiteral extends ENamedElement
+        label : EString
+        value : EInt ?
+
+    ####################################
+    ## Initialization
+    ####################################
+
+    class EElementInitValue extends Input::ParserNode is abstract
+        getValue () : EString
+        generateText () : EString is abstract
+
+    class EElementInitialization extends ENamedElement
+        container -> EClassifier
+
+    ## EAttributes
+
+    class EAttributeInit extends EElementInitialization
+        # Reference to the EAttribute to be initialized
+        attribute -> EAttribute
+
+        expression => EAttributeExpression
+
+        semanticCheck (container -> EClassifier)
+
+    class EAttributeValue extends EElementInitValue
+        # Reference to the EAttribute to be initialized
+        attribute -> EAttribute
+
+        expression => EAttributeInlineValue
+
+        generateText () : EString
+
+    class EAttributeExpression extends Input::ParserNode is abstract
+        kind : AttributeExpressionKind
+
+        semanticCheck (container -> EClassifier) is abstract
+        generateText () : EString is abstract
+
+    enum AttributeExpressionKind
+        "literal" as "literal"
+        "typeexp" as "typeexp"
+        "record" as "record"
+        "list" as "list"
+
+    class EAttributeSingleValue extends EAttributeExpression is abstract
+
+    # Single value appropriated for inline initialization
+    class EAttributeInlineValue extends EAttributeSingleValue is abstract
+        getValue () : EString is abstract
+
+    # Basic type literals
+    #   It is appropriated for inline initialization
+    class ELiteralValue extends EAttributeInlineValue
+        kind = literal
+
+        literalValue : EString
+        literalKind : LiteralKind
+
+        classifier => EClassifier
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    enum LiteralKind
+        boolean as "boolean"
+        integer as "integer"
+        decimal as "decimal"
+        string as "string"
+        enumerate as "enumerate"
+
+    # EType string literal
+    class ETypeExpressionValue extends EAttributeInlineValue
+        kind = typeexp
+
+        type => ETypeReference
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    class ERecordValue extends EAttributeSingleValue
+        kind = record
+
+        attributeInits => EAttributeInit * is map indexedBy name
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    class EAttributeListValue extends EAttributeExpression
+        kind = list
+
+        values => EAttributeSingleValue +
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    ## EReferences
+
+    class EReferenceInit extends EElementInitialization
+        # Reference to the EReference to be initialized
+        reference -> EReference
+
+        expression => EReferenceExpression
+
+        semanticCheck (container -> EClassifier)
+
+    class EReferenceValue extends EElementInitValue
+        # Reference to the EReference to be initialized
+        reference -> EReference
+
+        expression => EReferenceInlineValue
+
+        generateText () : EString
+
+    class EReferenceExpression extends Input::ParserNode is abstract
+        kind : ReferenceExpressionKind
+
+        semanticCheck (container -> EClassifier) is abstract
+        generateText () : EString is abstract
+
+    enum ReferenceExpressionKind
+        "instance" as "instance"
+        "object" as "object"
+        "list" as "list"
+
+    class EReferenceInlineValue extends EReferenceExpression is abstract
+
+    # It represents a class instance without any particular initialization
+    #   It is appropriated for inline initialization, but in majority of
+    #   the programming languages it will be needed to initialize the
+    #   reference inside the constructor
+    class EClassValue extends EReferenceInlineValue
+        kind = instance
+
+        # Object class
+        type => ETypeReference
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    # It represents a class instance where attributes and references can be initialized
+    class EObjectValue extends EReferenceExpression
+        kind = object
+
+        # Object class
+        type => ETypeReference
+
+        attributeInits => EAttributeInit * is map indexedBy name
+        referenceInits => EReferenceInit * is map indexedBy name
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    class EReferenceListValue extends EReferenceExpression
+        kind = list
+
+        values => EObjectValue +
+
+        semanticCheck (container -> EClassifier)
+        generateText () : EString
+
+    ####################################
+    ## Other
+    ####################################
+
+    # Type references
+
+    class ETypeReference extends EElementReference
+        classifier -> EClassifier ?
+
+        localName : EString is derived, readonly
+        fullName : EString is derived, readonly
+
+        checkClassifierKind (kind : ClassifierKind)
+
+    class EElementReference extends ENamedElement
+        packageAlias : EString
+
+    # Typed element
+
+    class ETypedElement extends EModelElement is abstract
+        type => ETypeReference
+        cardinality => ElementCardinality
+
+        cardinality <- SingleCardinality {}
+
+    class ElementCardinality extends Input::ParserNode is abstract
+        kind : CardinalityKind
+
+    class SingleCardinality extends ElementCardinality
+        kind = Single
+        required : EBoolean = true
+            with eData::prefix = "is"
+
+        createOptional () -> SingleCardinality is static
+
+    class ArrayCardinality extends ElementCardinality
+        kind = Array
+        min : EInt = 0
+        max : EInt = 0
+
+    class MapCardinality extends ElementCardinality
+        kind = Map
+        usedIndex : EString = ""
+
+    # Root elements
+
+    class EModelElement extends ENamedElement is abstract
+        annotations => EAnnotation * is map indexedBy name
+
+        findAnnotationValue (detail : EString, key : EString) : EString ?
+
+    class ENamedElement extends Input::ParserNode is abstract
+        name : EString
+
+    # EAnnotations
+
+    class EAnnotation extends ENamedElement
+        details => EDetail * is map indexedBy key
+
+    class EDetail extends Input::ParserNode
+        key : EString
+        value : EString
+
+    ####################################
+    ## Enumerations
+    ####################################
+
+    enum ExtensionConstraint
+        "none" as "none"
+        "abstract" as "abstract"
+        "final" as "final"
+
+    enum Permission
+        ReadWrite as "read-write"
+        ReadOnly as "read-only"
+        WriteOnly as "write-only"
+
+    enum ReferenceRelationship
+        "normal" as "normal"
+        "containment" as "containment"
+        "owner" as "owner"
+
+    enum ReferenceResolution
+        "immediate" as "immediate"
+        "volatile" as "volatile"
+        "lazy" as "lazy"
+
+    enum CardinalityKind
+        Single as "single"
+        Array as "array"
+        Map as "map"
+
+    enum TypeUsage
+        "member" as "member"
+        "parameter" as "parameter"
+        "return" as "return"
+
+    enum ParameterDirection
+        "in" as "in"
+        "inout" as "inout"
+        "out" as "out"
+
+    enum Visibility
+        internal as "internal"
+        public as "public"
+        protected as "protected"
+        private as "private"
+
+    enum DataKind
+        none as "none"
+        # EBasicType, EEnumType or ERecordType
+        value as "value"
+        # EClassType
+        reference as "reference"
+
+    enum NativeKind
+        "normal" as "normal"
+        "aliased" as "aliased"
+        "reference" as "reference"

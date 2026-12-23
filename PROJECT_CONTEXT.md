@@ -8,7 +8,7 @@ This is a code generation tool that takes data model definitions written in a cu
 ### Input Pipeline
 - **Grammar**: `src/0-ebnf/cdml.ebnf` - EBNF grammar with extensions in `<>` for parser actions
 - **Parser**: `src/Input/` - Scanner, Parser, CdmlParser that populate the model
-- **Model definitions**: `src/1-cdml/model.cdml` (old syntax), `src/1-cdml-ng/model.cdml2` (new syntax)
+- **Model definitions**: `src/1-idml/model.idml` (old syntax), `src/1-cdml/model.cdml` (new syntax)
 - **Core types**: `data/core-types.cdml` - Basic type definitions with native representations per language
 
 ### Model (`src/Model/`)

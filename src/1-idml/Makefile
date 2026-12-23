@@ -8,24 +8,23 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
+# CDT-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/cdt-datamodel-tool/bin/cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
 #
 
 DEBUG = info
-INCLUDES = -I ${ROOTDIR}/data
 
-SETTINGS = ${INCLUDES} # -v ${DEBUG}
+SETTINGS =
 
-# CDML
+# IDML
 
-PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
-CPP_FLAGS = # 
-ADA_FLAGS = #
+PHP_FLAGS = --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
+INCLUDES = -I ${ROOTDIR}/vendor/ssaezba/parsersupport/src/Input/Parser/auto
 
-FILES = model.cdml2
+FILES = -i model.idml
 
 # RULES
 
@@ -39,25 +38,26 @@ default: php
 
 .PHONY : php install-php clean-php clean-target-php all-php
 
-PHP-OUT = auto/php
+PHP-OUT = php
 PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${CDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+	@${CDT-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@${ROOTDIR}/scripts/install_php_ng.sh ${PHP-OUT} ${PHP-TARGET}
+	@${ROOTDIR}/scripts/install_php.sh ${PHP-OUT} ${PHP-TARGET}
+#	@cp -vb $$(find ${PHP-OUT}/src/ -name "*.php") ${PHP-TARGET}/
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
-	@rm -rf ${PHP-OUT} php-old || true
+	@rm -rf ${PHP-OUT} || true
 
 clean-target-php:
 	@echo "\n### Cleaning previous PHP code ...\n"
-	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | xargs rm -f
+	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | grep -v "1-idml" | xargs rm -f
 
 all-php: php clean-target-php install-php
 
@@ -67,40 +67,40 @@ all-php: php clean-target-php install-php
 
 .PHONY : cpp clean-cpp
 
-CPP-OUT = auto/cpp
+CPP-OUT = cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${CDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
+	@${CDT-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
 	@rm -rf ${CPP-OUT} || true
 
-
 ########################################
-# Ada
+# DOC
 ########################################
 
-.PHONY : ada clean-ada
+.PHONY : html clean-html all-html
 
-ADA-OUT = auto/ada
+DOC-OUT = doc
 
-ada: clean-ada
-	@echo "\n### Generating ADA code ...\n"
-	@${CDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
+html:
+	@${CDT-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
 
-clean-ada:
-	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true
-	@rm -rf ${ADA-OUT} || true
+clean-html:
+	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true
+	@rm -rf ${DOC-OUT} || true
 
+all-html: clean-html html
 
 ########################################
 # COMMON
 ########################################
 
-distclean: clean-php clean-cpp clean-ada
+distclean: clean-php clean-cpp clean-html
+	@rm -rvf doc || true
 
 install: install-php
 
-all: all-php cpp ada
+all: all-php all-html

@@ -30,8 +30,8 @@ To be done before redoing it:
     `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
     `data/core-types.cdml`, `data/parser-support.cdml`, `lib/Php/ECore/EClass.php`,
     `lib/Php/ECore/ECoreJSONWriter.php`, `lib/Php/ECore/JSONReader.php`,
-    `lib/Php/ECore/JSONWriter.php`, `src/1-cdml-ng/Makefile`,
-    `src/1-cdml-ng/model.cdml2` (renamed to `model.cdml`),
+    `lib/Php/ECore/JSONWriter.php`, `src/1-cdml/Makefile` (was `src/1-idml-ng/Makefile`),
+    `src/1-cdml/model.cdml` (was `src/1-idml-ng/model.idml2`),
     `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
     `src/Code/Php/PhpOperation.php`.
     

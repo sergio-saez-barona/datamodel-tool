@@ -9,7 +9,7 @@ CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 DEBUG = info
 SETTINGS = ${INCLUDES}
 
-INCLUDES = #-I ${COMMONDIR}/datamodel/1-cdml
+INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 
 #
 # TOOLS
@@ -22,7 +22,7 @@ CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 # DEFINES
 #
 
-FILES = example.cdml
+FILES = example.idml
 
 # RULES
 
