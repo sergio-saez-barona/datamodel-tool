@@ -6,7 +6,7 @@
 
 # GRAMMAR
 
-IGRAMMAR_TOOL = ssb-grammar-gen
+IGRAMMAR_TOOL = cdt-grammar-gen
 GRAMMAR_FILE = idml.ebnf
 
 PARSER_NS = 'Ssaezba\DataModel\Input'

@@ -36,7 +36,7 @@ To be done before redoing it:
     `src/Code/Php/PhpOperation.php`.
     
 [ ] Regenerate `src/Model` (including `ModelFactory`, `ModelJSONReader` and
-    `ModelJSONWriter`) and check that `ssb-datamodel-tool php|c++|ada` still work.
+    `ModelJSONWriter`) and check that `cdt-datamodel-tool php|c++|ada` still work.
 
 
 # PHP code generation

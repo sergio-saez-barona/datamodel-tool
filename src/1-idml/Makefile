@@ -8,8 +8,8 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-# SSB-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
-SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+# CDT-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/cdt-datamodel-tool/bin/cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -43,7 +43,7 @@ PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
+	@${CDT-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
@@ -71,7 +71,7 @@ CPP-OUT = cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${SSB-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
+	@${CDT-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} ${FILES} -o ${CPP-OUT} -l c++
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -86,7 +86,7 @@ clean-cpp:
 DOC-OUT = doc
 
 html:
-	@${SSB-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
+	@${CDT-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
 
 clean-html:
 	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true

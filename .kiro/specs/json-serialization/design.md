@@ -2,7 +2,7 @@
 
 ## Visión General
 
-Este diseño describe la extensión del generador de código `ssb-datamodel-tool` para producir clases de serialización/deserialización JSON independientes del modelo, para los tres lenguajes destino: PHP, C++ y Ada.
+Este diseño describe la extensión del generador de código `cdt-datamodel-tool` para producir clases de serialización/deserialización JSON independientes del modelo, para los tres lenguajes destino: PHP, C++ y Ada.
 
 La funcionalidad se implementa como un nuevo conjunto de clases generadas por paquete IDML:
 - **`{Paquete}JSONWriter`** — serializa instancias del modelo a JSON canónico

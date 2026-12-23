@@ -2,7 +2,7 @@
 
 ## Visión general
 
-Este plan implementa la generación de código de serialización/deserialización JSON para el `ssb-datamodel-tool`. Se trabaja en dos ejes: (1) añadir la generación de `{Paquete}Factory` al pipeline del modelo base, y (2) implementar el pipeline de serialización JSON (Writer/Reader) como un segundo pipeline independiente. Se empieza por PHP como lenguaje de referencia, luego C++ y Ada.
+Este plan implementa la generación de código de serialización/deserialización JSON para el `cdt-datamodel-tool`. Se trabaja en dos ejes: (1) añadir la generación de `{Paquete}Factory` al pipeline del modelo base, y (2) implementar el pipeline de serialización JSON (Writer/Reader) como un segundo pipeline independiente. Se empieza por PHP como lenguaje de referencia, luego C++ y Ada.
 
 **Nota:** Las clases de la librería Core (`FactoryRegistry`, `JSONSerializer`, `JSONDeserializer`) NO se implementan aquí — se mantienen manualmente en `lib/{Lang}/Core/`.
 

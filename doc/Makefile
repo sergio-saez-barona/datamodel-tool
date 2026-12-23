@@ -1,6 +1,6 @@
 ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
-IGRAMMAR_TOOL = ssb-grammar-gen
+IGRAMMAR_TOOL = cdt-grammar-gen
 
 GRAMMAR_BASENAME = ${ROOTDIR}/src/0-ebnf/idml
 

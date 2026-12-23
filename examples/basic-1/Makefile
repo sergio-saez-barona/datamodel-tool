@@ -1,6 +1,6 @@
 ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
-SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -15,8 +15,8 @@ INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 # TOOLS
 #
 
-# SSB-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
-SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+# CDT-DATAMODEL-TOOL = ${ROOTDIR}/vendor/art2kitekt/cdt-datamodel-tool/bin/cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 #
 # DEFINES
@@ -40,7 +40,7 @@ PHP-OUT = php
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} -i ${FILES} -o ${PHP-OUT} -l php
+	@${CDT-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} -i ${FILES} -o ${PHP-OUT} -l php
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
@@ -56,7 +56,7 @@ CPP-OUT = cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${SSB-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} -i ${FILES} -o ${CPP-OUT} -l c++
+	@${CDT-DATAMODEL-TOOL} ${CPP_FLAGS} ${INCLUDES} -i ${FILES} -o ${CPP-OUT} -l c++
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true

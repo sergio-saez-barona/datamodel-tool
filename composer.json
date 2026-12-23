@@ -30,7 +30,7 @@
     }
   },
   "bin": [
-    "bin/ssb-datamodel-tool"
+    "bin/cdt-datamodel-tool"
   ],
   "minimum-stability": "dev",
   "prefer-stable": true

@@ -8,7 +8,7 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-IDMT = ${ROOTDIR}/bin/ssb-datamodel-tool
+IDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 
 #
 # DEFINES
