@@ -19,13 +19,13 @@ INCLUDES = -I ${ROOTDIR}/data
 
 SETTINGS = ${INCLUDES} # -v ${DEBUG}
 
-# IDML
+# CDML
 
 PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
 CPP_FLAGS = # 
 ADA_FLAGS = #
 
-FILES = model.idml2
+FILES = model.cdml2
 
 # RULES
 

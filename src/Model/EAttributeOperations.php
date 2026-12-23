@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -94,7 +94,7 @@ trait EAttributeOperations
         if (!in_array($attributeType->getKind(),
             [ClassifierKind::RecordType, ClassifierKind::EnumType, ClassifierKind::BasicType])) {
             $actualKindName = ClassifierKind::toString($attributeType->getKind());
-            IdmlParser::error($this->getType(),
+            CdmlParser::error($this->getType(),
                 "Unexpected type '{$this->getType()->getLocalName()}' ({$actualKindName}). " .
                 "Kind '$actualKindName' is not valid for an attribute");
         }
@@ -105,27 +105,27 @@ trait EAttributeOperations
             if ($container instanceof EClassType) {
                 $reference = $container->findReference($this->getAliasMember());
                 if (is_null($reference)) {
-                    IdmlParser::error($this,
+                    CdmlParser::error($this,
                         "Reference '{$this->getAliasMember()}' not found in '{$container->getName()}'");
                 }
                 $referenceType = $reference->getTypeClass();
 
                 $aliasedField = $referenceType->findAttribute($this->getAliasField());
                 if (is_null($aliasedField)) {
-                    IdmlParser::error($this,
+                    CdmlParser::error($this,
                         "Reference '{$this->getAliasMember()}' has no field '{$this->getAliasField()}'");
                 }
                 if ($attributeType->getFullName() !== $aliasedField->getType()->getClassifier()->getFullName()) {
-                    IdmlParser::error($this,
+                    CdmlParser::error($this,
                         "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' has an incompatible type '{$aliasedField->getType()->getLocalName()}'");
                 }
                 if ($aliasedField->getCardinality()->getKind() != CardinalityKind::Single) {
-                    IdmlParser::error($this,
+                    CdmlParser::error($this,
                         "Aliased attribute '{$this->getAliasMember()}.{$this->getAliasField()}' requires a single cardinality"
                     );
                 }
             } else {
-                IdmlParser::error($this, "Attribute alias are only allowed in class types");
+                CdmlParser::error($this, "Attribute alias are only allowed in class types");
             }
         }
 
@@ -143,15 +143,15 @@ trait EAttributeOperations
                     $attribute = $attributeType->findAttribute($usedIndex);
                     break;
                 default:
-                    IdmlParser::error($cardinality,
+                    CdmlParser::error($cardinality,
                         "Map index '$usedIndex' not supported in '{$this->getType()->getLocalName()}'");
             }
 
             if (is_null($attribute)) {
-                IdmlParser::error($cardinality,
+                CdmlParser::error($cardinality,
                     "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
             } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
-                IdmlParser::error($cardinality,
+                CdmlParser::error($cardinality,
                     "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != " . Std::EString . ")");
             }
         }

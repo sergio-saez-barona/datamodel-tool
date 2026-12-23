@@ -54,7 +54,7 @@ use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
-class IdmlParser extends Parser
+class CdmlParser extends Parser
 {
     use ContextTrait;
     use ModelCheckTrait;
@@ -93,7 +93,7 @@ class IdmlParser extends Parser
     protected function getScanner(): ScannerBase
     {
         if (is_null($this->scanner)) {
-            $this->setScanner(new IdmlScanner());
+            $this->setScanner(new CdmlScanner());
         }
 
         return $this->scanner;
@@ -136,17 +136,17 @@ class IdmlParser extends Parser
      * RULES
      ****************************************************************************/
 
-    protected function beginRuleIdmlSpec(ESpecification $specification): void
+    protected function beginRuleCdmlSpec(ESpecification $specification): void
     {
         // Update the specification into Model facade
         Model::setSpec($specification);
 
         $basename = basename($specification->getTokenFilename());
 
-        if (!in_array($basename, Config::get("idml.imports"))) {
+        if (!in_array($basename, Config::get("cdml.imports"))) {
             echo "File: " . $specification->getTokenFilename() . "\n";
             // Import standard packages
-            foreach (Config::get("idml.imports") as $alias => $filename) {
+            foreach (Config::get("cdml.imports") as $alias => $filename) {
                 $import = ImportSpec::create();
                 $import->setAlias($alias);
                 $import->setFilename($filename);
@@ -161,7 +161,7 @@ class IdmlParser extends Parser
             }
 
             // Add standard extensions
-            foreach (Config::get("idml.extensions") as $name => $url) {
+            foreach (Config::get("cdml.extensions") as $name => $url) {
                 $extension = ExtensionSpec::create();
                 $extension->setName($name);
                 $extension->setUrl($url);

@@ -24,7 +24,7 @@ class AdaEnumType extends EEnumType implements CodeClassifierInterface
         $typeName = AdaHelper::getEnumName($this);
         $spec = CodeView::at("root-spec-public");
 
-        // IDML description comment
+        // CDML description comment
         $spec->addCommentLine($this->generateText(false));
 
         // Enum type: type Name is (Literal1, Literal2, ...);

@@ -43,7 +43,7 @@ class PhpInterfaceType extends EInterfaceType implements CodeClassifierInterface
         $fileCode = CodeView::at("root")->addFile($typeName, $namespace);
         CodeView::link($fileCode, "file");
 
-        // IDML description comment
+        // CDML description comment
         $fileCode->addCommentBlock($this->generateText(false), true);
 
         /** @var PhpInterface $interfaceCode */

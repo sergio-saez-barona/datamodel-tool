@@ -25,7 +25,7 @@ class AdaOperation extends EOperation implements CodeEntityInterface
         $returnType = $this->getReturnTypeString();
         $opName = AdaHelper::getOperationName($this);
 
-        // IDML description comment
+        // CDML description comment
         $spec->addCommentLine($this->generateText(true));
 
         // Spec declaration

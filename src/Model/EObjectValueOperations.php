@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait EObjectValueOperations
 {
@@ -52,19 +52,19 @@ trait EObjectValueOperations
     function semanticCheck(EClassifier $container): void
     {
         if (!($container instanceof EClassType)) {
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type,\n" .
+            CdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type,\n" .
                 "   A class type is expected");
         }
 
         $classType = $this->getType()->getClassifier();
         if (!($classType instanceof EClassType)) {
-            IdmlParser::error($this, "Type '{$this->getType()}' has an invalid type.\n" .
+            CdmlParser::error($this, "Type '{$this->getType()}' has an invalid type.\n" .
                 "   A class type is expected");
         }
 
         /** @var EClassType $container */
         if (!$classType->instanceOf($container)) {
-            IdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
+            CdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
         }
 
         // Check the attribute initializations using the actual class type

@@ -11,7 +11,7 @@ abstract class CodeGenerator
     use OutputDirectoryTrait;
 
     /**
-     * IdmlCode constructor.
+     * CdmlCode constructor.
      */
     public function __construct()
     {

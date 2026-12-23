@@ -7,7 +7,7 @@
 # GRAMMAR
 
 IGRAMMAR_TOOL = cdt-grammar-gen
-GRAMMAR_FILE = idml.ebnf
+GRAMMAR_FILE = cdml.ebnf
 
 PARSER_NS = 'Ssaezba\DataModel\Input'
 MODEL_NS = 'Ssaezba\DataModel\Model'

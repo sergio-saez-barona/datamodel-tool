@@ -12,7 +12,7 @@ class CppCommand extends GenerateCommand
         parent::__construct();
 
         $this->setName("c++");
-        $this->setDescription("Generates C++ code from an IDML description files");
+        $this->setDescription("Generates C++ code from an CDML description files");
         $this->setUsage("c++ [options]");
     }
 

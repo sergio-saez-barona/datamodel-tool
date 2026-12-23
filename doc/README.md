@@ -4,7 +4,7 @@
 
 More information can be found in:
 
-* About IDML specification language: [IDML.md](IDML.md). 
+* About CDML specification language: [CDML.md](CDML.md). 
 * Information about the artifacts that can be generated: [OUTPUT.md](OUTPUT.md).
 * About the CLI of `cdt-datamodel-tool` just type:
   ``` shell

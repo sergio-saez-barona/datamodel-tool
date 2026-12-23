@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait EClassValueOperations
 {
@@ -38,22 +38,22 @@ trait EClassValueOperations
     {
         // Class inline initialization only are allowed in a class definition
         if (!($container instanceof EClassType)) {
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
+            CdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type");
         }
 
         $classType = $this->getType()->getClassifier();
         if (!($classType instanceof EClassType)) {
-            IdmlParser::error($this, "Type '{$this->getType()}' has an invalid type.\n" .
+            CdmlParser::error($this, "Type '{$this->getType()}' has an invalid type.\n" .
                 "   A class type is expected");
         }
 
         /** @var EClassType $container */
         if (!$classType->instanceOf($container)) {
-            IdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
+            CdmlParser::error($this, "Class '{$this->getType()}' does not extend '{$container->getFullName()}'");
         }
 
         if ($classType->isAbstract()) {
-            IdmlParser::error($this, "An abstract class '{$classType->getFullName()}' cannot be used for initialization");
+            CdmlParser::error($this, "An abstract class '{$classType->getFullName()}' cannot be used for initialization");
         }
     }
 }

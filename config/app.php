@@ -23,7 +23,7 @@ return [
         'date' => '2024-11-05',
 
         // Short description
-        'brief' => 'A tool for generating OO data models in multiple programming languages from IDML description files',
+        'brief' => 'A tool for generating OO data models in multiple programming languages from CDML description files',
 
         // List authors
         'authors' => [
@@ -58,7 +58,7 @@ return [
      */
 
     'singletons' => [
-        \Ssaezba\DataModel\Contracts\ParserInterface::class => \Ssaezba\DataModel\Input\IdmlParser::class,
+        \Ssaezba\DataModel\Contracts\ParserInterface::class => \Ssaezba\DataModel\Input\CdmlParser::class,
     ],
 
     /**

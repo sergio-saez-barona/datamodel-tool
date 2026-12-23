@@ -106,7 +106,7 @@ class GenerateCommand extends BaseCommand
             $baseName = basename($inputFile);
 
             if (Cache::isset($baseName)) {
-                Terminal::println("\nUsing the cached IDML spec for '{$baseName}'", Terminal::Blue);
+                Terminal::println("\nUsing the cached CDML spec for '{$baseName}'", Terminal::Blue);
                 /** @var ESpecification $specification */
                 $specification = Cache::get($baseName);
                 Model::setSpec($specification);

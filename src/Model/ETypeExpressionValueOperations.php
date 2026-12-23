@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -44,12 +44,12 @@ trait ETypeExpressionValueOperations
     function semanticCheck(EClassifier $container): void
     {
         if (!($container instanceof EBasicType)) {
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+            CdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
                 "   Basic type expected");
         }
 
         if ($container->getFullName() != Std::EString) {
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+            CdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
                 "   ". Std::EString ." is expected");
         }
     }

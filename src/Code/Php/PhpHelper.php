@@ -69,7 +69,7 @@ class PhpHelper
     }
 
     /**
-     * Logical name of the package with the root types of the model (data/core-types.idml)
+     * Logical name of the package with the root types of the model (data/core-types.cdml)
      */
     public const CorePackage = "ECore";
 

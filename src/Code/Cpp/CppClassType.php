@@ -78,7 +78,7 @@ class CppClassType extends EClassType implements CodeClassifierInterface
             $fileCode->at("decls")
         );
 
-        // IDML description comment
+        // CDML description comment
         $decls = $fileCode->at("decls");
         $decls->addCommentBlock($this->generateText(false), true);
 

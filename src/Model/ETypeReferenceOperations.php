@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait ETypeReferenceOperations
 {
@@ -46,7 +46,7 @@ trait ETypeReferenceOperations
         if ($this->getClassifier()->getKind() != $kind) {
             $actualKindName = ClassifierKind::convertClassifierKindToString[$this->getClassifier()->getKind()];
             $expectedKindName = ClassifierKind::convertClassifierKindToString[$kind];
-            IdmlParser::error($this,
+            CdmlParser::error($this,
                 "Unexpected type '{$this->getLocalName()}' ($actualKindName). Type of '$expectedKindName' kind is required");
         }
     }

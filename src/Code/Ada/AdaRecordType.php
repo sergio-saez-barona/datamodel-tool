@@ -70,7 +70,7 @@ class AdaRecordType extends ERecordType implements CodeClassifierInterface
             CodeView::link($specPrivate, "spec-private");
         }
 
-        // IDML description comment
+        // CDML description comment
         $specPkg->addCommentLine($this->generateText(false));
 
         // Public: opaque type declaration + container instantiations

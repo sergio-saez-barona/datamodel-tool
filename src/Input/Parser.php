@@ -81,7 +81,7 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
     {
         $stream = $this->getStream();
 
-        $this->eSpecification = $this->parseIdmlSpec();
+        $this->eSpecification = $this->parseCdmlSpec();
 
         $stream->expect(Token::EOF);
     }
@@ -165,17 +165,17 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
 
     /*
      * @rule:
-     * idml_spec ::=
+     * cdml_spec ::=
      *     { import=import_spec | extension=extension_spec }* package=package_spec .
      */
-    private function parseIdmlSpec(): ESpecification
+    private function parseCdmlSpec(): ESpecification
     {
         $stream = $this->getStream();
 
         $_eSpecification = $this->createObject(ModelObject::ESpecification);
         $this->setESpecification($_eSpecification);
 
-        $this->beginRule(Rules::IDML_SPEC, $_eSpecification, "ESpecification", true);
+        $this->beginRule(Rules::CDML_SPEC, $_eSpecification, "ESpecification", true);
 
         while ($stream->test(Token::IDENT, [Keywords::K_IMPORT, Keywords::K_EXTENSION])) {
             if ($stream->test(Token::IDENT)) {
@@ -205,7 +205,7 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         $_package = $this->parsePackageSpec();
         $_eSpecification->setPackage($_package);
 
-        $this->endRule(Rules::IDML_SPEC, $_eSpecification, "ESpecification", true);
+        $this->endRule(Rules::CDML_SPEC, $_eSpecification, "ESpecification", true);
 
         return $_eSpecification;
     }

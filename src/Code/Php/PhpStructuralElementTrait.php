@@ -76,7 +76,7 @@ trait PhpStructuralElementTrait
         }
 
 
-        // IDML description comment
+        // CDML description comment
         $members->addCommentLine($this->generateText());
 
         /** @var PhpMember $attribute */

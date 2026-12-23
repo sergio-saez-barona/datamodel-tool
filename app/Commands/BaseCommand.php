@@ -24,8 +24,8 @@ abstract class BaseCommand extends Command
         $this->getOptionList()->addOption($inputDir);
 
         // Input argument
-        $this->setUsage($this->getUsage() . " <input-file.idml> [<input-file.idml> ...]");
-        $argument = new InputFile("input-file", "Input file(s) in IDML", true, true);
+        $this->setUsage($this->getUsage() . " <input-file.cdml> [<input-file.cdml> ...]");
+        $argument = new InputFile("input-file", "Input file(s) in CDML", true, true);
         $this->addArgument($argument);
     }
 
@@ -38,7 +38,7 @@ abstract class BaseCommand extends Command
     {
         Terminal::println("\nParsing data model from '{$filename}' ...", Terminal::Blue);
 
-        /* Parse IDML file */
+        /* Parse CDML file */
         /** @var ParserInterface $parser */
         $parser = app()->resolve("parser");
         $specification = null;
@@ -79,6 +79,6 @@ abstract class BaseCommand extends Command
             }
         }
 
-        Config::load("idml");
+        Config::load("cdml");
     }
 }

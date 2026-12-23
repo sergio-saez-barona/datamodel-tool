@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -119,10 +119,10 @@ trait EReferenceOperations
         /* Check reference or attribute overwriting */
         if (!is_null($parentClass = $container->getParentClass())) {
             if ($parentClass->findAttribute($this->getName())) {
-                IdmlParser::error($this, "Reference '{$this->getName()}' is trying to overwrite an inherited attribute");
+                CdmlParser::error($this, "Reference '{$this->getName()}' is trying to overwrite an inherited attribute");
             }
             if ($parentClass->findReference($this->getName())) {
-                IdmlParser::error($this, "Reference '{$this->getName()}' is trying to overwrite an inherited reference");
+                CdmlParser::error($this, "Reference '{$this->getName()}' is trying to overwrite an inherited reference");
             }
         }
 
@@ -130,11 +130,11 @@ trait EReferenceOperations
         if ($this->isRefinement()) {
             $reference = $container->findReference($this->getRefinedReference());
             if (is_null($reference)) {
-                IdmlParser::error($this,
+                CdmlParser::error($this,
                     "Reference '{$this->getRefinedReference()}' not found in class '{$container->getName()}'");
             }
             if (!$referenceType->instanceOf($reference->getTypeClass())) {
-                IdmlParser::error($this, "Refinement type '{$this->getType()->getLocalName()}' is not derived from '{$reference->getType()->getLocalName()}'");
+                CdmlParser::error($this, "Refinement type '{$this->getType()->getLocalName()}' is not derived from '{$reference->getType()->getLocalName()}'");
             }
         }
 
@@ -142,13 +142,13 @@ trait EReferenceOperations
         if (!empty($target = $this->getTarget())) {
             $counterpart = $referenceType->findReference($target);
             if (is_null($counterpart)) {
-                IdmlParser::error($this, "Reference '{$target}' not found in class '{$this->getType()->getLocalName()}'");
+                CdmlParser::error($this, "Reference '{$target}' not found in class '{$this->getType()->getLocalName()}'");
             }
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Normal:
                     /* Check if the other side has a containment or owner kind  */
                     if ($counterpart->getRelationKind() == ReferenceRelationship::Normal) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Target reference '{$target}' has an incorrect relationship (->).\n" .
                             "   Defined in " .
                             $counterpart->getLocationString(false));
@@ -156,14 +156,14 @@ trait EReferenceOperations
 
                     /* Check target name on main relationship side */
                     if (empty($counterpart->getTarget())) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Target reference '{$target}' has no target in " .
                             $counterpart->getLocationString(false));
                     }
 
                     /* Check name coherence in bidirectional relationship */
                     if ($counterpart->getTarget() != $this->getName()) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
                             "\n   Reference '{$this->getName()}' is expected as target in " .
                             $counterpart->getLocationString(false));
@@ -172,7 +172,7 @@ trait EReferenceOperations
                 case ReferenceRelationship::Containment:
                     /* Check name coherence in bidirectional relationship */
                     if (!empty($counterpart->getTarget()) && $counterpart->getTarget() != $this->getName()) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
                             "\n   Reference '{$this->getName()}' is expected as target in " .
                             $counterpart->getLocationString(false));
@@ -180,14 +180,14 @@ trait EReferenceOperations
 
                     /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Incorrect containment relationship '{$this->getName()} => {$this->getType()->getLocalName()}'.\n" .
                             "   Type '{$counterpart->getType()->getLocalName()}' is not an instance of '{$this->getType()->getLocalName()}' in " . $counterpart->getLocationString(false));
                     }
 
                     /* Check target cardinality */
                     if ($counterpart->getCardinality()->getKind() != CardinalityKind::Single) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Incorrect target cardinality in reference '{$this->getName()}'.\n".
                             "   Target reference '$target' defined in " . $counterpart->getLocationString(false));
                     }
@@ -195,7 +195,7 @@ trait EReferenceOperations
                 case ReferenceRelationship::Owner:
                     /* Check name coherence in bidirectional relationship */
                     if (!empty($counterpart->getTarget()) && $counterpart->getTarget() != $this->getName()) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Target reference '{$target}' has an incorrect target '{$counterpart->getTarget()}'." .
                             "\n   Reference '{$this->getName()}' is expected as target in " .
                             $counterpart->getLocationString(false));
@@ -203,21 +203,21 @@ trait EReferenceOperations
 
                     /* Check target class hierarchy */
                     if (!$this->getContainerClass()->instanceOf($counterpart->getTypeClass())) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Incorrect owner relationship '{$this->getName()} ->> {$this->getType()->getLocalName()}'.\n" .
                             "   Type '{$counterpart->getType()->getLocalName()}' is not an instance of '{$this->getType()->getLocalName()}' in " . $counterpart->getLocationString(false));
                     }
 
                     /* Check target cardinality */
                     if ($counterpart->getCardinality()->getKind() != CardinalityKind::Single) {
-                        IdmlParser::error($this,
+                        CdmlParser::error($this,
                             "Incorrect target cardinality in reference '{$this->getName()}'.\n".
                             "   Target reference '$target' defined in " . $counterpart->getLocationString(false));
                     }
                     break;
             }
         } elseif ($this->getRelationKind() == ReferenceRelationship::Owner) {
-            IdmlParser::error($this,
+            CdmlParser::error($this,
                 "Owner relationship '{$this->getName()} ->> {$this->getType()->getLocalName()}' requires a target reference");
         }
 
@@ -228,10 +228,10 @@ trait EReferenceOperations
             if (!empty($usedIndex = $cardinality->getUsedIndex())) {
                 $attribute = $referenceType->findAttribute($usedIndex);
                 if (is_null($attribute)) {
-                    IdmlParser::error($cardinality,
+                    CdmlParser::error($cardinality,
                         "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
                 } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
-                    IdmlParser::error($cardinality,
+                    CdmlParser::error($cardinality,
                         "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != ". Std::EString .")");
                 }
             } elseif ($referenceType->isSerializable()) {

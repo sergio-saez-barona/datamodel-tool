@@ -1,5 +1,5 @@
 
-import "parser-support.idml" as Input;
+import "parser-support.cdml" as Input;
 
 package Ssaezba.DataModel.Model {
 

@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\ParserSupport\ParserNode;
 
 trait ESpecificationOperations
@@ -30,12 +30,12 @@ trait ESpecificationOperations
     {
         $package = $this->findInLoadedPackages($packageAlias);
         if (is_null($package)) {
-            IdmlParser::error($node, "Types from '$packageAlias' cannot be imported. The package has not been loaded");
+            CdmlParser::error($node, "Types from '$packageAlias' cannot be imported. The package has not been loaded");
         }
 
         foreach ($package->getTypes() as $type) {
             if ($this->findInImportedTypes($type->getName())) {
-                IdmlParser::error($node, "Imported type '{$type->getName()}' already exists");
+                CdmlParser::error($node, "Imported type '{$type->getName()}' already exists");
             }
 
             $this->addToImportedTypes($type);

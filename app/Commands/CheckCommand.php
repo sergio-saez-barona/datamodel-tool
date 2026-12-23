@@ -19,7 +19,7 @@ class CheckCommand extends BaseCommand
         parent::__construct();
 
         $this->setName("check");
-        $this->setDescription("Checks that the input file is a correct IDML specification");
+        $this->setDescription("Checks that the input file is a correct CDML specification");
         $this->setUsage("check [options]");
     }
 
@@ -47,7 +47,7 @@ class CheckCommand extends BaseCommand
             $baseName = basename($inputFile);
 
             if (Cache::isset($baseName)) {
-                Terminal::println("\nIDML specification from '{$baseName}' has already been checked", Terminal::Blue);
+                Terminal::println("\nCDML specification from '{$baseName}' has already been checked", Terminal::Blue);
             } else {
                 $specification = $this->parseInputFile($inputFile, true);
 

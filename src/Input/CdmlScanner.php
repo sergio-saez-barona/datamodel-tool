@@ -2,7 +2,7 @@
 
 namespace Ssaezba\DataModel\Input;
 
-class IdmlScanner extends Scanner
+class CdmlScanner extends Scanner
 {
 
     protected function init(): void

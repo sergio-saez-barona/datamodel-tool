@@ -6,9 +6,9 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ## Glosario
 
-- **Generador**: La herramienta `cdt-datamodel-tool` que lee definiciones IDML y genera código en los lenguajes destino.
-- **Modelo_IDML**: Definición de un modelo de objetos escrita en el lenguaje IDML, compuesta por paquetes, tipos y sus miembros.
-- **Modelo_Generado**: Código fuente generado por el Generador a partir del Modelo_IDML que define las clases, atributos, referencias y sus métodos de acceso (getters, setters, constructores). Este código no se modifica por la funcionalidad de serialización.
+- **Generador**: La herramienta `cdt-datamodel-tool` que lee definiciones CDML y genera código en los lenguajes destino.
+- **Modelo_CDML**: Definición de un modelo de objetos escrita en el lenguaje CDML, compuesta por paquetes, tipos y sus miembros.
+- **Modelo_Generado**: Código fuente generado por el Generador a partir del Modelo_CDML que define las clases, atributos, referencias y sus métodos de acceso (getters, setters, constructores). Este código no se modifica por la funcionalidad de serialización.
 - **API_Pública_Modelo**: Conjunto de métodos públicos del Modelo_Generado (getters, setters, constructores, métodos `create`) que los serializadores utilizan para leer y construir instancias del modelo.
 - **Clasificador**: Elemento del modelo que define un tipo: EClassType, ERecordType, EEnumType o EBasicType.
 - **ClassType_Serializable**: Un EClassType cuyo método `isSerializable()` devuelve verdadero (hereda de EClass y no es transient).
@@ -18,7 +18,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 - **Atributo_Serializable**: Un EAttribute que no es transient.
 - **Referencia_Serializable**: Un EReference que no es transient.
 - **Cardinalidad**: Propiedad de un atributo o referencia que indica si es singular (Single), opcional (?), array ([]) o mapa ({}).
-- **JSON_Canónico**: Representación JSON determinista donde las claves de objetos JSON se emiten en el orden de declaración del modelo IDML, garantizando que el mismo modelo produzca el mismo JSON independientemente del lenguaje.
+- **JSON_Canónico**: Representación JSON determinista donde las claves de objetos JSON se emiten en el orden de declaración del modelo CDML, garantizando que el mismo modelo produzca el mismo JSON independientemente del lenguaje.
 - **Serialización**: Proceso de convertir una instancia de un objeto del modelo a su representación JSON, realizado por un Writer.
 - **Deserialización**: Proceso de reconstruir una instancia de un objeto del modelo a partir de su representación JSON, realizado por un Reader.
 - **Writer**: Clase generada independiente del modelo, responsable de serializar instancias del modelo a JSON. Se nombra con el patrón `{NombrePaquete}JSONWriter` (e.g., `ExampleJSONWriter`). Accede al modelo exclusivamente a través de la API_Pública_Modelo.
@@ -27,7 +27,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 - **eType**: Cadena identificadora del tipo completo de un ClassType (e.g., "Basic.Example/Bar"), utilizada para discriminar el tipo concreto durante la deserialización polimórfica.
 - **eId**: Identificador único de cada instancia de un ClassType_Serializable, almacenado en la clase base EClass. Se utiliza para serializar referencias no-containment (como cadena JSON) y para registrar los objetos deserializados en el EResource, permitiendo la resolución de referencias en una segunda pasada.
 - **EResource**: Contenedor suministrado por el usuario del API que almacena los objetos deserializados indexados por su eId. Permite resolver referencias entre objetos durante la segunda pasada de la deserialización.
-- **Factoría_Paquete**: Clase factoría generada por cada paquete IDML que puede crear instancias de todos los ClassType_Serializables definidos en ese paquete. Se nombra con el patrón `{NombrePaquete}Factory` (e.g., para el paquete `Example`, la clase se llamará `ExampleFactory`). La jerarquía de factorías refleja la jerarquía de paquetes del Modelo_IDML. Al crear una instancia, la Factoría_Paquete la registra automáticamente en el EResource con su eId.
+- **Factoría_Paquete**: Clase factoría generada por cada paquete CDML que puede crear instancias de todos los ClassType_Serializables definidos en ese paquete. Se nombra con el patrón `{NombrePaquete}Factory` (e.g., para el paquete `Example`, la clase se llamará `ExampleFactory`). La jerarquía de factorías refleja la jerarquía de paquetes del Modelo_CDML. Al crear una instancia, la Factoría_Paquete la registra automáticamente en el EResource con su eId.
 - **Registro_Factorías**: Gestor central donde las Factorías_Paquete se registran a sí mismas. Durante la deserialización, el Reader consulta el Registro_Factorías para resolver una cadena eType al ClassType concreto correspondiente, delegando la creación de la instancia a la Factoría_Paquete adecuada. El Registro_Factorías es independiente del formato de serialización, permitiendo su reutilización por múltiples Mecanismos_Serialización.
 - **Segunda_Pasada**: Fase de la deserialización en la que, una vez creados todos los objetos y registrados en el EResource, el Reader resuelve las referencias no-containment sustituyendo las cadenas eId por los objetos reales consultando el EResource.
 - **Referencia_Bidireccional**: Par de EReferences opuestas entre dos ClassTypes donde una es la propietaria (owner de la relación) y la otra es la inversa. Durante la serialización, solo el owner serializa el eId del objeto referenciado. Durante la deserialización, el owner es el responsable de reconstruir la relación bidireccional.
@@ -36,20 +36,20 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 1: Separación del código de serialización respecto al modelo
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que el código de serialización se genere en clases independientes del modelo, para poder soportar múltiples mecanismos de serialización sin modificar el código del modelo.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que el código de serialización se genere en clases independientes del modelo, para poder soportar múltiples mecanismos de serialización sin modificar el código del modelo.
 
 #### Criterios de aceptación
 
 1. **CUANDO** el Generador produce código de serialización JSON, el Generador **DEBERÁ** generar las clases Writer y Reader en ficheros separados de las clases del Modelo_Generado.
 2. El Generador **DEBERÁ** mantener el Modelo_Generado sin modificaciones al añadir la funcionalidad de serialización JSON.
-3. **CUANDO** el Generador genera un Writer para un paquete IDML, el Generador **DEBERÁ** nombrar la clase con el patrón `{NombrePaquete}JSONWriter` (e.g., para el paquete `Example`, la clase se llamará `ExampleJSONWriter`).
-4. **CUANDO** el Generador genera un Reader para un paquete IDML, el Generador **DEBERÁ** nombrar la clase con el patrón `{NombrePaquete}JSONReader` (e.g., para el paquete `Example`, la clase se llamará `ExampleJSONReader`).
+3. **CUANDO** el Generador genera un Writer para un paquete CDML, el Generador **DEBERÁ** nombrar la clase con el patrón `{NombrePaquete}JSONWriter` (e.g., para el paquete `Example`, la clase se llamará `ExampleJSONWriter`).
+4. **CUANDO** el Generador genera un Reader para un paquete CDML, el Generador **DEBERÁ** nombrar la clase con el patrón `{NombrePaquete}JSONReader` (e.g., para el paquete `Example`, la clase se llamará `ExampleJSONReader`).
 5. El Writer **DEBERÁ** acceder a los datos del modelo exclusivamente a través de la API_Pública_Modelo (getters) para leer los valores a serializar.
 6. El Reader **DEBERÁ** construir instancias del modelo exclusivamente a través de la API_Pública_Modelo (constructores `create`, setters) para reconstruir los objetos desde JSON.
 
 ### Requisito 2: Serialización a JSON de ClassTypes serializables
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que el Writer generado pueda serializar ClassTypes serializables a JSON, para poder convertir instancias del modelo a formato JSON.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que el Writer generado pueda serializar ClassTypes serializables a JSON, para poder convertir instancias del modelo a formato JSON.
 
 #### Criterios de aceptación
 
@@ -63,7 +63,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 3: Deserialización desde JSON de ClassTypes serializables
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que el Reader generado pueda reconstruir ClassTypes serializables desde JSON, para poder recrear instancias del modelo a partir de JSON.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que el Reader generado pueda reconstruir ClassTypes serializables desde JSON, para poder recrear instancias del modelo a partir de JSON.
 
 #### Criterios de aceptación
 
@@ -72,11 +72,11 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 3. **CUANDO** el Reader encuentra un campo JSON que no corresponde a ningún miembro serializable del tipo y el modo de deserialización es permisivo, el Reader **DEBERÁ** ignorar el campo desconocido sin producir un error. **CUANDO** el modo de deserialización es estricto, el Reader **DEBERÁ** señalar un error indicando el campo no esperado, para prevenir incompatibilidades entre versiones del modelo de datos.
 4. **CUANDO** el Reader recibe un JSON donde falta un campo correspondiente a un Atributo_Serializable o Referencia_Serializable con cardinalidad opcional (?), el Reader **DEBERÁ** mantener el valor por defecto establecido por el constructor `create` del modelo.
 5. **CUANDO** el modo de deserialización es estricto y falta en el JSON un campo correspondiente a un Atributo_Serializable o Referencia_Serializable con cardinalidad Single obligatoria (no opcional), el Reader **DEBERÁ** señalar un error indicando el campo requerido ausente.
-6. **CUANDO** el modo de deserialización es estricto y un campo con cardinalidad Array tiene restricciones min/max definidas en el modelo IDML, el Reader **DEBERÁ** verificar que el número de elementos del array JSON cumple dichas restricciones, señalando un error si no se cumplen.
+6. **CUANDO** el modo de deserialización es estricto y un campo con cardinalidad Array tiene restricciones min/max definidas en el modelo CDML, el Reader **DEBERÁ** verificar que el número de elementos del array JSON cumple dichas restricciones, señalando un error si no se cumplen.
 
 ### Requisito 4: Serialización de RecordTypes
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que las estructuras (RecordType) sean serializables a JSON mediante el Writer, para poder incluirlas como parte de objetos serializados.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que las estructuras (RecordType) sean serializables a JSON mediante el Writer, para poder incluirlas como parte de objetos serializados.
 
 #### Criterios de aceptación
 
@@ -86,7 +86,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 5: Serialización de tipos básicos (BasicType)
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que los tipos básicos se serialicen de forma consistente a JSON, para garantizar la interoperabilidad entre lenguajes.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que los tipos básicos se serialicen de forma consistente a JSON, para garantizar la interoperabilidad entre lenguajes.
 
 #### Criterios de aceptación
 
@@ -97,7 +97,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 6: Serialización de tipos enumerados (EnumType)
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que los enumerados se serialicen usando su etiqueta (label), para que el JSON sea legible y consistente entre lenguajes.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que los enumerados se serialicen usando su etiqueta (label), para que el JSON sea legible y consistente entre lenguajes.
 
 #### Criterios de aceptación
 
@@ -107,7 +107,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 7: Serialización de cardinalidades (colecciones)
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que los atributos y referencias con cardinalidad múltiple se serialicen correctamente, para representar arrays y mapas en JSON.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que los atributos y referencias con cardinalidad múltiple se serialicen correctamente, para representar arrays y mapas en JSON.
 
 #### Criterios de aceptación
 
@@ -116,7 +116,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 3. **CUANDO** una Referencia_Serializable tiene cardinalidad Single opcional (?) y su valor no está presente (null), el Writer **DEBERÁ** serializar el valor como `null` en JSON. Nota: los atributos con cardinalidad opcional siempre tienen un valor asignado (por defecto) en el modelo actual, por lo que se serializan con su valor; no existe actualmente un mecanismo para distinguir si un atributo opcional ha sido establecido explícitamente.
 4. **CUANDO** el Reader encuentra un array JSON, el Reader **DEBERÁ** reconstruir la colección con cardinalidad Array correspondiente utilizando los métodos `add` de la API_Pública_Modelo.
 5. **CUANDO** el Reader encuentra un objeto JSON correspondiente a un mapa, el Reader **DEBERÁ** reconstruir la colección con cardinalidad Map correspondiente utilizando los métodos de la API_Pública_Modelo.
-6. **CUANDO** un Atributo_Serializable o Referencia_Serializable con cardinalidad Array tiene restricciones min/max definidas en el modelo IDML, el Writer **DEBERÁ** verificar en modo estricto que el número de elementos cumple dichas restricciones antes de serializar, señalando un error si no se cumplen.
+6. **CUANDO** un Atributo_Serializable o Referencia_Serializable con cardinalidad Array tiene restricciones min/max definidas en el modelo CDML, el Writer **DEBERÁ** verificar en modo estricto que el número de elementos cumple dichas restricciones antes de serializar, señalando un error si no se cumplen.
 
 ### Requisito 8: Interoperabilidad entre lenguajes
 
@@ -124,13 +124,13 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 #### Criterios de aceptación
 
-1. El Writer **DEBERÁ** emitir las claves JSON en el orden de declaración de los miembros en el Modelo_IDML (JSON_Canónico).
-2. El Writer **DEBERÁ** utilizar como clave JSON el nombre del miembro tal como está definido en el Modelo_IDML, sin transformaciones de convención de nombres del lenguaje destino.
+1. El Writer **DEBERÁ** emitir las claves JSON en el orden de declaración de los miembros en el Modelo_CDML (JSON_Canónico).
+2. El Writer **DEBERÁ** utilizar como clave JSON el nombre del miembro tal como está definido en el Modelo_CDML, sin transformaciones de convención de nombres del lenguaje destino.
 3. **PARA TODOS** los ClassType_Serializables, **CUANDO** una instancia se serializa a JSON mediante el Writer en cualquier lenguaje soportado y se deserializa mediante el Reader en cualquier otro lenguaje soportado, la instancia reconstruida **DEBERÁ** contener los mismos valores en todos sus Atributos_Serializables y Referencias_Serializables que la instancia original (propiedad round-trip).
 
 ### Requisito 9: Serialización de referencias (EReference)
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que las referencias entre objetos se serialicen correctamente según su tipo de relación, para preservar la estructura del grafo de objetos.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que las referencias entre objetos se serialicen correctamente según su tipo de relación, para preservar la estructura del grafo de objetos.
 
 #### Criterios de aceptación
 
@@ -154,7 +154,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 11: Exclusión de tipos y paquetes transient
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que los tipos y paquetes marcados como transient no generen código de serialización, para evitar generar código innecesario.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que los tipos y paquetes marcados como transient no generen código de serialización, para evitar generar código innecesario.
 
 #### Criterios de aceptación
 
@@ -164,20 +164,20 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 12: Factorías jerárquicas por paquete
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que se genere una clase factoría por cada paquete IDML, para poder crear instancias de los tipos de ese paquete de forma desacoplada del formato de serialización.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que se genere una clase factoría por cada paquete CDML, para poder crear instancias de los tipos de ese paquete de forma desacoplada del formato de serialización.
 
 #### Criterios de aceptación
 
-1. **CUANDO** el Generador procesa un paquete IDML que contiene al menos un ClassType_Serializable, el Generador **DEBERÁ** generar una clase Factoría_Paquete nombrada con el patrón `{NombrePaquete}Factory` (e.g., `ExampleFactory`).
+1. **CUANDO** el Generador procesa un paquete CDML que contiene al menos un ClassType_Serializable, el Generador **DEBERÁ** generar una clase Factoría_Paquete nombrada con el patrón `{NombrePaquete}Factory` (e.g., `ExampleFactory`).
 2. La Factoría_Paquete **DEBERÁ** exponer un método de creación por cada ClassType_Serializable definido en su paquete, utilizando el constructor `create` de la API_Pública_Modelo para instanciar el tipo correspondiente.
-3. **CUANDO** un paquete IDML contiene subpaquetes, la jerarquía de Factorías_Paquete generadas **DEBERÁ** reflejar la jerarquía de paquetes del Modelo_IDML.
+3. **CUANDO** un paquete CDML contiene subpaquetes, la jerarquía de Factorías_Paquete generadas **DEBERÁ** reflejar la jerarquía de paquetes del Modelo_CDML.
 4. La Factoría_Paquete **DEBERÁ** ser independiente del formato de serialización, de modo que pueda ser reutilizada por múltiples Mecanismos_Serialización (JSON, XML, OSLC u otros).
-5. **CUANDO** el Generador procesa un paquete IDML marcado como transient, el Generador **DEBERÁ** omitir la generación de la Factoría_Paquete para ese paquete.
+5. **CUANDO** el Generador procesa un paquete CDML marcado como transient, el Generador **DEBERÁ** omitir la generación de la Factoría_Paquete para ese paquete.
 6. La Factoría_Paquete **DEBERÁ** ser capaz de resolver una cadena eType correspondiente a un ClassType_Serializable de su paquete y devolver una nueva instancia del tipo concreto.
 
 ### Requisito 13: Registro de objetos en EResource y resolución de referencias
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero que los objetos deserializados se registren en un EResource con su eId, para poder resolver las referencias entre objetos en una segunda pasada de la deserialización.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero que los objetos deserializados se registren en un EResource con su eId, para poder resolver las referencias entre objetos en una segunda pasada de la deserialización.
 
 #### Criterios de aceptación
 
@@ -189,7 +189,7 @@ Esta funcionalidad extiende el generador de código `cdt-datamodel-tool` para pr
 
 ### Requisito 14: Registro central de factorías
 
-**Historia de usuario:** Como desarrollador que usa modelos IDML, quiero un registro central donde las factorías de paquete se registren, para que durante la deserialización el Reader pueda resolver cualquier eType al tipo concreto correcto sin conocer directamente todas las factorías.
+**Historia de usuario:** Como desarrollador que usa modelos CDML, quiero un registro central donde las factorías de paquete se registren, para que durante la deserialización el Reader pueda resolver cualquier eType al tipo concreto correcto sin conocer directamente todas las factorías.
 
 #### Criterios de aceptación
 

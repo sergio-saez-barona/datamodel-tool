@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 trait EReferenceInitOperations
@@ -37,14 +37,14 @@ trait EReferenceInitOperations
         }
 
         if (is_null($reference)) {
-            IdmlParser::error($this,
+            CdmlParser::error($this,
                 "Reference '{$this->getName()}' not found in '{$container->getFullName()}'.");
         }
 
         // Check no default values are specified in the same definition
         // getContainer is only defined in first level initializations
         if (!is_null($this->getContainer()?->findInReferences($this->getName())?->getInitValue())) {
-            IdmlParser::error($this, "Reference '{$this->getName()}' already has an inline initialization");
+            CdmlParser::error($this, "Reference '{$this->getName()}' already has an inline initialization");
         }
 
         // Check reference and initialization cardinality
@@ -52,19 +52,19 @@ trait EReferenceInitOperations
 
         if ($cardinality->getKind() == CardinalityKind::Single &&
             $this->getExpression()->getKind() == ReferenceExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected list initialization expression for reference '{$reference->getName()}'.\n".
+            CdmlParser::error($this, "Unexpected list initialization expression for reference '{$reference->getName()}'.\n".
                 "   A single value expression is expected");
         }
 
         if ($cardinality->getKind() != CardinalityKind::Single &&
             $this->getExpression()->getKind() != ReferenceExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected single value initialization expression for reference '{$reference->getName()}.\n".
+            CdmlParser::error($this, "Unexpected single value initialization expression for reference '{$reference->getName()}.\n".
                 "   A list expression is expected");
         }
 
         // Check reference bidirectional relationships
         if ($reference->getRelationKind() == ReferenceRelationship::Normal && !is_null($reference->getTarget())) {
-            IdmlParser::error($this, "Reference '{$this->getName()}' is part of a bidirectional relationship.\n".
+            CdmlParser::error($this, "Reference '{$this->getName()}' is part of a bidirectional relationship.\n".
                 "   Non-main side of the relationship cannot be initialized");
         }
 

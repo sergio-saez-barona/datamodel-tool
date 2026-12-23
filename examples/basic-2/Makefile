@@ -7,12 +7,12 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 DEBUG = info
 SETTINGS = ${INCLUDES}
 
-INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
+INCLUDES = #-I ${COMMONDIR}/datamodel/1-cdml
 
 # TOOLS
 
 CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
-FILES = example.idml
+FILES = example.cdml
 
 # RULES
 

@@ -1,5 +1,5 @@
 -- Main rule
-idml_spec<$e_specification e_specification> ::=
+cdml_spec<$e_specification e_specification> ::=
     { import=?alias+ import_spec |
       extension=?name+ extension_spec }*
     package=package_spec .
@@ -201,7 +201,7 @@ interface_extension<&e_interface_type> ::= "extends" super_type= type_reference 
 interface_flags<&e_interface_type> ::=
     "is" virtual= is_virtual .
     -- virtual means that no real interface is created in the implementation language
-    --   It is only used to enforce class operations inside IDML
+    --   It is only used to enforce class operations inside CDML
 
 interface_element<&e_interface_type> ::=
     operation=?name+ interface_operation_spec ';' .

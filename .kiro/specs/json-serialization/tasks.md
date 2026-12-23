@@ -47,7 +47,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - _Requisitos: 12.1, 12.5_
 
 - [ ] 3. Checkpoint — Verificar Pipeline 1 con Factory
-  - Asegurar que todos los tests pasan y que la generación del modelo + Factory funciona correctamente con `examples/basic-2/example.idml`. Preguntar al usuario si surgen dudas.
+  - Asegurar que todos los tests pasan y que la generación del modelo + Factory funciona correctamente con `examples/basic-2/example.cdml`. Preguntar al usuario si surgen dudas.
 
 - [x] 4. Pipeline 2 — Generación del Writer JSON (PHP)
   - [x] 4.1 Implementar `PhpJsonPackage::generateCode()` para crear ficheros Writer y Reader
@@ -102,7 +102,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - _Requisitos: 5.1, 5.2, 5.3, 5.4_
 
   - [ ]* 4.8 Escribir tests unitarios para el Writer PHP generado
-    - Generar código para `examples/basic-2/example.idml` con `--serialize json`
+    - Generar código para `examples/basic-2/example.cdml` con `--serialize json`
     - Verificar que se generan los ficheros `ExampleJSONWriter.php` y `ExampleJSONReader.php`
     - Verificar que el Writer genera JSON con la estructura esperada para Bar, Baz, Qux
     - Verificar el orden canónico de claves (eType, eId, heredados, propios)
@@ -194,7 +194,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - _Requisitos: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_
 
   - [ ]* 8.6 Escribir tests de integración para la generación C++
-    - Generar código para `examples/basic-2/example.idml` con `--serialize json` para C++
+    - Generar código para `examples/basic-2/example.cdml` con `--serialize json` para C++
     - Verificar que los ficheros generados se parsean correctamente (sintaxis válida)
     - Verificar que la estructura del JSON generado es idéntica a la de PHP (interoperabilidad)
     - _Requisitos: 8.3, 10.2_
@@ -235,7 +235,7 @@ Este plan implementa la generación de código de serialización/deserializació
     - _Requisitos: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_
 
   - [ ]* 10.6 Escribir tests de integración para la generación Ada
-    - Generar código para `examples/basic-2/example.idml` con `--serialize json` para Ada
+    - Generar código para `examples/basic-2/example.cdml` con `--serialize json` para Ada
     - Verificar que los ficheros generados se parsean correctamente (sintaxis válida)
     - Verificar que la estructura del JSON generado es idéntica a la de PHP y C++ (interoperabilidad)
     - _Requisitos: 8.3, 10.3_
@@ -270,7 +270,7 @@ Este plan implementa la generación de código de serialización/deserializació
 
   - [ ]* 13.5 Escribir test PBT para Propiedad 5: Formato JSON canónico
     - **Propiedad 5: Formato JSON canónico**
-    - Generar instancias, serializar, y verificar que las claves aparecen en el orden correcto (eType, eId, heredados, propios) con nombres IDML sin transformaciones
+    - Generar instancias, serializar, y verificar que las claves aparecen en el orden correcto (eType, eId, heredados, propios) con nombres CDML sin transformaciones
     - **Valida: Requisitos 8.1, 8.2**
 
   - [ ]* 13.6 Escribir test PBT para Propiedad 6: Modo estricto vs permisivo
@@ -283,8 +283,8 @@ Este plan implementa la generación de código de serialización/deserializació
     - Generar eTypes aleatorios válidos, verificar que el FactoryRegistry crea instancias del tipo correcto con eId asignado y registrado en EResource
     - **Valida: Requisitos 12.6, 13.2, 14.3**
 
-  - [ ]* 13.8 Escribir test PBT para Propiedad 8: Mapeo de tipos IDML a JSON
-    - **Propiedad 8: Mapeo correcto de tipos IDML a tipos JSON**
+  - [ ]* 13.8 Escribir test PBT para Propiedad 8: Mapeo de tipos CDML a JSON
+    - **Propiedad 8: Mapeo correcto de tipos CDML a tipos JSON**
     - Generar valores aleatorios de cada BasicType y EnumType, serializar, y verificar que el tipo JSON resultante es correcto
     - **Valida: Requisitos 5.1, 5.2, 5.3, 5.4, 6.1**
 

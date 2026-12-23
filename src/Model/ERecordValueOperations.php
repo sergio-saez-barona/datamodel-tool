@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait ERecordValueOperations
 {
@@ -41,7 +41,7 @@ trait ERecordValueOperations
     function semanticCheck(EClassifier $container): void
     {
         if (!($container instanceof ERecordType)) {
-            IdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
+            CdmlParser::error($this, "Container '{$container->getFullName()}' has an invalid type.\n".
                 "   A data type is expected");
         }
 

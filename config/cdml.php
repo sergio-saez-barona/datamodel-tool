@@ -2,7 +2,7 @@
 
 return [
     'imports' => [
-        "ECore" => "core-types.idml"
+        "ECore" => "core-types.cdml"
     ],
     'extensions' => [
         "eData" => "http://iti.es/ecore/ExtendedMetaData",

@@ -60,7 +60,7 @@ trait AdaStructuralElementTrait
         $defaultValue = $this->getInitValue()?->getValue()
             ?? $classifier->getDefaultValue($cardinality);
 
-        // IDML description comment
+        // CDML description comment
         $fields->addCommentLine($this->generateText());
 
         $value = (!empty($defaultValue) || $this->getInitValue() !== null) ? $defaultValue : null;

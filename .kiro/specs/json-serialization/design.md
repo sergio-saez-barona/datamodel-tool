@@ -4,7 +4,7 @@
 
 Este diseño describe la extensión del generador de código `cdt-datamodel-tool` para producir clases de serialización/deserialización JSON independientes del modelo, para los tres lenguajes destino: PHP, C++ y Ada.
 
-La funcionalidad se implementa como un nuevo conjunto de clases generadas por paquete IDML:
+La funcionalidad se implementa como un nuevo conjunto de clases generadas por paquete CDML:
 - **`{Paquete}JSONWriter`** — serializa instancias del modelo a JSON canónico
 - **`{Paquete}JSONReader`** — deserializa JSON a instancias del modelo (dos pasadas)
 - **`{Paquete}Factory`** — factoría jerárquica por paquete, independiente del formato
@@ -23,7 +23,7 @@ El código de serialización es completamente independiente del modelo generado:
    - **C++**: `nlohmann/json` (biblioteca estándar de facto)
    - **Ada**: `GNATCOLL.JSON` (biblioteca estándar de GNAT)
 
-4. **JSON canónico**: Las claves se emiten en el orden de declaración del modelo IDML, usando los nombres IDML sin transformaciones de convención del lenguaje.
+4. **JSON canónico**: Las claves se emiten en el orden de declaración del modelo CDML, usando los nombres CDML sin transformaciones de convención del lenguaje.
 
 ## Arquitectura
 
@@ -32,7 +32,7 @@ El código de serialización es completamente independiente del modelo generado:
 ```mermaid
 graph TB
     subgraph "Generador (PHP - herramienta)"
-        IDML["Modelo IDML<br/>(definición)"]
+        CDML["Modelo CDML<br/>(definición)"]
         GEN["Generador de código"]
         
         subgraph "Nuevos generadores"
@@ -58,7 +58,7 @@ graph TB
         end
     end
     
-    IDML --> GEN
+    CDML --> GEN
     GEN --> WG
     GEN --> RG
     GEN --> FG
@@ -208,13 +208,13 @@ src/Code/
 #### 1.3 Patrón de generación: dos pipelines independientes
 
 **Pipeline 1 — Modelo base (existente + Factory):**
-1. Se carga el modelo IDML
+1. Se carga el modelo CDML
 2. Se aplica `{Lang}CodeFactory::updateFactory()` → las clases del modelo se instancian como `{Lang}ClassType`, `{Lang}Attribute`, etc.
 3. Se llama a `generateCode()` en cada elemento → se genera el código del modelo
 4. **NUEVO:** `{Lang}Package::generateCode()` también genera `{Paquete}Factory` (si el paquete no es transient y tiene tipos serializables)
 
 **Pipeline 2 — Serialización JSON (nuevo, independiente):**
-1. Se carga el modelo IDML (misma lectura)
+1. Se carga el modelo CDML (misma lectura)
 2. Se aplica `{Lang}JsonCodeFactory::updateFactory()` → las clases del modelo se instancian como `{Lang}JsonClassType`, `{Lang}JsonAttribute`, etc.
 3. Se llama a `generateCode()` en cada elemento → cada uno inserta su código de serialización en los ficheros Writer/Reader del paquete
 4. El `{Lang}JsonPackage` crea los ficheros `{Paquete}JSONWriter` y `{Paquete}JSONReader`
@@ -252,7 +252,7 @@ Los serializadores disponibles para cada lenguaje se registran en `config/app.ph
 ```
 
 **Lógica del comando con `--serialize`:**
-1. Leer el modelo IDML (igual que siempre)
+1. Leer el modelo CDML (igual que siempre)
 2. Buscar `"serializer.{lang}.{format}"` en `config/app.php#classes`
 3. Si no existe, error: formato de serialización no soportado para ese lenguaje
 4. Aplicar `{Lang}{Format}CodeFactory::updateFactory()` en lugar de `{Lang}CodeFactory::updateFactory()`
@@ -263,11 +263,11 @@ Los serializadores disponibles para cada lenguaje se registran en `config/app.ph
 
 ### 2. Componentes generados (código destino)
 
-Los siguientes componentes son **código generado** por el generador a partir del modelo IDML. `FactoryRegistry`, `JSONSerializer` y `JSONDeserializer` no son código generado — forman parte de la librería Core (ver secciones 1.1 y 3).
+Los siguientes componentes son **código generado** por el generador a partir del modelo CDML. `FactoryRegistry`, `JSONSerializer` y `JSONDeserializer` no son código generado — forman parte de la librería Core (ver secciones 1.1 y 3).
 
 #### 2.1 PackageFactory (Factoría_Paquete) — generada con el modelo
 
-Una clase por paquete IDML no-transient que contenga al menos un ClassType serializable. Se genera en el Pipeline 1 (modelo base).
+Una clase por paquete CDML no-transient que contenga al menos un ClassType serializable. Se genera en el Pipeline 1 (modelo base).
 
 **Interfaz pública:**
 
@@ -289,7 +289,7 @@ ExampleFactory
 
 #### 2.2 JSONWriter (por paquete) — generado en Pipeline 2
 
-Una clase por paquete IDML no-transient. Responsable de serializar instancias del modelo a JSON. Hereda de `JsonWriter` (clase base de la librería Core), lo que permite su registro en el `JSONSerializer` y la invocación polimórfica de `writeObject`. Los métodos `write` y `writeObject` son **métodos de instancia** (heredados/sobreescritos de `JsonWriter`). Los métodos `insert*Fields` siguen siendo **estáticos** para permitir la delegación jerárquica cross-package al padre.
+Una clase por paquete CDML no-transient. Responsable de serializar instancias del modelo a JSON. Hereda de `JsonWriter` (clase base de la librería Core), lo que permite su registro en el `JSONSerializer` y la invocación polimórfica de `writeObject`. Los métodos `write` y `writeObject` son **métodos de instancia** (heredados/sobreescritos de `JsonWriter`). Los métodos `insert*Fields` siguen siendo **estáticos** para permitir la delegación jerárquica cross-package al padre.
 
 **Clase base (librería Core):**
 ```
@@ -406,11 +406,11 @@ $obj->setAStringMember(ECoreJSONReader::getEString($data, 'aStringMember'));
 | Cualquier tipo | Map {} | `"campo": {"clave": ...}` |
 
 **Validación de cardinalidad de arrays (modo estricto del Writer):**
-Cuando el Writer serializa un atributo o referencia con cardinalidad Array que tiene restricciones min/max definidas en el modelo IDML, el Writer **DEBERÁ** verificar que el número de elementos cumple las restricciones antes de emitir el JSON. Si no se cumple, señalar error. En modo no estricto, se serializa sin validación.
+Cuando el Writer serializa un atributo o referencia con cardinalidad Array que tiene restricciones min/max definidas en el modelo CDML, el Writer **DEBERÁ** verificar que el número de elementos cumple las restricciones antes de emitir el JSON. Si no se cumple, señalar error. En modo no estricto, se serializa sin validación.
 
 #### 2.3 JSONReader (por paquete) — generado en Pipeline 2
 
-Una clase por paquete IDML no-transient. Responsable de deserializar JSON a instancias del modelo. Hereda de `JsonReader` (clase base de la librería Core), lo que permite su registro en el `JSONDeserializer` y la invocación polimórfica de `readObject` y `resolveReferences`. Los métodos `readObject` y `resolveReferences` son **métodos de instancia** (heredados/sobreescritos de `JsonReader`). Los métodos `extract*Fields` y `resolve*References` siguen siendo **estáticos** para permitir la delegación jerárquica cross-package al padre.
+Una clase por paquete CDML no-transient. Responsable de deserializar JSON a instancias del modelo. Hereda de `JsonReader` (clase base de la librería Core), lo que permite su registro en el `JSONDeserializer` y la invocación polimórfica de `readObject` y `resolveReferences`. Los métodos `readObject` y `resolveReferences` son **métodos de instancia** (heredados/sobreescritos de `JsonReader`). Los métodos `extract*Fields` y `resolve*References` siguen siendo **estáticos** para permitir la delegación jerárquica cross-package al padre.
 
 **Clase base (librería Core):**
 ```
@@ -512,7 +512,7 @@ resolveQuxReferences → resolveBazReferences (padre) → busca en mapa con clav
 
 ### 3. API propuesta para la librería Core
 
-Las siguientes clases forman parte de la librería Core de cada lenguaje (ver sección 1.1). No son código generado. Los nombres de métodos son orientativos y se ajustarán durante la implementación, ya que parte de este código se generará con el propio generador a partir del modelo `core-types.idml`.
+Las siguientes clases forman parte de la librería Core de cada lenguaje (ver sección 1.1). No son código generado. Los nombres de métodos son orientativos y se ajustarán durante la implementación, ya que parte de este código se generará con el propio generador a partir del modelo `core-types.cdml`.
 
 #### 3.1 EFactoryRegistry
 
@@ -609,7 +609,7 @@ JSONDeserializer extends EDeserializer
 
 Para cada `EReference` serializable, el generador determina su comportamiento:
 
-| Relación IDML | `relationKind` | `target` | Comportamiento Writer | Comportamiento Reader |
+| Relación CDML | `relationKind` | `target` | Comportamiento Writer | Comportamiento Reader |
 |---|---|---|---|---|
 | `->` (normal) | Normal | — | Serializa eId como string | Segunda pasada |
 | `=>` (containment) | Containment | nombre | Serializa inline | Primera pasada (recursivo) |
@@ -624,7 +624,7 @@ Una referencia se omite en la serialización si:
 
 Esto se detecta en el generador consultando `$reference->getTarget()` y `$reference->getRelationKind()`.
 
-#### 4.2 Ejemplo concreto con el modelo `example.idml`
+#### 4.2 Ejemplo concreto con el modelo `example.cdml`
 
 Dado el modelo:
 ```
@@ -1184,16 +1184,16 @@ El JSON producido por el Writer sigue un formato determinista:
 **Orden de las claves:**
 1. `"eType"` (siempre primero)
 2. `"eId"` (siempre segundo)
-3. Atributos y referencias en el orden de declaración del modelo IDML
+3. Atributos y referencias en el orden de declaración del modelo CDML
 4. Los miembros heredados del padre aparecen antes que los propios
 
 **Nombres de las claves:**
-- Se usa el nombre IDML del miembro tal cual (e.g., `aBooleanMember`, no `a_boolean_member` ni `ABooleanMember`)
+- Se usa el nombre CDML del miembro tal cual (e.g., `aBooleanMember`, no `a_boolean_member` ni `ABooleanMember`)
 - Sin transformaciones de convención del lenguaje destino
 
-### Mapeo de tipos IDML a JSON
+### Mapeo de tipos CDML a JSON
 
-| Tipo IDML | Tipo JSON | Ejemplo |
+| Tipo CDML | Tipo JSON | Ejemplo |
 |---|---|---|
 | EBoolean | boolean | `true`, `false` |
 | EInt, EUInt, EShort, ELong, EByte (y variantes unsigned) | number (entero) | `42` |
@@ -1293,7 +1293,7 @@ Nótese:
 
 ### Propiedad 5: Formato JSON canónico (orden y nombres de claves)
 
-*Para cualquier* instancia de un ClassType_Serializable, el JSON producido por el Writer deberá emitir las claves en el siguiente orden: primero `"eType"`, luego `"eId"`, seguidos de los miembros serializables en el orden de declaración del modelo IDML (miembros heredados antes que propios). Los nombres de las claves deberán coincidir exactamente con los nombres de los miembros en el modelo IDML, sin transformaciones de convención del lenguaje destino.
+*Para cualquier* instancia de un ClassType_Serializable, el JSON producido por el Writer deberá emitir las claves en el siguiente orden: primero `"eType"`, luego `"eId"`, seguidos de los miembros serializables en el orden de declaración del modelo CDML (miembros heredados antes que propios). Los nombres de las claves deberán coincidir exactamente con los nombres de los miembros en el modelo CDML, sin transformaciones de convención del lenguaje destino.
 
 **Valida: Requisitos 8.1, 8.2**
 
@@ -1309,7 +1309,7 @@ Nótese:
 
 **Valida: Requisitos 12.6, 13.2, 14.3**
 
-### Propiedad 8: Mapeo correcto de tipos IDML a tipos JSON
+### Propiedad 8: Mapeo correcto de tipos CDML a tipos JSON
 
 *Para cualquier* valor de un BasicType o EnumType serializado por el Writer, el tipo JSON resultante deberá corresponder al mapeo definido: EBoolean → JSON boolean, tipos enteros → JSON number (entero), tipos decimales → JSON number (decimal), EString → JSON string, EnumType → JSON string (label del literal).
 
@@ -1401,7 +1401,7 @@ Cada propiedad del diseño se implementa como un test PBT:
 
 ### Tests de integración
 
-- Generar código para el modelo `examples/basic-2/example.idml` en los tres lenguajes
+- Generar código para el modelo `examples/basic-2/example.cdml` en los tres lenguajes
 - Verificar que los ficheros generados compilan/se parsean correctamente
 - Ejecutar round-trip en PHP con instancias del modelo de ejemplo
 - Verificar que el JSON producido por PHP es idéntico al que produciría C++ y Ada (interoperabilidad)

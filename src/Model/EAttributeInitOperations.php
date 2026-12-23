@@ -16,7 +16,7 @@
 namespace Ssaezba\DataModel\Model;
 
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 trait EAttributeInitOperations
@@ -40,14 +40,14 @@ trait EAttributeInitOperations
         }
 
         if (is_null($attribute)) {
-            IdmlParser::error($this,
+            CdmlParser::error($this,
                 "Attribute '{$this->getName()}' not found in '{$container->getFullName()}'.");
         }
 
         // Check no default values are specified in the same definition
         // getContainer is only defined in first level initialisations
         if (!is_null($this->getContainer()?->findInAttributes($this->getName())?->getInitValue())) {
-            IdmlParser::error($this, "Attribute '{$this->getName()}' already has a default value");
+            CdmlParser::error($this, "Attribute '{$this->getName()}' already has a default value");
         }
 
         // Check attribute and initialisation cardinality
@@ -55,13 +55,13 @@ trait EAttributeInitOperations
 
         if ($cardinality->getKind() == CardinalityKind::Single &&
             $this->getExpression()->getKind() == AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected list initialization expression for attribute '{$attribute->getName()}.\n".
+            CdmlParser::error($this, "Unexpected list initialization expression for attribute '{$attribute->getName()}.\n".
                 "   A single value expression is expected");
         }
 
         if ($cardinality->getKind() != CardinalityKind::Single &&
             $this->getExpression()->getKind() != AttributeExpressionKind::List) {
-            IdmlParser::error($this, "Unexpected single value initialization expression for attribute '{$attribute->getName()}.\n".
+            CdmlParser::error($this, "Unexpected single value initialization expression for attribute '{$attribute->getName()}.\n".
                 "   A list expression is expected");
         }
 

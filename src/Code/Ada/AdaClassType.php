@@ -62,7 +62,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $specPkg = $specFile->at("types")->addPackageSpec($packageName);
         CodeView::link($specPkg, "spec-public");
 
-        // IDML description comment
+        // CDML description comment
         $specPkg->addCommentLine($this->generateText(false) . " (singleton)");
         $specPkg->addEmptyLine();
 
@@ -141,7 +141,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             $specFile->at("withs")->addWith("Ada.Finalization", true);
         }
 
-        // IDML description comment
+        // CDML description comment
         $specPkg->addEmptyLine();
         $specPkg->addCommentLine($this->generateText(false));
 

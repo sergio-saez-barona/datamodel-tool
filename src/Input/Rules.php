@@ -12,7 +12,7 @@ namespace Ssaezba\DataModel\Input;
 
 class Rules
 {
-    const IDML_SPEC = 'IdmlSpec';
+    const CDML_SPEC = 'CdmlSpec';
     const IMPORT_SPEC = 'ImportSpec';
     const EXTENSION_SPEC = 'ExtensionSpec';
     const PACKAGE_SPEC = 'PackageSpec';

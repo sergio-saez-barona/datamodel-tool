@@ -2,7 +2,7 @@
 
 Commit `1ea29e8b5d61c9682c038282d281ee70498f0f90` ("ültimas modificaciones en el
 modelo autoconstruido", 2026-12-21) was reverted by `c4ac9b9` during the migration
-to GitHub, because it left the tool unable to parse any IDML file:
+to GitHub, because it left the tool unable to parse any CDML file:
 
 * The regenerated `src/Model` classes extend `Ssaezba\ParserSupport\ParserNode`
   but expect it to be based on `\Ssaezba\DataModelCore\EClass` (`setEContainer()`, `eType`,
@@ -20,7 +20,7 @@ To be done before redoing it:
     `Ssaezba\DataModelCore`), see `PhpHelper::CoreNamespace`.
     
 [ ] Make the `ParserNode` of `ssaezba/parsersupport` ECore-based (generated from
-    `data/parser-support.idml`) keeping `getLocationString()`, `semanticError()`
+    `data/parser-support.cdml`) keeping `getLocationString()`, `semanticError()`
     and `cleanup()`; fix `ParserBase::currentNode()`.
     
 [ ] Check the impact on `grammar-gen` (its generated parsers use `ParserNode`).
@@ -28,10 +28,10 @@ To be done before redoing it:
 [ ] Recover the non-generated changes of the commit that are still wanted
     (`git show 1ea29e8 -- <file>`):
     `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
-    `data/core-types.idml`, `data/parser-support.idml`, `lib/Php/ECore/EClass.php`,
+    `data/core-types.cdml`, `data/parser-support.cdml`, `lib/Php/ECore/EClass.php`,
     `lib/Php/ECore/ECoreJSONWriter.php`, `lib/Php/ECore/JSONReader.php`,
-    `lib/Php/ECore/JSONWriter.php`, `src/1-idml-ng/Makefile`,
-    `src/1-idml-ng/model.idml2` (renamed to `model.idml`),
+    `lib/Php/ECore/JSONWriter.php`, `src/1-cdml-ng/Makefile`,
+    `src/1-cdml-ng/model.cdml2` (renamed to `model.cdml`),
     `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
     `src/Code/Php/PhpOperation.php`.
     

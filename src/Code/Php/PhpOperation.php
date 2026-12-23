@@ -26,7 +26,7 @@ class PhpOperation extends EOperation implements CodeEntityInterface
             $methods = CodeView::at("trait.methods");
         }
 
-        // IDML description comment
+        // CDML description comment
         $methods->addCommentLine($this->generateText(true));
 
         $methodCode = $methods->addMethod($this->getName());

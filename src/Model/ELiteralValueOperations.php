@@ -15,7 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
-use Ssaezba\DataModel\Input\IdmlParser;
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -77,7 +77,7 @@ trait ELiteralValueOperations
 
             if (!empty($errorMessage)) {
                 Log::backtrace();
-                IdmlParser::error($this, "Field type '{$container->getFullName()}' expects $errorMessage.\n" .
+                CdmlParser::error($this, "Field type '{$container->getFullName()}' expects $errorMessage.\n" .
                     "   Literal '{$this->getLiteralValue()} ($literalKind)' has been found");
             }
         } elseif ($container->getKind() == ClassifierKind::EnumType) {
@@ -85,7 +85,7 @@ trait ELiteralValueOperations
 
             /** @var EEnumType $container */
             if (is_null($container->findInLiterals($value))) {
-                IdmlParser::error($this, "Enum value '$value' not found in '{$container->getFullName()}'.\n" .
+                CdmlParser::error($this, "Enum value '$value' not found in '{$container->getFullName()}'.\n" .
                     "   Type '{$container->getFullName()}' defined in " . $container->getLocationString(false));
             }
 

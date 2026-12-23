@@ -2,7 +2,7 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
 IGRAMMAR_TOOL = cdt-grammar-gen
 
-GRAMMAR_BASENAME = ${ROOTDIR}/src/0-ebnf/idml
+GRAMMAR_BASENAME = ${ROOTDIR}/src/0-ebnf/cdml
 
 GRAMMAR_FILE = ${GRAMMAR_BASENAME}.ebnf
 

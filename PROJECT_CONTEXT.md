@@ -1,15 +1,15 @@
 # DataModel Tool - Project Context
 
 ## Overview
-This is a code generation tool that takes data model definitions written in a custom grammar (IDML/IDML2) and generates code in multiple programming languages. The tool is written in PHP and uses a custom library called `phpfastcode` for code generation.
+This is a code generation tool that takes data model definitions written in a custom grammar (CDML/CDML2) and generates code in multiple programming languages. The tool is written in PHP and uses a custom library called `phpfastcode` for code generation.
 
 ## Architecture
 
 ### Input Pipeline
-- **Grammar**: `src/0-ebnf/idml.ebnf` - EBNF grammar with extensions in `<>` for parser actions
-- **Parser**: `src/Input/` - Scanner, Parser, IdmlParser that populate the model
-- **Model definitions**: `src/1-idml/model.idml` (old syntax), `src/1-idml-ng/model.idml2` (new syntax)
-- **Core types**: `data/core-types.idml` - Basic type definitions with native representations per language
+- **Grammar**: `src/0-ebnf/cdml.ebnf` - EBNF grammar with extensions in `<>` for parser actions
+- **Parser**: `src/Input/` - Scanner, Parser, CdmlParser that populate the model
+- **Model definitions**: `src/1-cdml/model.cdml` (old syntax), `src/1-cdml-ng/model.cdml2` (new syntax)
+- **Core types**: `data/core-types.cdml` - Basic type definitions with native representations per language
 
 ### Model (`src/Model/`)
 - ~88 auto-generated PHP classes representing the metamodel (EClassType, EAttribute, EReference, etc.)
@@ -33,7 +33,7 @@ Each target language follows the same pattern:
 - PhpStructuralElementTrait decides places internally (class.methods vs trait.methods)
 - PhpHelper for naming (camelCase, getMemberName with `_` prefix)
 - CodeClassifierInterface with getTypeString() and getDefaultValue()
-- IDML comments in generated code (class headers, member declarations, access methods)
+- CDML comments in generated code (class headers, member declarations, access methods)
 - PHPDoc with @return Type[] on collection getters
 - cleanup() generation for containment/owner/normal references
 - Enum defaults use first literal constant
@@ -82,14 +82,14 @@ Custom code generation library with language-specific constructs:
 - Each member (attribute/reference/operation) generates its own code via generateCode()
 - StructuralElementTrait orchestrates which access methods to generate based on permissions and cardinality
 - createAccessMethod() decides the target place (normal code vs template) based on isDerived
-- generateText() methods on model classes produce IDML2 syntax for comments
+- generateText() methods on model classes produce CDML2 syntax for comments
 
 ## Configuration
 - `config/app.php` - Providers, generators, factories for each language
 - `config/console.php` - Commands and flags (split-packages for Ada)
 - `config/code.php` - Code generation settings (authors, license, etc.)
-- `config/idml.php` - IDML parser settings
+- `config/cdml.php` - CDML parser settings
 
 ## Examples
-- `examples/basic-1/` - Old IDML syntax
-- `examples/basic-2/` - New IDML2 syntax with generated output in php/, cpp/, ada/
+- `examples/basic-1/` - Old CDML syntax
+- `examples/basic-2/` - New CDML2 syntax with generated output in php/, cpp/, ada/

@@ -1,6 +1,6 @@
 {
   "name": "ssaezba/datamodel-tool",
-  "description": "Data model definition tool (IDML) and multi-language code generator",
+  "description": "Data model definition tool (CDML) and multi-language code generator",
   "version": "0.1",
   "require": {
     "php": ">=8.2",

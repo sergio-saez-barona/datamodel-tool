@@ -19,12 +19,12 @@ DEBUG = info
 
 SETTINGS =
 
-# IDML
+# CDML
 
 PHP_FLAGS = --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
 INCLUDES = -I ${ROOTDIR}/vendor/ssaezba/parsersupport/src/Input/Parser/auto
 
-FILES = -i model.idml
+FILES = -i model.cdml
 
 # RULES
 
@@ -57,7 +57,7 @@ clean-php:
 
 clean-target-php:
 	@echo "\n### Cleaning previous PHP code ...\n"
-	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | grep -v "1-idml" | xargs rm -f
+	@find ${PHP-TARGET} -name "*.php" | grep -v "Operations.php" | grep -v "1-cdml" | xargs rm -f
 
 all-php: php clean-target-php install-php
 

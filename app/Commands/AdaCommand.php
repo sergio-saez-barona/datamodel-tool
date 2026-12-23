@@ -12,7 +12,7 @@ class AdaCommand extends GenerateCommand
         parent::__construct();
 
         $this->setName("ada");
-        $this->setDescription("Generates Ada code from an IDML description files");
+        $this->setDescription("Generates Ada code from an CDML description files");
         $this->setUsage("ada [options]");
     }
 
