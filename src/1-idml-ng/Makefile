@@ -8,7 +8,7 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-IDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
+CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 
 #
 # DEFINES
@@ -44,7 +44,7 @@ PHP-TARGET = ../Model
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+	@${CDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
@@ -71,7 +71,7 @@ CPP-OUT = auto/cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
+	@${CDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -88,7 +88,7 @@ ADA-OUT = auto/ada
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
-	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
+	@${CDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
 
 clean-ada:
 	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true

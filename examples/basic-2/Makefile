@@ -11,7 +11,7 @@ INCLUDES = #-I ${COMMONDIR}/datamodel/1-idml
 
 # TOOLS
 
-IDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
+CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 FILES = example.idml
 
 # RULES
@@ -30,11 +30,11 @@ PHP-OUT = auto/php
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+	@${CDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 php-json: php
 	@echo "\n### Generating PHP JSON code ...\n"
-	@${IDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+	@${CDMT} php -s json ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
 
 clean-php:
@@ -51,7 +51,7 @@ CPP-OUT = auto/cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
+	@${CDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -68,7 +68,7 @@ ADA_FLAGS = # --no-split-packages
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
-	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
+	@${CDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
 
 clean-ada:
 	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true

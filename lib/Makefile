@@ -8,7 +8,7 @@ ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 # TOOLS
 #
 
-IDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
+CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 
 #
 # DEFINES
@@ -36,28 +36,23 @@ default: php
 ########################################
 # PHP
 ########################################
+# The code is generated in auto/ (not versioned) to be used as a template of the
+# ssaezba/datamodel-core package. It is NOT copied automatically: the hand-written
+# parts of that package have to be merged manually (see scripts/merge_php.sh).
 
-.PHONY : php install-php clean-php clean-target-php all-php
+.PHONY : php clean-php
 
 PHP-OUT = auto/php
-# Working copy of the ssaezba/datamodel-core package (https://github.com/sergio-saez-barona/datamodel-core)
-CORE-DIR = ${ROOTDIR}/../datamodel-core
-PHP-TARGET = ${CORE-DIR}/src
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"
-	@${IDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
+	@${CDMT} php ${SETTINGS} ${PHP_FLAGS} -o auto ${FILES}
 
-install-php:
-	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
-	@echo "\n### Copying PHP code ...\n"
-	@${ROOTDIR}/scripts/merge_php.sh ${PHP-OUT}/ECore/ ${PHP-TARGET}
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
 	@rm -rf ${PHP-OUT} || true
 
-all-php: php install-php
 
 ########################################
 # C++
@@ -69,7 +64,7 @@ CPP-OUT = auto/cpp
 
 cpp: clean-cpp
 	@echo "\n### Generating CPP code ...\n"
-	@${IDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
+	@${CDMT} c++ ${SETTINGS} ${CPP_FLAGS} -o auto ${FILES}
 
 clean-cpp:
 	@test -d ${CPP-OUT} && echo "\n### Cleaning CPP code ...\n" || true
@@ -86,7 +81,7 @@ ADA-OUT = auto/ada
 
 ada: clean-ada
 	@echo "\n### Generating ADA code ...\n"
-	@${IDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
+	@${CDMT} ada ${SETTINGS} ${ADA_FLAGS} -o auto ${FILES}
 
 clean-ada:
 	@test -d ${ADA-OUT} && echo "\n### Cleaning ADA code ...\n" || true
