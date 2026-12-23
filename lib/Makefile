@@ -40,7 +40,9 @@ default: php
 .PHONY : php install-php clean-php clean-target-php all-php
 
 PHP-OUT = auto/php
-PHP-TARGET = Php/ECore
+# Working copy of the ssaezba/datamodel-core package (https://github.com/sergio-saez-barona/datamodel-core)
+CORE-DIR = ${ROOTDIR}/../datamodel-core
+PHP-TARGET = ${CORE-DIR}/src
 
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"

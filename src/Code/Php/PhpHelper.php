@@ -68,12 +68,23 @@ class PhpHelper
         };
     }
 
+    /**
+     * Logical name of the package with the root types of the model (data/core-types.idml)
+     */
+    public const CorePackage = "ECore";
+
+    /**
+     * PHP namespace of the runtime library (ssaezba/datamodel-core) implementing the root types
+     */
+    public const CoreNamespace = "Ssaezba\\DataModelCore";
+
     public static function getNamespace(EPackage $package): string
     {
         $path = $package->getParents();
         $path[] = $package->getName();
+        $namespace = implode("\\", $path);
 
-        return implode("\\", $path);
+        return $namespace === self::CorePackage ? self::CoreNamespace : $namespace;
     }
 
     public static function getMemberName(EStructuralElement $member): string

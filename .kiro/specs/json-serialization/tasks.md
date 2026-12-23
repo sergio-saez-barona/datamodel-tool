@@ -27,7 +27,7 @@ Este plan implementa la generación de código de serialización/deserializació
 
 - [x] 2. Pipeline 1 — Generación de `{Paquete}Factory` (PHP)
   - [x] 2.1 Modificar `PhpPackage::generateCode()` para crear el fichero de la Factory
-    - En `PhpPackage::generateCode()`, si el paquete no es transient y tiene al menos un ClassType_Serializable, crear un fichero PHP con la clase `{NombrePaquete}Factory` que extienda `ECore\EPackageFactory`
+    - En `PhpPackage::generateCode()`, si el paquete no es transient y tiene al menos un ClassType_Serializable, crear un fichero PHP con la clase `{NombrePaquete}Factory` que extienda `Ssaezba\DataModelCore\EPackageFactory`
     - El constructor debe llamar a `parent::__construct()` y establecer el prefijo via `$this->setPrefix('{prefijo.completo}')` (e.g., `'Basic.Example'`)
     - Generar el método `create(string $typeName, string $eId, EResource $eResource): EClass` con un `match` vacío inicialmente (los ClassTypes añadirán sus entradas)
     - Crear los places necesarios en el fichero para que cada ClassType pueda insertar su código

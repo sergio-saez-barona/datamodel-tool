@@ -69,7 +69,7 @@ class PhpPackage extends EPackage implements CodeEntityInterface
         // Factory class extending EPackageFactory
         /** @var PhpClass $classCode */
         $classCode = $fileCode->addClass($factoryName);
-        $classCode->setSuperclass("\\ECore\\EPackageFactory");
+        $classCode->setSuperclass("\\" . PhpHelper::CoreNamespace . "\\EPackageFactory");
         CodeView::link($classCode, "factory-class");
 
         // Constructor
@@ -83,7 +83,7 @@ class PhpPackage extends EPackage implements CodeEntityInterface
         $createMethod->setVisibility("public");
         $createMethod->addParameter("typeName", "string");
         $createMethod->addParameter("eId", "string");
-        $createMethod->setReturn("\\ECore\\EClass");
+        $createMethod->setReturn("\\" . PhpHelper::CoreNamespace . "\\EClass");
 
         /** @var PhpMatch $matchCode */
         $matchCode = $createMethod->addMatch('$typeName', '$obj');
@@ -96,6 +96,6 @@ class PhpPackage extends EPackage implements CodeEntityInterface
         // Auto-register this factory in the EFactoryRegistry (after the class)
         $fileCode->addEmptyLine();
         $fileCode->addCommentLine("Auto-register factory");
-        $fileCode->addString("\\ECore\\EFactoryRegistry::getInstance()->addToFactories(new {$factoryName}());");
+        $fileCode->addString("\\" . PhpHelper::CoreNamespace . "\\EFactoryRegistry::getInstance()->addToFactories(new {$factoryName}());");
     }
 }

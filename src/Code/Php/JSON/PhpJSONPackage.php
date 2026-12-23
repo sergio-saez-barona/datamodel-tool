@@ -54,7 +54,7 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
 
     /**
      * Generates the {PackageName}JSONWriter class file.
-     * Extends \ECore\JSONWriter for polymorphic dispatch from JSONSerializer.
+     * Extends \Ssaezba\DataModelCore\JSONWriter for polymorphic dispatch from JSONSerializer.
      */
     private function generateWriter(): void
     {
@@ -69,10 +69,10 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
         $fileCode = CodeView::at("root")->addFile($writerName, $namespace);
         CodeView::link($fileCode, "writer-file");
 
-        $fileCode->addUse("ECore\\EClass");
-        $fileCode->addUse("ECore\\JSONWriter");
-        $fileCode->addUse("ECore\\JSONSerializer");
-        $fileCode->addUse("ECore\\ECoreJSONWriter");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\EClass");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\JSONWriter");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\JSONSerializer");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\ECoreJSONWriter");
         $fileCode->addEmptyLine();
 
         // Writer class extending JSONWriter
@@ -121,7 +121,7 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
 
     /**
      * Generates the {PackageName}JSONReader class file.
-     * Extends \ECore\JSONReader for polymorphic dispatch from JSONDeserializer.
+     * Extends \Ssaezba\DataModelCore\JSONReader for polymorphic dispatch from JSONDeserializer.
      */
     private function generateReader(): void
     {
@@ -136,11 +136,11 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
         $fileCode = CodeView::at("root")->addFile($readerName, $namespace);
         CodeView::link($fileCode, "reader-file");
 
-        $fileCode->addUse("ECore\\EClass");
-        $fileCode->addUse("ECore\\EResource");
-        $fileCode->addUse("ECore\\JSONReader");
-        $fileCode->addUse("ECore\\JSONDeserializer");
-        $fileCode->addUse("ECore\\ECoreJSONReader");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\EClass");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\EResource");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\JSONReader");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\JSONDeserializer");
+        $fileCode->addUse(PhpHelper::CoreNamespace . "\\ECoreJSONReader");
         $fileCode->addEmptyLine();
 
         // Reader class extending JSONReader

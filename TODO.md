@@ -5,7 +5,7 @@ modelo autoconstruido", 2026-12-21) was reverted by `c4ac9b9` during the migrati
 to GitHub, because it left the tool unable to parse any IDML file:
 
 * The regenerated `src/Model` classes extend `Ssaezba\ParserSupport\ParserNode`
-  but expect it to be based on `\ECore\EClass` (`setEContainer()`, `eType`,
+  but expect it to be based on `\Ssaezba\DataModelCore\EClass` (`setEContainer()`, `eType`,
   constructor with `$eType`). The `ParserNode` of the `ssaezba/parsersupport`
   library is not ECore-based, so parsing fails with
   `Call to undefined method ...\ImportSpec::setEContainer()`.
@@ -16,8 +16,8 @@ to GitHub, because it left the tool unable to parse any IDML file:
 
 To be done before redoing it:
 
-[ ] Decide where ECore lives: move `lib/Php/ECore` to its own library
-    (e.g. `ssaezba/ecore`) or into `ssaezba/parsersupport`.
+[X] ECore moved to its own library `ssaezba/datamodel-core` (namespace
+    `Ssaezba\DataModelCore`), see `PhpHelper::CoreNamespace`.
     
 [ ] Make the `ParserNode` of `ssaezba/parsersupport` ECore-based (generated from
     `data/parser-support.idml`) keeping `getLocationString()`, `semanticError()`

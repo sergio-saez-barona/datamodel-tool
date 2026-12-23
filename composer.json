@@ -6,7 +6,8 @@
     "php": ">=8.2",
     "ssaezba/appsupport": "^2.0",
     "ssaezba/parsersupport": "dev-main",
-    "ssaezba/phpfastcode": "dev-main"
+    "ssaezba/phpfastcode": "dev-main",
+    "ssaezba/datamodel-core": "dev-main"
   },
   "repositories": [
     {
@@ -20,13 +21,16 @@
     {
       "type": "vcs",
       "url": "git@github.com:sergio-saez-barona/parser-support.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/datamodel-core.git"
     }
   ],
   "autoload": {
     "psr-4": {
       "App\\": "app",
-      "Ssaezba\\DataModel\\": "src",
-      "ECore\\": "lib/Php/ECore"
+      "Ssaezba\\DataModel\\": "src"
     }
   },
   "bin": [

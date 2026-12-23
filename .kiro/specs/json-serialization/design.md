@@ -679,7 +679,7 @@ class ExampleFactory
         return self::PREFIX;
     }
 
-    public function create(string $typeName, string $eId, \ECore\EResource $eResource): \ECore\EClass
+    public function create(string $typeName, string $eId, \Ssaezba\DataModelCore\EResource $eResource): \Ssaezba\DataModelCore\EClass
     {
         $obj = match ($typeName) {
             'Bar' => Bar::create(),
@@ -699,7 +699,7 @@ class ExampleFactory
 <?php
 namespace Basic\Example;
 
-class ExampleJSONWriter extends \ECore\JsonWriter
+class ExampleJSONWriter extends \Ssaezba\DataModelCore\JsonWriter
 {
     public function getPrefix(): string
     {
@@ -710,7 +710,7 @@ class ExampleJSONWriter extends \ECore\JsonWriter
      * Método de instancia (sobreescrito de JsonWriter).
      * El JSONSerializer invoca este método polimórficamente.
      */
-    public function writeObject(\ECore\EClass $obj): array
+    public function writeObject(\Ssaezba\DataModelCore\EClass $obj): array
     {
         $json = [];
         $json['eType'] = $obj->getEType();
@@ -791,7 +791,7 @@ class ExampleJSONWriter extends \ECore\JsonWriter
 <?php
 namespace Basic\Example;
 
-class ExampleJSONReader extends \ECore\JsonReader
+class ExampleJSONReader extends \Ssaezba\DataModelCore\JsonReader
 {
     public function getPrefix(): string
     {
@@ -805,7 +805,7 @@ class ExampleJSONReader extends \ECore\JsonReader
     public function readObject(
         array $data,
         bool $strict
-    ): \ECore\EClass {
+    ): \Ssaezba\DataModelCore\EClass {
         $deserializer = $this->getDeserializer(); // heredado de JsonReader
         $eType = $data['eType'];
         $eId = $data['eId'];
@@ -927,7 +927,7 @@ class ExampleJSONReader extends \ECore\JsonReader
      * Método de instancia (sobreescrito de JsonReader).
      * El JSONDeserializer invoca este método polimórficamente para cada objeto.
      */
-    public function resolveReferences(\ECore\EClass $obj, \ECore\EResource $eResource): void
+    public function resolveReferences(\Ssaezba\DataModelCore\EClass $obj, \Ssaezba\DataModelCore\EResource $eResource): void
     {
         $deserializer = $this->getDeserializer();
         match ($obj->getEType()) {
@@ -941,7 +941,7 @@ class ExampleJSONReader extends \ECore\JsonReader
     // === resolve*References (estáticos, hardcoded, jerárquicos) ===
 
     public static function resolveBarReferences(
-        Bar $obj, \ECore\EResource $eResource, JSONDeserializer $deserializer
+        Bar $obj, \Ssaezba\DataModelCore\EResource $eResource, JSONDeserializer $deserializer
     ): void {
         // Bar no tiene referencias no-containment → nada que resolver
     }
@@ -951,7 +951,7 @@ class ExampleJSONReader extends \ECore\JsonReader
      * Busca en el mapa del deserializer con claves "eId#campo".
      */
     public static function resolveBazReferences(
-        Baz $obj, \ECore\EResource $eResource, JSONDeserializer $deserializer
+        Baz $obj, \Ssaezba\DataModelCore\EResource $eResource, JSONDeserializer $deserializer
     ): void {
         $eId = $obj->getEId();
 
@@ -980,7 +980,7 @@ class ExampleJSONReader extends \ECore\JsonReader
      * Resuelve refs de Qux. Delega primero al padre (Baz).
      */
     public static function resolveQuxReferences(
-        Qux $obj, \ECore\EResource $eResource, JSONDeserializer $deserializer
+        Qux $obj, \Ssaezba\DataModelCore\EResource $eResource, JSONDeserializer $deserializer
     ): void {
         self::resolveBazReferences($obj, $eResource, $deserializer);
         // Qux no tiene refs no-containment propias
