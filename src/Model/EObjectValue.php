@@ -17,6 +17,8 @@ class EObjectValue extends EReferenceExpression
 {
     use EObjectValueOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EObjectValue';
+
     // type => ETypeReference
     private ?ETypeReference $_type = null;
     // attributeInits => EAttributeInit { name }
@@ -24,9 +26,9 @@ class EObjectValue extends EReferenceExpression
     // referenceInits => EReferenceInit { name }
     private array $_referenceInits = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(ReferenceExpressionKind::Object);
@@ -34,7 +36,7 @@ class EObjectValue extends EReferenceExpression
 
     public static function create(): EObjectValue
     {
-        return new EObjectValue();
+        return new EObjectValue(self::eType);
     }
 
     /**
@@ -79,6 +81,7 @@ class EObjectValue extends EReferenceExpression
     public final function setType(ETypeReference $type): void
     {
         $this->_type = $type;
+        $this->_type->setEContainer($this);
     }
 
     /**
@@ -86,6 +89,10 @@ class EObjectValue extends EReferenceExpression
      */
     public final function unsetType(): void
     {
+        $_element = $this->_type;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_type = null;
     }
 
@@ -117,6 +124,7 @@ class EObjectValue extends EReferenceExpression
     {
         $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         $this->_attributeInits[$_key] = $eAttributeInit;
+        $eAttributeInit->setEContainer($this);
     }
 
     /**
@@ -125,6 +133,7 @@ class EObjectValue extends EReferenceExpression
     public final function removeFromAttributeInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributeInits)) {
+            $this->_attributeInits[$_key]->unsetEContainer();
             unset($this->_attributeInits[$_key]);
         }
     }
@@ -142,6 +151,9 @@ class EObjectValue extends EReferenceExpression
      */
     public final function unsetAttributeInits(): void
     {
+        foreach ($this->_attributeInits as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_attributeInits = [];
     }
 
@@ -173,6 +185,7 @@ class EObjectValue extends EReferenceExpression
     {
         $_key = ($_key === '') ? $eReferenceInit->getName() : $_key;
         $this->_referenceInits[$_key] = $eReferenceInit;
+        $eReferenceInit->setEContainer($this);
     }
 
     /**
@@ -181,6 +194,7 @@ class EObjectValue extends EReferenceExpression
     public final function removeFromReferenceInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_referenceInits)) {
+            $this->_referenceInits[$_key]->unsetEContainer();
             unset($this->_referenceInits[$_key]);
         }
     }
@@ -198,6 +212,9 @@ class EObjectValue extends EReferenceExpression
      */
     public final function unsetReferenceInits(): void
     {
+        foreach ($this->_referenceInits as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_referenceInits = [];
     }
 

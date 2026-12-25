@@ -15,6 +15,8 @@ namespace Ssaezba\DataModel\Model;
  */
 abstract class EStructuralElement extends EMemberElement
 {
+    const eType = 'Ssaezba.DataModel.Model/EStructuralElement';
+
     // transient : EBoolean
     private bool $_transient = false;
     // derived : EBoolean
@@ -22,9 +24,9 @@ abstract class EStructuralElement extends EMemberElement
     // permissionKind : Permission = ReadWrite
     private int $_permissionKind = Permission::ReadWrite;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     /**

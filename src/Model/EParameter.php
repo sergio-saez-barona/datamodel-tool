@@ -17,6 +17,8 @@ class EParameter extends ETypedElement
 {
     use EParameterOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EParameter';
+
     // direction : ParameterDirection = in
     private int $_direction = ParameterDirection::In;
     // dataKind : DataKind
@@ -26,14 +28,14 @@ class EParameter extends ETypedElement
     // defaultValue => parameter : EParameterValue ?
     private ?EParameterValue $_defaultValue = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EParameter
     {
-        return new EParameter();
+        return new EParameter(self::eType);
     }
 
     /**
@@ -140,6 +142,7 @@ class EParameter extends ETypedElement
     public final function setDefaultValue(?EParameterValue $defaultValue): void
     {
         $this->_defaultValue = $defaultValue;
+        $this->_defaultValue->setEContainer($this);
         $this->_defaultValue->setParameter($this);
     }
 
@@ -150,6 +153,7 @@ class EParameter extends ETypedElement
     {
         $_element = $this->_defaultValue;
         if (!is_null($_element)) {
+            $_element->unsetEContainer();
             $_element->unsetParameter();
         }
         $this->_defaultValue = null;

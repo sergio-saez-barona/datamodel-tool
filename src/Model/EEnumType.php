@@ -17,12 +17,14 @@ class EEnumType extends EClassifier
 {
     use EEnumTypeOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EEnumType';
+
     // literals => EEnumLiteral { name }
     private array $_literals = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(ClassifierKind::EnumType);
@@ -30,7 +32,7 @@ class EEnumType extends EClassifier
 
     public static function create(): EEnumType
     {
-        return new EEnumType();
+        return new EEnumType(self::eType);
     }
 
     /**
@@ -77,6 +79,7 @@ class EEnumType extends EClassifier
     {
         $_key = ($_key === '') ? $eEnumLiteral->getName() : $_key;
         $this->_literals[$_key] = $eEnumLiteral;
+        $eEnumLiteral->setEContainer($this);
     }
 
     /**
@@ -85,6 +88,7 @@ class EEnumType extends EClassifier
     public final function removeFromLiterals(string $_key): void
     {
         if (array_key_exists($_key, $this->_literals)) {
+            $this->_literals[$_key]->unsetEContainer();
             unset($this->_literals[$_key]);
         }
     }
@@ -102,6 +106,9 @@ class EEnumType extends EClassifier
      */
     public final function unsetLiterals(): void
     {
+        foreach ($this->_literals as $_element) {
+            $_element->unsetEContainer();
+        }
         $this->_literals = [];
     }
 

@@ -15,10 +15,12 @@ namespace Ssaezba\DataModel\Model;
  */
 abstract class EAttributeInlineValue extends EAttributeSingleValue
 {
+    const eType = 'Ssaezba.DataModel.Model/EAttributeInlineValue';
 
-    protected function __construct()
+
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     // getValue () : EString is abstract

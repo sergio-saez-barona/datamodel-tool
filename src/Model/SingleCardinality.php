@@ -17,12 +17,14 @@ class SingleCardinality extends ElementCardinality
 {
     use SingleCardinalityOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/SingleCardinality';
+
     // required : EBoolean = true
     private bool $_required = true;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(CardinalityKind::Single);
@@ -30,7 +32,7 @@ class SingleCardinality extends ElementCardinality
 
     public static function create(): SingleCardinality
     {
-        return new SingleCardinality();
+        return new SingleCardinality(self::eType);
     }
 
     /**

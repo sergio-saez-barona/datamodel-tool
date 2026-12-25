@@ -26,23 +26,19 @@ To be done before redoing it:
 [X] `core-types.cdml` moved to `ssaezba/datamodel-core` (`cdml/`). The tool adds the
     `cdml/` directory of every installed package to the include path.
     
-[ ] Check the impact on `grammar-gen` (its generated parsers use `ParserNode`).
 
-[ ] Recover the non-generated changes of the commit that are still wanted
-    (`git show 1ea29e8 -- <file>`):
-    `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
-    `data/core-types.cdml`, `data/parser-support.cdml` (now in the libraries), `lib/Php/ECore/EClass.php`,
-    `lib/Php/ECore/ECoreJSONWriter.php`, `lib/Php/ECore/JSONReader.php`,
-    `lib/Php/ECore/JSONWriter.php`, `src/1-cdml/Makefile` (was `src/1-idml-ng/Makefile`),
-    `src/1-cdml/model.cdml` (was `src/1-idml-ng/model.idml2`),
-    `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
-    `src/Code/Php/PhpOperation.php` (the `seValue` typo is already fixed).
-    
-[ ] Regenerate `src/Model` (including `ModelFactory`, `ModelJSONReader` and
-    `ModelJSONWriter`) and check that `cdt-datamodel-tool php|c++|ada` still work.
-    Note: in that commit the derived attribute `eType` of `EClassifier` was renamed
-    to `classifierEType`, because its getter collides with `EClass::getEType()` once
-    the model is ECore-based.
+[X] Recovered from `1ea29e8`: `classifierEType` (instead of `eType` in `EClassifier`),
+    `container` transient, `ELiteralValue.classifier` as optional reference, `check --json`,
+    JSON singletons in `config/app.php`, `php-json` target in `src/1-cdml/Makefile`, abstract
+    `JSONWriter`/`JSONReader`, and the default `$eType = self::eType` in the constructors (the
+    classes of `src/Code` extend the model classes and call `parent::__construct()`).
+[X] `src/Model` regenerated (with `ModelFactory`, `ModelJSONReader` and `ModelJSONWriter`); the
+    tool regenerates itself identically and `check --json` writes the parsed model.
+[ ] `grammar-gen` still uses the old `ParserNode` API: convert its models to CDML and regenerate.
+[ ] JSON reading is unfinished in `ssaezba/datamodel-core`:
+    `JSONDeserializerOperations::readObject()` uses an undefined `$obj` (should use
+    `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static
+    `EFactoryRegistry::create()` statically. Writing works.
 
 # Pending: C++ and Ada runtime libraries (equivalent to ssaezba/datamodel-core)
 

@@ -17,12 +17,14 @@ class EClassValue extends EReferenceInlineValue
 {
     use EClassValueOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EClassValue';
+
     // type => ETypeReference
     private ?ETypeReference $_type = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(ReferenceExpressionKind::Instance);
@@ -30,7 +32,7 @@ class EClassValue extends EReferenceInlineValue
 
     public static function create(): EClassValue
     {
-        return new EClassValue();
+        return new EClassValue(self::eType);
     }
 
     /**
@@ -63,6 +65,7 @@ class EClassValue extends EReferenceInlineValue
     public final function setType(ETypeReference $type): void
     {
         $this->_type = $type;
+        $this->_type->setEContainer($this);
     }
 
     /**
@@ -70,6 +73,10 @@ class EClassValue extends EReferenceInlineValue
      */
     public final function unsetType(): void
     {
+        $_element = $this->_type;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_type = null;
     }
 

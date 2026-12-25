@@ -59,6 +59,15 @@ return [
 
     'singletons' => [
         \Ssaezba\DataModel\Contracts\ParserInterface::class => \Ssaezba\DataModel\Input\CdmlParser::class,
+
+        // Model serialization support
+        "json.model.reader" => \Ssaezba\DataModel\Model\ModelJSONReader::class,
+        "json.model.writer" => \Ssaezba\DataModel\Model\ModelJSONWriter::class,
+        "json.model.factory" => \Ssaezba\DataModel\Model\ModelFactory::class,
+
+        "json.parser.reader" => \Ssaezba\ParserSupport\ParserSupportJSONReader::class,
+        "json.parser.writer" => \Ssaezba\ParserSupport\ParserSupportJSONWriter::class,
+        "json.parser.factory" => \Ssaezba\ParserSupport\ParserSupportFactory::class,
     ],
 
     /**

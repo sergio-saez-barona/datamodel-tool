@@ -101,7 +101,7 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // EType constant, if needed
         if ($this->isSerializable()) {
             $members = $classCode->at("members");
-            $members->addConst(Std::EType, $this->getEType(), false, true);
+            $members->addConst(Std::EType, $this->getClassifierEType(), false, true);
             $members->addEmptyLine();
         }
     }
@@ -125,9 +125,11 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
         // Parent code
         if ($this->isSerializable()) {
             $methodCode->setVisibility("protected");
-            // EClass (and every serializable class) receives the eType in its constructor
+            // EClass (and every serializable class) receives the eType in its constructor. By default,
+            // the eType of the class, so the subclasses of the code generators (e.g. PhpClassType)
+            // can call parent::__construct() and keep the eType of the model class
             $paramName = Std::EType;
-            $methodCode->addParameter($paramName, "string");
+            $methodCode->addParameter($paramName, "string", "self::" . Std::EType);
             $methodCode->addSentence("parent::__construct(\${$paramName})");
         } else {
             if ($this->isSingleton()) {

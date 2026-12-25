@@ -132,7 +132,7 @@ class CppClassType extends EClassType implements CodeClassifierInterface
 
         // eType constant definition for serializable types
         if ($this->isSerializable()) {
-            $impl->addText("const std::string {$typeName}::eType = \"{$this->getEType()}\";");
+            $impl->addText("const std::string {$typeName}::eType = \"{$this->getClassifierEType()}\";");
             $impl->addEmptyLine();
         }
 

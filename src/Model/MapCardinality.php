@@ -15,12 +15,14 @@ namespace Ssaezba\DataModel\Model;
  */
 class MapCardinality extends ElementCardinality
 {
+    const eType = 'Ssaezba.DataModel.Model/MapCardinality';
+
     // usedIndex : EString = ""
     private string $_usedIndex = '';
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(CardinalityKind::Map);
@@ -28,7 +30,7 @@ class MapCardinality extends ElementCardinality
 
     public static function create(): MapCardinality
     {
-        return new MapCardinality();
+        return new MapCardinality(self::eType);
     }
 
     /**

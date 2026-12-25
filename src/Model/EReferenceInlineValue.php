@@ -15,10 +15,12 @@ namespace Ssaezba\DataModel\Model;
  */
 abstract class EReferenceInlineValue extends EReferenceExpression
 {
+    const eType = 'Ssaezba.DataModel.Model/EReferenceInlineValue';
 
-    protected function __construct()
+
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
 }

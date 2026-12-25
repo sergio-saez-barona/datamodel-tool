@@ -15,14 +15,16 @@ namespace Ssaezba\DataModel\Model;
  */
 abstract class EMemberElement extends ETypedElement
 {
+    const eType = 'Ssaezba.DataModel.Model/EMemberElement';
+
     // visibility : Visibility = public
     private int $_visibility = Visibility::Public;
-    // container -> EClassifier
+    // container -> EClassifier is transient
     private ?EClassifier $_container = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     /**

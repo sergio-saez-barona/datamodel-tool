@@ -55,5 +55,27 @@ trait EInterfaceTypeOperations
         return $text;
     }
 
+    // getUsedTypes () -> ETypeReference {fullName}
+    public function getUsedTypes(): array
+    {
+        $usedTypes = [];
+
+        // Super type
+        if ($this->getSuperType()) {
+            $usedTypes[$this->getSuperType()->getFullName()] = $this->getSuperType();
+        }
+
+        // Operation return types and parameter types
+        foreach ($this->getOperations() as $operation) {
+            if ($operation->getType()) {
+                $usedTypes[$operation->getType()->getFullName()] = $operation->getType();
+            }
+            foreach ($operation->getParameters() as $parameter) {
+                $usedTypes[$parameter->getType()->getFullName()] = $parameter->getType();
+            }
+        }
+
+        return $usedTypes;
+    }
 }
 

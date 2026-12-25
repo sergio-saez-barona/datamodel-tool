@@ -17,19 +17,21 @@ class EAttributeValue extends EElementInitValue
 {
     use EAttributeValueOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EAttributeValue';
+
     // attribute -> EAttribute
     private ?EAttribute $_attribute = null;
     // expression => EAttributeInlineValue
     private ?EAttributeInlineValue $_expression = null;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EAttributeValue
     {
-        return new EAttributeValue();
+        return new EAttributeValue(self::eType);
     }
 
     /**
@@ -88,6 +90,7 @@ class EAttributeValue extends EElementInitValue
     public final function setExpression(EAttributeInlineValue $expression): void
     {
         $this->_expression = $expression;
+        $this->_expression->setEContainer($this);
     }
 
     /**
@@ -95,6 +98,10 @@ class EAttributeValue extends EElementInitValue
      */
     public final function unsetExpression(): void
     {
+        $_element = $this->_expression;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_expression = null;
     }
 

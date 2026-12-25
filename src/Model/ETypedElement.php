@@ -15,14 +15,16 @@ namespace Ssaezba\DataModel\Model;
  */
 abstract class ETypedElement extends EModelElement
 {
+    const eType = 'Ssaezba.DataModel.Model/ETypedElement';
+
     // type => ETypeReference ?
     private ?ETypeReference $_type = null;
     // cardinality => ElementCardinality
     private ?ElementCardinality $_cardinality;
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         {
@@ -68,6 +70,7 @@ abstract class ETypedElement extends EModelElement
     public final function setType(?ETypeReference $type): void
     {
         $this->_type = $type;
+        $this->_type->setEContainer($this);
     }
 
     /**
@@ -75,6 +78,10 @@ abstract class ETypedElement extends EModelElement
      */
     public final function unsetType(): void
     {
+        $_element = $this->_type;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_type = null;
     }
 
@@ -92,6 +99,7 @@ abstract class ETypedElement extends EModelElement
     public final function setCardinality(ElementCardinality $cardinality): void
     {
         $this->_cardinality = $cardinality;
+        $this->_cardinality->setEContainer($this);
     }
 
     /**
@@ -99,6 +107,10 @@ abstract class ETypedElement extends EModelElement
      */
     public final function unsetCardinality(): void
     {
+        $_element = $this->_cardinality;
+        if (!is_null($_element)) {
+            $_element->unsetEContainer();
+        }
         $this->_cardinality = null;
     }
 

@@ -17,6 +17,8 @@ class EPackage extends ENamedElement
 {
     use EPackageOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/EPackage';
+
     // parents : EString []
     private array $_parents = [];
     // transient : EBoolean
@@ -24,14 +26,14 @@ class EPackage extends ENamedElement
     // types => package : EClassifier { name }
     private array $_types = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
     }
 
     public static function create(): EPackage
     {
-        return new EPackage();
+        return new EPackage(self::eType);
     }
 
     /**
@@ -138,6 +140,7 @@ class EPackage extends ENamedElement
     {
         $_key = ($_key === '') ? $eClassifier->getName() : $_key;
         $this->_types[$_key] = $eClassifier;
+        $eClassifier->setEContainer($this);
         $eClassifier->setPackage($this);
     }
 
@@ -147,6 +150,7 @@ class EPackage extends ENamedElement
     public final function removeFromTypes(string $_key): void
     {
         if (array_key_exists($_key, $this->_types)) {
+            $this->_types[$_key]->unsetEContainer();
             $this->_types[$_key]->unsetPackage();
             unset($this->_types[$_key]);
         }
@@ -166,6 +170,7 @@ class EPackage extends ENamedElement
     public final function unsetTypes(): void
     {
         foreach ($this->_types as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetPackage();
         }
         $this->_types = [];

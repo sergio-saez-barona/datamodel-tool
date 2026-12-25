@@ -17,6 +17,8 @@ class ERecordType extends EClassifier
 {
     use ERecordTypeOperations;
 
+    const eType = 'Ssaezba.DataModel.Model/ERecordType';
+
     // attributes => container : EAttribute { name }
     private array $_attributes = [];
     // operations => container : EOperation { name }
@@ -24,9 +26,9 @@ class ERecordType extends EClassifier
     // attributeInits => container : EAttributeInit { name }
     private array $_attributeInits = [];
 
-    protected function __construct()
+    protected function __construct(string $eType = self::eType)
     {
-        parent::__construct();
+        parent::__construct($eType);
 
         // Initialization code
         $this->setKind(ClassifierKind::RecordType);
@@ -34,7 +36,7 @@ class ERecordType extends EClassifier
 
     public static function create(): ERecordType
     {
-        return new ERecordType();
+        return new ERecordType(self::eType);
     }
 
     /**
@@ -93,6 +95,7 @@ class ERecordType extends EClassifier
     {
         $_key = ($_key === '') ? $eAttribute->getName() : $_key;
         $this->_attributes[$_key] = $eAttribute;
+        $eAttribute->setEContainer($this);
         $eAttribute->setContainer($this);
     }
 
@@ -102,6 +105,7 @@ class ERecordType extends EClassifier
     public final function removeFromAttributes(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributes)) {
+            $this->_attributes[$_key]->unsetEContainer();
             $this->_attributes[$_key]->unsetContainer();
             unset($this->_attributes[$_key]);
         }
@@ -121,6 +125,7 @@ class ERecordType extends EClassifier
     public final function unsetAttributes(): void
     {
         foreach ($this->_attributes as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_attributes = [];
@@ -154,6 +159,7 @@ class ERecordType extends EClassifier
     {
         $_key = ($_key === '') ? $eOperation->getName() : $_key;
         $this->_operations[$_key] = $eOperation;
+        $eOperation->setEContainer($this);
         $eOperation->setContainer($this);
     }
 
@@ -163,6 +169,7 @@ class ERecordType extends EClassifier
     public final function removeFromOperations(string $_key): void
     {
         if (array_key_exists($_key, $this->_operations)) {
+            $this->_operations[$_key]->unsetEContainer();
             $this->_operations[$_key]->unsetContainer();
             unset($this->_operations[$_key]);
         }
@@ -182,6 +189,7 @@ class ERecordType extends EClassifier
     public final function unsetOperations(): void
     {
         foreach ($this->_operations as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_operations = [];
@@ -215,6 +223,7 @@ class ERecordType extends EClassifier
     {
         $_key = ($_key === '') ? $eAttributeInit->getName() : $_key;
         $this->_attributeInits[$_key] = $eAttributeInit;
+        $eAttributeInit->setEContainer($this);
         $eAttributeInit->setContainer($this);
     }
 
@@ -224,6 +233,7 @@ class ERecordType extends EClassifier
     public final function removeFromAttributeInits(string $_key): void
     {
         if (array_key_exists($_key, $this->_attributeInits)) {
+            $this->_attributeInits[$_key]->unsetEContainer();
             $this->_attributeInits[$_key]->unsetContainer();
             unset($this->_attributeInits[$_key]);
         }
@@ -243,6 +253,7 @@ class ERecordType extends EClassifier
     public final function unsetAttributeInits(): void
     {
         foreach ($this->_attributeInits as $_element) {
+            $_element->unsetEContainer();
             $_element->unsetContainer();
         }
         $this->_attributeInits = [];
