@@ -72,7 +72,7 @@ package ECore is transient {
         in "php" as "string" = "";
     }
 
-    class EClass {
+    class EClass is abstract {
         eId : EString;
         eType : EString;
         eContainer -> EClass ?;

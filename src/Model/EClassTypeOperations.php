@@ -15,6 +15,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
+use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 
 trait EClassTypeOperations
@@ -121,6 +122,14 @@ trait EClassTypeOperations
     function semanticCheck(): void
     {
         $this->getSuperType()?->checkClassifierKind(ClassifierKind::ClassType);
+
+        // A transient class (e.g. declared in a transient package) cannot extend a serializable class (or EClass)
+        $parentClass = $this->getParentClass();
+        if ($this->isTransient() && !is_null($parentClass)
+            && ($parentClass->getName() == Std::ENameClass || $parentClass->isSerializable())) {
+            CdmlParser::error($this,
+                "Transient class '{$this->getName()}' cannot extend the serializable class '{$parentClass->getName()}'");
+        }
 
         foreach ($this->getInterfaces() as $interface) {
             $interface->checkClassifierKind(ClassifierKind::InterfaceType);
