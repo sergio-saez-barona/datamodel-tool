@@ -9,7 +9,7 @@ This is a code generation tool that takes data model definitions written in a cu
 - **Grammar**: `src/0-ebnf/cdml.ebnf` - EBNF grammar with extensions in `<>` for parser actions
 - **Parser**: `src/Input/` - Scanner, Parser, CdmlParser that populate the model
 - **Model definitions**: `src/1-idml/model.idml` (old syntax), `src/1-cdml/model.cdml` (new syntax)
-- **Core types**: `data/core-types.cdml` - Basic type definitions with native representations per language
+- **Core types**: `core-types.cdml` (published in `cdml/` by `ssaezba/datamodel-core`) - Basic type definitions with native representations per language
 
 ### Model (`src/Model/`)
 - ~88 auto-generated PHP classes representing the metamodel (EClassType, EAttribute, EReference, etc.)

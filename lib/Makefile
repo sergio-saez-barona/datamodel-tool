@@ -15,7 +15,8 @@ CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 #
 
 DEBUG = info
-INCLUDES = -I ${ROOTDIR}/data
+# The CDML models published by the installed packages (cdml/ directories) are found automatically
+INCLUDES =
 
 SETTINGS = ${INCLUDES} # -v ${DEBUG}
 
@@ -25,7 +26,7 @@ PHP_FLAGS = # --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-ge
 CPP_FLAGS = # 
 ADA_FLAGS = #
 
-FILES = ../data/core-types.cdml
+FILES = ${ROOTDIR}/vendor/ssaezba/datamodel-core/cdml/core-types.cdml
 
 # RULES
 

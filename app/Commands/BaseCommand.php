@@ -3,6 +3,7 @@
 namespace App\Commands;
 
 use App\Console;
+use Composer\InstalledVersions;
 use Ssaezba\AppSupport\Console\Command;
 use Ssaezba\AppSupport\Console\InputDirectory;
 use Ssaezba\AppSupport\Console\InputFile;
@@ -16,6 +17,11 @@ use Ssaezba\AppSupport\Support\Facades\Log;
 
 abstract class BaseCommand extends Command
 {
+    /**
+     * Directory, at the root of a Composer package, with the CDML models it publishes
+     */
+    public const PackageModelDirectory = "cdml";
+
     public function boot(): void
     {
         // Options
@@ -70,8 +76,11 @@ abstract class BaseCommand extends Command
         $console = app();
         $console->showInfo();
 
-        // Add data folder to the include path
-        set_include_path(get_include_path() . PATH_SEPARATOR . $console->getBasePath() . "/data");
+        // Add the CDML models published by the installed packages to the include path
+        foreach ($this->getPackageModelDirectories() as $directory) {
+            Log::debug("Adding package model directory '{$directory}'");
+            set_include_path(get_include_path() . PATH_SEPARATOR . $directory);
+        }
         if (!empty($this->config->get("include"))) {
             foreach ($this->config->get("include") as $directory) {
                 Log::info("Adding include directory '{$directory}'");
@@ -80,5 +89,25 @@ abstract class BaseCommand extends Command
         }
 
         Config::load("cdml");
+    }
+
+    /**
+     * Directories with the CDML models published by the installed Composer packages.
+     * A package publishes its models in a `cdml/` directory at its root
+     * (e.g. ssaezba/datamodel-core publishes `core-types.cdml`).
+     *
+     * @return string[]
+     */
+    protected function getPackageModelDirectories(): array
+    {
+        $directories = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $path = InstalledVersions::getInstallPath($package);
+            if (!is_null($path) && is_dir($path . "/" . self::PackageModelDirectory)) {
+                $directories[] = realpath($path . "/" . self::PackageModelDirectory);
+            }
+        }
+
+        return array_unique($directories);
     }
 }

@@ -69,7 +69,7 @@ class PhpHelper
     }
 
     /**
-     * Logical name of the package with the root types of the model (data/core-types.cdml)
+     * Logical name of the package with the root types of the model (core-types.cdml of ssaezba/datamodel-core)
      */
     public const CorePackage = "ECore";
 

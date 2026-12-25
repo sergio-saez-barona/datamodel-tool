@@ -15,7 +15,8 @@ CDMT = ${ROOTDIR}/bin/cdt-datamodel-tool
 #
 
 DEBUG = info
-INCLUDES = -I ${ROOTDIR}/data
+# The CDML models published by the installed packages (cdml/ directories) are found automatically
+INCLUDES =
 
 SETTINGS = ${INCLUDES} # -v ${DEBUG}
 

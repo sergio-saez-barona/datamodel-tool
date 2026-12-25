@@ -19,24 +19,41 @@ To be done before redoing it:
 [X] ECore moved to its own library `ssaezba/datamodel-core` (namespace
     `Ssaezba\DataModelCore`), see `PhpHelper::CoreNamespace`.
     
-[ ] Make the `ParserNode` of `ssaezba/parsersupport` ECore-based (generated from
-    `data/parser-support.cdml`) keeping `getLocationString()`, `semanticError()`
-    and `cleanup()`; fix `ParserBase::currentNode()`.
+[X] `ParserNode` of `ssaezba/parsersupport` is ECore-based and abstract (generated
+    from its `cdml/parser-support.cdml`, published to the tool through Composer).
+    `getLocationString()` and `semanticError()` are in `ParserNodeOperations`;
+    `cleanup()` comes from `EClass`; `ParserBase::currentNode()` uses an anonymous node.
+[X] `core-types.cdml` moved to `ssaezba/datamodel-core` (`cdml/`). The tool adds the
+    `cdml/` directory of every installed package to the include path.
     
 [ ] Check the impact on `grammar-gen` (its generated parsers use `ParserNode`).
 
 [ ] Recover the non-generated changes of the commit that are still wanted
     (`git show 1ea29e8 -- <file>`):
     `app/Commands/CheckCommand.php`, `config/app.php`, `config/console.php`,
-    `data/core-types.cdml`, `data/parser-support.cdml`, `lib/Php/ECore/EClass.php`,
+    `data/core-types.cdml`, `data/parser-support.cdml` (now in the libraries), `lib/Php/ECore/EClass.php`,
     `lib/Php/ECore/ECoreJSONWriter.php`, `lib/Php/ECore/JSONReader.php`,
     `lib/Php/ECore/JSONWriter.php`, `src/1-cdml/Makefile` (was `src/1-idml-ng/Makefile`),
     `src/1-cdml/model.cdml` (was `src/1-idml-ng/model.idml2`),
     `src/Code/Cpp/CppClassType.php`, `src/Code/Php/PhpClassType.php`,
-    `src/Code/Php/PhpOperation.php`.
+    `src/Code/Php/PhpOperation.php` (the `seValue` typo is already fixed).
     
 [ ] Regenerate `src/Model` (including `ModelFactory`, `ModelJSONReader` and
     `ModelJSONWriter`) and check that `cdt-datamodel-tool php|c++|ada` still work.
+    Note: in that commit the derived attribute `eType` of `EClassifier` was renamed
+    to `classifierEType`, because its getter collides with `EClass::getEType()` once
+    the model is ECore-based.
+
+# Pending: C++ and Ada runtime libraries (equivalent to ssaezba/datamodel-core)
+
+[ ] Create the C++ and Ada runtime libraries of the root types (`EClass`, `EResource`, ...),
+    generated from `core-types.cdml` (`lib/Makefile` generates the templates in `lib/auto`).
+[ ] C++ generator (`src/Code/Cpp/CppClassType.php`): the constructor of the direct
+    children of `EClass` is a special case ("Root serializable class"). As in PHP,
+    `EClass` should receive the eType in its constructor and every serializable class
+    should pass it to its parent.
+[ ] Ada generator (`src/Code/Ada/AdaClassType.php`): check how the eType is initialized
+    (`<Type>_E_Type` constants and `Init`) once the Ada library exists.
 
 
 # PHP code generation
