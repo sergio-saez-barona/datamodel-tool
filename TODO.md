@@ -34,7 +34,12 @@ To be done before redoing it:
     classes of `src/Code` extend the model classes and call `parent::__construct()`).
 [X] `src/Model` regenerated (with `ModelFactory`, `ModelJSONReader` and `ModelJSONWriter`); the
     tool regenerates itself identically and `check --json` writes the parsed model.
-[ ] `grammar-gen` still uses the old `ParserNode` API: convert its models to CDML and regenerate.
+[X] `grammar-gen` models converted to CDML and regenerated (ECore-based). Its classes of `src/Code`
+    override some access methods, so it generates with `php --no-final-accessors`.
+[ ] Semantic check: a transient class with a containment reference (`=>`) to a serializable class
+    fails at runtime (`setEContainer()` requires an `EClass`). It should be a parsing error.
+[ ] Semantic check: map indexes must be `EString` (enumerations are rejected); `grammar-gen`
+    uses a derived `typeKey` attribute for that reason.
 [ ] JSON reading is unfinished in `ssaezba/datamodel-core`:
     `JSONDeserializerOperations::readObject()` uses an undefined `$obj` (should use
     `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static

@@ -18,6 +18,7 @@ return [
         "defs" => [
         ],
         "flags" => [
+            "final-accessors" => [true, "Declare the access methods of attributes and references as final (default: true)"],
         ],
     ],
     "c++" => [

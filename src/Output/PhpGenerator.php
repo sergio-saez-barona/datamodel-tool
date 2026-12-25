@@ -4,6 +4,7 @@ namespace Ssaezba\DataModel\Output;
 
 use Ssaezba\PhpFastCode\Facades\Code;
 use Ssaezba\AppSupport\Contracts\Config;
+use Ssaezba\DataModel\Code\Php\PhpHelper;
 use Ssaezba\DataModel\Code\Php\PhpSpecification;
 use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Facades\Model;
@@ -14,6 +15,8 @@ class PhpGenerator extends CodeGenerator
 
     public function run(Config $config): void
     {
+        PhpHelper::setFinalAccessors($config->get("final-accessors", true));
+
         /** @var PhpSpecification $specification */
         $specification = Model::getSpec();
 

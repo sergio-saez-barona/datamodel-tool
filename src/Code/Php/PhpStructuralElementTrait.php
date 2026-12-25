@@ -153,7 +153,7 @@ trait PhpStructuralElementTrait
         /** @var PhpMethod $methodCode */
         $methodCode = $containerCode->addMethod($methodName);
         $methodCode->setVisibility(PhpHelper::getVisibility($this));
-        if ($this->getVisibility() != Visibility::Private) {
+        if ($this->getVisibility() != Visibility::Private && PhpHelper::isFinalAccessors()) {
             // A private method cannot be overridden, so it is not necessary (nor allowed in PHP 8) to be final
             $methodCode->setPrefix("final");
         }

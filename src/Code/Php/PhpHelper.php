@@ -78,6 +78,22 @@ class PhpHelper
      */
     public const CoreNamespace = "Ssaezba\\DataModelCore";
 
+    private static bool $finalAccessors = true;
+
+    /**
+     * If false, the access methods (get, set, add, ...) are not final, so the subclasses
+     * of the model classes can override them
+     */
+    public static function setFinalAccessors(bool $finalAccessors): void
+    {
+        self::$finalAccessors = $finalAccessors;
+    }
+
+    public static function isFinalAccessors(): bool
+    {
+        return self::$finalAccessors;
+    }
+
     public static function getNamespace(EPackage $package): string
     {
         $path = $package->getParents();
