@@ -204,9 +204,9 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
             // Actual code
             if ($attributeCardinality->getKind() == CardinalityKind::Map) {
                 if ($attributeType->getKind() == ClassifierKind::RecordType) {
-                    $methodName = $this->getIndexMethodName();
+                    $indexKey = $this->getIndexKeyExpression("\$$paramName");
                     $ifCode = $methodCode->addIf("\$$keyName === ''");
-                    $ifCode->addSentence("\$this->{$memberName}[\$$paramName->{$methodName}()] = \$$paramName");
+                    $ifCode->addSentence("\$this->{$memberName}[{$indexKey}] = \$$paramName");
                     $ifCode->at("else")->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
                 } else {
                     $methodCode->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
@@ -270,9 +270,9 @@ class PhpAttribute extends EAttribute implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $methodCode->addCommentLine("// TODO");
         } else {
-            $indexMethodName = $this->getIndexMethodName();
+            $indexKey = $this->getIndexKeyExpression("\${$paramName}");
             $removeMethodName = PhpHelper::getMethodName("remove", $this);
-            $methodCode->addSentence("\$this->{$removeMethodName}(\${$paramName}->{$indexMethodName}())");
+            $methodCode->addSentence("\$this->{$removeMethodName}({$indexKey})");
         }
     }
     // Helper methods

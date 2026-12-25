@@ -179,8 +179,10 @@ package Cardinalities {
 }
 ```
 
-For maps with `{ index }` the index must be an attribute of the element type, and it must be of type `EString`
-(otherwise: `Map index '...' not found in '...'` or `Map index '...' has an incorrect type`). Maps without
+For maps with `{ index }` the index must be an attribute of the element type, of type `EString` or of an
+enumeration type (otherwise: `Map index '...' not found in '...'` or `Map index '...' has an incorrect type`).
+Map keys are always strings: with an enumeration index, the key is the identifier of the literal (the
+`toIdent` conversion of the generated enumeration, `To_Ident` in Ada). Maps without
 an index name (`{}`) have no such check. The index attribute is looked up in a record or class type; for any other kind of
 type (for example, `x : EString { y }`) the error is `Map index 'y' not supported in 'ECore::EString'`.
 
@@ -803,6 +805,21 @@ package Runtime is transient {
 ```
 
 The `core-types.cdml` file of `ssaezba/datamodel-core` is an example: its package `ECore` is `transient`.
+
+A transient class can contain (`=>`) objects of serializable classes, for example a local store of objects
+received from the network. Since the transient class is not an `EClass`, it is not set as the `eContainer`
+of the contained objects.
+
+``` cdml
+package Network {
+    class Message {
+        id : EString;
+    }
+    class Inbox is transient {
+        messages => Message { id };
+    }
+}
+```
 
 ## Summary of semantic errors
 

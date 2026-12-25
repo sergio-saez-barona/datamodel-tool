@@ -177,9 +177,9 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
             $impl->addParameter("Key", "String", "", "", true);
 
             if (!empty($usedIndex)) {
-                $indexMethod = $this->getIndexMethodName();
+                $indexKey = $this->getIndexKeyExpression($paramName);
                 $impl->at("decls")->addVarDecl("Actual_Key", "constant String",
-                    "(if Key /= \"\" then Key else {$indexMethod} ({$paramName}))");
+                    "(if Key /= \"\" then Key else {$indexKey})");
                 $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Actual_Key, {$paramName})");
             } else {
                 $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Key, {$paramName})");
@@ -237,10 +237,10 @@ class AdaAttribute extends EAttribute implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $indexMethodName = $this->getIndexMethodName();
+            $indexKey = $this->getIndexKeyExpression($paramName);
             $removeMethodName = AdaHelper::getMethodName("remove", $this);
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$target}.{$removeMethodName} ({$indexMethodName} ({$paramName}))");
+            $impl->addSentence("{$target}.{$removeMethodName} ({$indexKey})");
         }
     }
 

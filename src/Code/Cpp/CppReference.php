@@ -195,8 +195,8 @@ class CppReference extends EReference implements CodeEntityInterface
 
                 $usedIndex = $cardinality->getUsedIndex();
                 if (!empty($usedIndex)) {
-                    $indexMethod = $this->getIndexMethodName();
-                    $impl->addSentence("auto k = key.empty() ? {$paramName}->{$indexMethod}() : key");
+                    $indexKey = $this->getIndexKeyExpression($paramName);
+                    $impl->addSentence("auto k = key.empty() ? {$indexKey} : key");
                     $impl->addSentence("{$memberName}[k] = {$paramName}");
                 } else {
                     $impl->addSentence("{$memberName}[key] = {$paramName}");
@@ -287,9 +287,9 @@ class CppReference extends EReference implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $indexMethodName = $this->getIndexMethodName();
+            $indexKey = $this->getIndexKeyExpression($paramName);
             $removeMethodName = CppHelper::getMethodName("remove", $this);
-            $impl->addSentence("{$removeMethodName}({$paramName}->{$indexMethodName}())");
+            $impl->addSentence("{$removeMethodName}({$indexKey})");
         }
     }
 }

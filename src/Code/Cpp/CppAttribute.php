@@ -224,9 +224,9 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $indexMethodName = $this->getIndexMethodName();
+            $indexKey = $this->getIndexKeyExpression("value");
             $removeMethodName = CppHelper::getMethodName("remove", $this);
-            $impl->addSentence("{$removeMethodName}(value.{$indexMethodName}())");
+            $impl->addSentence("{$removeMethodName}({$indexKey})");
         }
     }
 

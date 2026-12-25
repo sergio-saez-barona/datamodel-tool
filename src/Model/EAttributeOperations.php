@@ -150,9 +150,11 @@ trait EAttributeOperations
             if (is_null($attribute)) {
                 CdmlParser::error($cardinality,
                     "Map index '{$usedIndex}' not found in '{$this->getType()->getLocalName()}'");
-            } elseif ($attribute->getType()->getLocalName() !== Std::EString) {
+            } elseif ($attribute->getType()->getLocalName() !== Std::EString
+                    && $attribute->getType()->getClassifier()->getKind() != ClassifierKind::EnumType) {
+                    // Map indexes are strings or enumerations (converted to their identifiers)
                 CdmlParser::error($cardinality,
-                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} != " . Std::EString . ")");
+                    "Map index '{$usedIndex}' has an incorrect type ({$attribute->getType()->getLocalName()} is not " . Std::EString . " nor an enumeration)");
             }
         }
 

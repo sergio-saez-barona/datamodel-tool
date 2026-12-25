@@ -36,10 +36,11 @@ To be done before redoing it:
     tool regenerates itself identically and `check --json` writes the parsed model.
 [X] `grammar-gen` models converted to CDML and regenerated (ECore-based). Its classes of `src/Code`
     override some access methods, so it generates with `php --no-final-accessors`.
-[ ] Semantic check: a transient class with a containment reference (`=>`) to a serializable class
-    fails at runtime (`setEContainer()` requires an `EClass`). It should be a parsing error.
-[?] Map indexes must be `EString` (enumerations are rejected). `grammar-gen` uses a derived
-    `typeKey` attribute for that reason. Decide whether enumeration indexes should be allowed.
+[X] A transient class can contain serializable objects: the PHP generator only sets the
+    `eContainer` when the containing class is serializable.
+[X] Map indexes can be enumerations: the key is the identifier of the literal (`toIdent`,
+    `To_Ident` in Ada). Generated for PHP, C++ and Ada; the C++ and Ada code is not compiled
+    yet (there are no C++/Ada runtime libraries).
 [ ] JSON reading is unfinished in `ssaezba/datamodel-core`:
     `JSONDeserializerOperations::readObject()` uses an undefined `$obj` (should use
     `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static

@@ -85,19 +85,32 @@ trait PhpStructuralElementTrait
     }
 
     /**
-     * @return string
+     * Attribute used as index of the map
      */
-    private function getIndexMethodName(): string
+    private function getIndexAttribute(): EAttribute
     {
         $indexClassifier = $this->getType()->getClassifier();
         if ($indexClassifier instanceof ERecordType) {
-            $indexAttribute = $indexClassifier->findInAttributes($this->getCardinality()->getUsedIndex());
-        } else {
-            /** @var EClassType $indexClassifier */
-            $indexAttribute = $indexClassifier->findAttribute($this->getCardinality()->getUsedIndex());
+            return $indexClassifier->findInAttributes($this->getCardinality()->getUsedIndex());
+        }
+        /** @var EClassType $indexClassifier */
+        return $indexClassifier->findAttribute($this->getCardinality()->getUsedIndex());
+    }
+
+    /**
+     * Expression of the map key of an element: the value of its index attribute, converted to
+     * its identifier if the index is an enumeration (map keys are strings)
+     */
+    private function getIndexKeyExpression(string $element): string
+    {
+        $indexAttribute = $this->getIndexAttribute();
+        $value = sprintf("%s->%s()", $element, PhpHelper::getMethodName("get", $indexAttribute));
+        $indexClassifier = $indexAttribute->getType()->getClassifier();
+        if ($indexClassifier->getKind() == \Ssaezba\DataModel\Model\ClassifierKind::EnumType) {
+            return "\\" . PhpHelper::getNamespace($indexClassifier->getPackage()) . "\\" . $indexClassifier->getName() . "::toIdent({$value})";
         }
 
-        return PhpHelper::getMethodName("get", $indexAttribute);
+        return $value;
     }
 
 

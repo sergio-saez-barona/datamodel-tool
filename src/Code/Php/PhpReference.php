@@ -95,7 +95,7 @@ class PhpReference extends EReference implements CodeEntityInterface
 
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Containment:
-                    if ($referenceType->isSerializable()) {
+                    if ($this->linksEContainer()) {
                         $methodName = "set" . ucfirst(Std::EContainer);
                         $methodCode->addSentence("\$this->{$memberName}->{$methodName}(\$this)");
                     }
@@ -134,7 +134,7 @@ class PhpReference extends EReference implements CodeEntityInterface
             $previousName = "_element";
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Containment:
-                    if ($referenceType->isSerializable()) {
+                    if ($this->linksEContainer()) {
                         $unsetPending = true;
                         $nestedCode->addSentence("\${$previousName}->unsetEContainer()");
                     }
@@ -252,8 +252,8 @@ class PhpReference extends EReference implements CodeEntityInterface
             // Actual code
             if ($referenceCardinality instanceof MapCardinality) {
                 if (!empty($referenceCardinality->getUsedIndex())) {
-                    $methodName = $this->getIndexMethodName();
-                    $methodCode->addSentence("\${$keyName} = (\$$keyName === '') ? \$$paramName->{$methodName}() : \$$keyName");
+                    $indexKey = $this->getIndexKeyExpression("\$$paramName");
+                    $methodCode->addSentence("\${$keyName} = (\$$keyName === '') ? {$indexKey} : \$$keyName");
                 }
                 $methodCode->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
             } else {
@@ -263,7 +263,7 @@ class PhpReference extends EReference implements CodeEntityInterface
             // Default container and target links
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Containment:
-                    if ($referenceType->isSerializable()) {
+                    if ($this->linksEContainer()) {
                         $methodCode->addSentence("\${$paramName}->setEContainer(\$this)");
                     }
                 case ReferenceRelationship::Owner:
@@ -335,9 +335,9 @@ class PhpReference extends EReference implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $methodCode->addCommentLine("// TODO");
         } else {
-            $indexMethodName = $this->getIndexMethodName();
+            $indexKey = $this->getIndexKeyExpression("\${$paramName}");
             $removeMethodName = PhpHelper::getMethodName("remove", $this);
-            $methodCode->addSentence("\$this->{$removeMethodName}(\${$paramName}->{$indexMethodName}())");
+            $methodCode->addSentence("\$this->{$removeMethodName}({$indexKey})");
         }
     }
 
@@ -350,7 +350,7 @@ class PhpReference extends EReference implements CodeEntityInterface
 
         switch ($this->getRelationKind()) {
             case ReferenceRelationship::Containment:
-                if ($referenceType->isSerializable()) {
+                if ($this->linksEContainer()) {
                     $code->addSentence("{$elementExpr}->unsetEContainer()");
                 }
             case ReferenceRelationship::Owner:
@@ -362,4 +362,15 @@ class PhpReference extends EReference implements CodeEntityInterface
         }
     }
 
+
+    /**
+     * A containment reference sets the eContainer of the contained objects when both, the
+     * contained class and the containing class, are serializable (i.e. they extend EClass).
+     * A transient class can contain serializable objects (e.g. received from the network),
+     * but it is not an EClass, so it cannot be their eContainer.
+     */
+    private function linksEContainer(): bool
+    {
+        return $this->getType()->getClassifier()->isSerializable() && $this->getContainer()->isSerializable();
+    }
 }
