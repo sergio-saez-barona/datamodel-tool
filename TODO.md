@@ -38,8 +38,8 @@ To be done before redoing it:
     override some access methods, so it generates with `php --no-final-accessors`.
 [ ] Semantic check: a transient class with a containment reference (`=>`) to a serializable class
     fails at runtime (`setEContainer()` requires an `EClass`). It should be a parsing error.
-[ ] Semantic check: map indexes must be `EString` (enumerations are rejected); `grammar-gen`
-    uses a derived `typeKey` attribute for that reason.
+[?] Map indexes must be `EString` (enumerations are rejected). `grammar-gen` uses a derived
+    `typeKey` attribute for that reason. Decide whether enumeration indexes should be allowed.
 [ ] JSON reading is unfinished in `ssaezba/datamodel-core`:
     `JSONDeserializerOperations::readObject()` uses an undefined `$obj` (should use
     `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static
