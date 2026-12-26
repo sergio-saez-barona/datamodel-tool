@@ -70,11 +70,12 @@ final class PhpMerger
                 continue;
             }
             $oldCode = file_get_contents($path);
-            if (!self::isGenerated($oldCode)) {
-                $plan[$name] = ['action' => self::Keep, 'content' => null, 'message' => "hand-written"];
-            } elseif (self::isOperations($name)) {
+            if (self::isOperations($name)) {
+                // Operations traits are hand-written code, with or without the signature
                 $plan[$name] = ['action' => self::Keep, 'content' => null,
                     'message' => "WARNING: operations trait no longer generated (kept: check if it is still used)"];
+            } elseif (!self::isGenerated($oldCode)) {
+                $plan[$name] = ['action' => self::Keep, 'content' => null, 'message' => "hand-written"];
             } else {
                 $plan[$name] = ['action' => self::Delete, 'content' => null, 'message' => "no longer generated"];
             }
