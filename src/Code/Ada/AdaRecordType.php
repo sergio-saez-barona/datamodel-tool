@@ -105,7 +105,7 @@ class AdaRecordType extends ERecordType implements CodeClassifierInterface
         if ($this->hasUserCode()) {
             if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
                 $templateFileName = $fileName . "-operations";
-                $templateFile = $root->addAdaSeparateFile($templateFileName);
+                $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
 
                 if (!AdaHelper::isSplitPackages()) {
                     CodeView::link($templateFile, "root-template-file");

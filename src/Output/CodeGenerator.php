@@ -10,14 +10,6 @@ abstract class CodeGenerator
 {
     use OutputDirectoryTrait;
 
-    /**
-     * CdmlCode constructor.
-     */
-    public function __construct()
-    {
-        \Ssaezba\AppSupport\Support\Facades\Config::load("code");
-    }
-
     protected function preparePackageDirectory(EPackage $package, bool $hierarchical = true): void
     {
         $path = ($hierarchical) ? $package->getParents() : [];

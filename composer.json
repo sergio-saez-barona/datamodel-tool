@@ -15,7 +15,7 @@
   "homepage": "https://github.com/sergio-saez-barona/datamodel-tool",
   "require": {
     "php": ">=8.2",
-    "ssaezba/app-support": "^2.0",
+    "ssaezba/app-support": "^2.2",
     "ssaezba/parser-support": "dev-main",
     "ssaezba/php-fast-code": "dev-main",
     "ssaezba/datamodel-core": "dev-main"
@@ -65,5 +65,8 @@
     "test": "phpunit"
   },
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "extra": {
+    "copyright-year": "2023"
+  }
 }

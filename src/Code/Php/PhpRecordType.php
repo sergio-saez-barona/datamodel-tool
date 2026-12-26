@@ -111,7 +111,8 @@ class PhpRecordType extends ERecordType implements CodeClassifierInterface
         $traitName = PhpHelper::getTraitName($this);
         $namespace = PhpHelper::getNamespace($this->getPackage());
 
-        $fileCode = CodeView::at("root")->addFile($traitName, $namespace);
+        // Template of hand-written code: the header has no signature of generated code
+        $fileCode = CodeView::at("root")->addFile($traitName, $namespace, "", true, false);
         CodeView::link($fileCode, "template");
 
         /** @var PhpTrait $traitCode */

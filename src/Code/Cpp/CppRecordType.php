@@ -43,7 +43,7 @@ class CppRecordType extends ERecordType implements CodeClassifierInterface
         $typeName = CppHelper::getRecordTypeName($this);
         $templateName = "{$typeName}Operations";
 
-        $fileCode = CodeView::at("src")->addCfile($templateName, "cpp");
+        $fileCode = CodeView::at("src")->addCfile($templateName, "cpp", "", true, false);
         CodeView::link($fileCode, "template");
 
         $templateIncludes = $fileCode->at("includes");

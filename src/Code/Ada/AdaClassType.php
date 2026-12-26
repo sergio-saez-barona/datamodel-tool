@@ -96,7 +96,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         // --- Template file for user code ---
         if ($this->hasUserCode()) {
             $templateFileName = $fileName . "-operations";
-            $templateFile = $root->addAdaSeparateFile($templateFileName);
+            $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
             CodeView::link($templateFile, "template-file");
             CodeView::link($templateFile->at("code"), "template-code");
         }
@@ -206,7 +206,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         if ($this->hasUserCode()) {
             if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
                 $templateFileName = $fileName . "-operations";
-                $templateFile = $root->addAdaSeparateFile($templateFileName);
+                $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
 
                 if (!AdaHelper::isSplitPackages()) {
                     CodeView::link($templateFile, "root-template-file");

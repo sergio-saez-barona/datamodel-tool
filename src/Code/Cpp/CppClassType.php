@@ -222,7 +222,7 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $typeName = CppHelper::getClassName($this);
         $templateName = "{$typeName}Operations";
 
-        $fileCode = CodeView::at("src")->addCfile($templateName, "cpp");
+        $fileCode = CodeView::at("src")->addCfile($templateName, "cpp", "", true, false);
         CodeView::link($fileCode, "template");
 
         $templateIncludes = $fileCode->at("includes");

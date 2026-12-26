@@ -7,6 +7,7 @@ use Ssaezba\PhpFastCode\Core\Directory;
 use Ssaezba\PhpFastCode\Facades\Code;
 use Ssaezba\PhpFastCode\Facades\CodeFactory;
 use Ssaezba\AppSupport\Console\OutputDirectory;
+use Ssaezba\PhpFastCode\Core\CodeHeader;
 use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\DataModel\Facades\Model;
 use Ssaezba\DataModel\Model\ESpecification;
@@ -16,6 +17,9 @@ use Ssaezba\AppSupport\Support\Facades\Log;
 
 class GenerateCommand extends BaseCommand
 {
+    /** Name of the tool in the signature of the generated files */
+    public const Tool = "cdt-datamodel-tool";
+
     private string $lang;
     private ?Directory $root = null;
     private ?string $rootDirectory = null;
@@ -50,6 +54,13 @@ class GenerateCommand extends BaseCommand
         $serialize->setDescription("Generate serialization code for the specified format (e.g., json) instead of model code");
         $this->getOptionList()->addOption($serialize);
 
+        // composer.json with the data of the header of the generated files
+        $composer = new \Ssaezba\AppSupport\Console\Value("composer");
+        $composer->setLabel("file");
+        $composer->setDescription("composer.json with the name, authors and license for the header of the generated " .
+            "files (default: the one of the current directory or of its parents)");
+        $this->getOptionList()->addOption($composer);
+
         $this->loadOptions(Config::get("console.defs"));
     }
 
@@ -74,6 +85,7 @@ class GenerateCommand extends BaseCommand
         Log::info("Selected language: {$lang}");
 
         $serializeFormat = $this->config->get("serialize", "");
+        $this->setCodeHeader();
 
         /** @var Directory $root */
         if (is_null($this->root)) {
@@ -124,4 +136,20 @@ class GenerateCommand extends BaseCommand
         }
     }
 
+
+    /**
+     * Header of the generated files, from the composer.json of the project (anonymous if there is none or it
+     * is incomplete, with a warning)
+     */
+    private function setCodeHeader(): void
+    {
+        try {
+            $warning = CodeHeader::configure(self::Tool, $this->config->get("composer", ""));
+        } catch (\InvalidArgumentException $error) {
+            Log::critical(ucfirst($error->getMessage()));
+        }
+        if (!empty($warning)) {
+            Log::warning($warning);
+        }
+    }
 }
