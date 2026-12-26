@@ -21,7 +21,7 @@ class PhpCommand extends GenerateCommand
         parent::__construct();
 
         $this->setName("php");
-        $this->setDescription("Generates PHP code from an CDML description files");
+        $this->setDescription("Generates PHP code from CDML description files");
         $this->setUsage("php [options]");
     }
 

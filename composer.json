@@ -3,7 +3,7 @@
   "description": "Data model definition tool (CDML) and multi-language code generator",
   "type": "project",
   "license": "MIT",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "authors": [
     {
       "name": "Sergio Sáez",
@@ -22,14 +22,8 @@
   },
   "require-dev": {
     "phpunit/phpunit": "^13.4",
-    "ssaezba/grammar-gen": "dev-main"
+    "ssaezba/grammar-gen": "^0.7"
   },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/sergio-saez-barona/grammar-gen"
-    }
-  ],
   "autoload": {
     "psr-4": {
       "Ssaezba\\DataModel\\App\\": "app",
