@@ -37,7 +37,7 @@ php: clean-php
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@cp -vb $$(find ${PHP-OUT}/ -name "*.php") ${PHP-TARGET}/
+	@${ROOTDIR}/bin/cdt-merge-php ${PHP-OUT} ${PHP-TARGET}
 
 clean-php:
 	@test -d ${PHP-OUT} && echo "\n### Cleaning PHP code ...\n" || true
