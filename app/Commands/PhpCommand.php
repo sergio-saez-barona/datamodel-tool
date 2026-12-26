@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Commands;
+namespace Ssaezba\DataModel\App\Commands;
 
-use App\Commands\GenerateCommand;
+use Ssaezba\DataModel\App\Commands\GenerateCommand;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 

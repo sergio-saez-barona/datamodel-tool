@@ -52,7 +52,7 @@ php-json: php
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code to be copied!\n" && exit 1)
 	@echo "\n### Copying PHP code ...\n"
-	@${ROOTDIR}/scripts/merge_php.sh ${PHP-OUT} ${PHP-TARGET}
+	@${ROOTDIR}/bin/cdt-merge-php ${PHP-OUT} ${PHP-TARGET}
 clean-php:
 	@test -d ${PHP-DIR} && echo "\n### Cleaning PHP code ...\n" || true
 	@rm -rf ${PHP-DIR} || true

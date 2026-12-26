@@ -39,7 +39,7 @@ default: php
 ########################################
 # The code is generated in auto/ (not versioned) to be used as a template of the
 # ssaezba/datamodel-core package. It is NOT copied automatically: the hand-written
-# parts of that package have to be merged manually (see scripts/merge_php.sh).
+# parts of that package have to be merged manually (see bin/cdt-merge-php).
 
 .PHONY : php clean-php
 

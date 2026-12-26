@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Commands;
+namespace Ssaezba\DataModel\App\Commands;
 
 use Ssaezba\AppSupport\Support\Facades\Config;
 

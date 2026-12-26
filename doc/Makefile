@@ -1,6 +1,7 @@
 ROOTDIR=$(shell git rev-parse --show-toplevel 2>/dev/null)
 
-GRAMMAR_GEN = cdt-grammar-gen
+# cdt-grammar-gen comes with the development dependency ssaezba/grammar-gen
+GRAMMAR_GEN = ${ROOTDIR}/vendor/bin/cdt-grammar-gen
 
 GRAMMAR_BASENAME = ${ROOTDIR}/src/0-ebnf/cdml
 

@@ -22,7 +22,7 @@ SETTINGS =
 # IDML
 
 PHP_FLAGS = --use-package-ns --no-use-root-ns --no-php-remove-code --no-php-generate-provider --php-one-line-param-list
-INCLUDES = -I ${ROOTDIR}/vendor/ssaezba/parsersupport/src/Input/Parser/auto
+INCLUDES = -I ${ROOTDIR}/vendor/ssaezba/parser-support/src/Input/Parser/auto
 
 FILES = -i model.idml
 

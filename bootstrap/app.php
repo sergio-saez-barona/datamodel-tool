@@ -17,7 +17,7 @@ use Psr\Log\LogLevel;
  *
  */
 
-$app = new \App\Console(
+$app = new \Ssaezba\DataModel\App\Console(
     realpath(__DIR__ . '/../')
 );
 

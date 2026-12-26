@@ -27,11 +27,13 @@ cdt-datamodel-tool check --json model.cdml          # writes the parsed model to
 
 The models published by the installed Composer packages (in their `cdml/` directory) are found automatically:
 `core-types.cdml` of `ssaezba/datamodel-core` (the `ECore` package, imported implicitly) and
-`parser-support.cdml` of `ssaezba/parsersupport` (the `ParserNode` class). More directories can be added with
+`parser-support.cdml` of `ssaezba/parser-support` (the `ParserNode` class). More directories can be added with
 `-I <dir>`.
 
-The generated classes contain hand-written parts in `*Operations.php` traits. `scripts/merge_php.sh <generated-dir>
-<target-dir>` regenerates a directory keeping those parts (see `src/1-cdml/Makefile`).
+The generated classes contain hand-written parts in `*Operations.php` traits. `cdt-merge-php [--dry-run]
+<generated-dir> <target-dir>` merges a new generation into a directory keeping them: generated files are replaced,
+the operations traits only get the new methods and imports, and hand-written files are not touched (see
+`cdt-merge-php --help` and `src/1-cdml/Makefile`).
 
 ## Models for parsers
 

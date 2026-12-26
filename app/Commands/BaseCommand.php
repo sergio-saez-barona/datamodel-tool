@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Commands;
+namespace Ssaezba\DataModel\App\Commands;
 
-use App\Console;
+use Ssaezba\DataModel\App\Console;
 use Composer\InstalledVersions;
 use Ssaezba\AppSupport\Console\Command;
 use Ssaezba\AppSupport\Console\InputDirectory;

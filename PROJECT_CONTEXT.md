@@ -66,7 +66,7 @@ Each target language follows the same pattern:
 - AdaHelper::generateImports for with/use clauses
 - Parameter default values support
 
-## phpfastcode Library (`vendor/ssaezba/phpfastcode/`)
+## phpfastcode Library (`vendor/ssaezba/php-fast-code/`)
 Custom code generation library with language-specific constructs:
 - **Core**: Node, Block, TextBlock, Text, View, PlaceHolderTrait, File, Directory
 - **C**: CFile, CFunction, CParameter, CIf, CForEach, CSentence, CCommentBlock, CTypedef

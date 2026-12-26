@@ -2,10 +2,10 @@
 
 return [
     'commands' => [
-        "check" => \App\Commands\CheckCommand::class,
-        "php" => \App\Commands\PhpCommand::class,
-        "c++" => \App\Commands\CppCommand::class,
-        "ada" => \App\Commands\AdaCommand::class,
+        "check" => \Ssaezba\DataModel\App\Commands\CheckCommand::class,
+        "php" => \Ssaezba\DataModel\App\Commands\PhpCommand::class,
+        "c++" => \Ssaezba\DataModel\App\Commands\CppCommand::class,
+        "ada" => \Ssaezba\DataModel\App\Commands\AdaCommand::class,
     ],
     'defs' => [
     ],

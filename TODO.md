@@ -6,7 +6,7 @@ to GitHub, because it left the tool unable to parse any CDML file:
 
 * The regenerated `src/Model` classes extend `Ssaezba\ParserSupport\ParserNode`
   but expect it to be based on `\Ssaezba\DataModelCore\EClass` (`setEContainer()`, `eType`,
-  constructor with `$eType`). The `ParserNode` of the `ssaezba/parsersupport`
+  constructor with `$eType`). The `ParserNode` of the `ssaezba/parser-support`
   library is not ECore-based, so parsing fails with
   `Call to undefined method ...\ImportSpec::setEContainer()`.
 * The ECore-based `ParserNode` generated in `data/php/.../ParserNode.php` is
@@ -19,7 +19,7 @@ To be done before redoing it:
 [X] ECore moved to its own library `ssaezba/datamodel-core` (namespace
     `Ssaezba\DataModelCore`), see `PhpHelper::CoreNamespace`.
     
-[X] `ParserNode` of `ssaezba/parsersupport` is ECore-based and abstract (generated
+[X] `ParserNode` of `ssaezba/parser-support` is ECore-based and abstract (generated
     from its `cdml/parser-support.cdml`, published to the tool through Composer).
     `getLocationString()` and `semanticError()` are in `ParserNodeOperations`;
     `cleanup()` comes from `EClass`; `ParserBase::currentNode()` uses an anonymous node.
