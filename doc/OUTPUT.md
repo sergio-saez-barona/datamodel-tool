@@ -124,8 +124,11 @@ package with serializable classes, in the same directory as the model:
 | `ShopJSONWriter.php`  | `class ShopJSONWriter extends \Ssaezba\DataModelCore\JSONWriter`: `writeObject()` and an `insert<Class>Fields()` per class and `write<Record>Record()` per record. It registers itself in `JSONSerializer` when it is loaded. |
 | `ShopJSONReader.php`  | `class ShopJSONReader extends \Ssaezba\DataModelCore\JSONReader`: `readObject()`, `resolveReferences()`, and the `extract<Class>Fields()`, `resolve<Class>References()` and `read<Record>Record()` methods. It registers itself in `JSONDeserializer`. |
 
-The factory (`ShopFactory.php`) is part of the model. Writing works; reading does not work yet (see the status of
-`ssaezba/datamodel-core`). `-s json` is accepted for C++ and Ada, but it generates nothing yet.
+The factory (`ShopFactory.php`) is part of the model. Reading a document gives back the objects written, with their
+references resolved. The serialized object must be self-contained: every object it references (except the
+`refines` references, which are not serialized) has to be written with it, or writing and reading fail with an
+error that lists the missing objects. To serialize several related objects, wrap them in a container class; for
+instance, `check --json` writes an `ESpecificationSet` with the main specification and the ones it loads. `-s json` is accepted for C++ and Ada, but it generates nothing yet.
 
 To regenerate a model with its serialization: `php -o auto model.cdml`, then `php -s json -o auto model.cdml`, and
 merge `auto/php/<package path>` into the project with `cdt-merge-php` (see `src/1-cdml/Makefile`, target `php-json`).

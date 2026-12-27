@@ -14,6 +14,7 @@ use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\AppSupport\Support\Facades\Cache;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Model\ESpecificationSet;
 use Ssaezba\DataModelCore\JSONSerializer;
 
 class CheckCommand extends BaseCommand
@@ -73,7 +74,8 @@ class CheckCommand extends BaseCommand
                 }
 
                 if ($this->config->get("json", false)) {
-                    $content = JSONSerializer::getInstance()->write($specification);
+                    // The specification with the ones it imports: a self-contained object
+                    $content = JSONSerializer::getInstance()->write(ESpecificationSet::createSet($specification));
                     $jsonFile = $inputFile . ".json";
                     Log::info("Writing JSON to '{$jsonFile}'");
                     file_put_contents($jsonFile, $content);

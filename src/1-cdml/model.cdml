@@ -20,6 +20,13 @@ package Ssaezba.DataModel.Model {
         importTypesFrom (packageAlias : EString);
     }
 
+    // Self-contained set of specifications, to serialize a specification with the ones it imports
+    // (directly or indirectly): the references between them are resolved inside the set
+    class ESpecificationSet {
+        main -> ESpecification;
+        specifications => ESpecification [];
+        createSet (main -> ESpecification) -> ESpecificationSet is static;
+    }
     class ImportSpec extends Input::ParserNode {
         alias : EString;
         filename : EString;

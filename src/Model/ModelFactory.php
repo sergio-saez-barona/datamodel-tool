@@ -23,6 +23,7 @@ class ModelFactory extends \Ssaezba\DataModelCore\EPackageFactory
     {
         $obj = match ($typeName) {
             'ESpecification' => ESpecification::create(),
+            'ESpecificationSet' => ESpecificationSet::create(),
             'ImportSpec' => ImportSpec::create(),
             'ExtensionSpec' => ExtensionSpec::create(),
             'EPackage' => EPackage::create(),

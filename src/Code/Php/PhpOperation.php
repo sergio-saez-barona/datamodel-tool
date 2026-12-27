@@ -38,6 +38,7 @@ class PhpOperation extends EOperation implements CodeEntityInterface
 
         $methodCode = $methods->addMethod($this->getName());
         $methodCode->setVisibility("public");
+        $methodCode->setStatic($this->isStatic());
 
         $returnType = $this->getType();
         if (!is_null($returnType)) {

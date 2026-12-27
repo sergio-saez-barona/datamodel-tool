@@ -41,10 +41,12 @@ To be done before redoing it:
 [X] Map indexes can be enumerations: the key is the identifier of the literal (`toIdent`,
     `To_Ident` in Ada). Generated for PHP, C++ and Ada; the C++ and Ada code is not compiled
     yet (there are no C++/Ada runtime libraries).
-[ ] JSON reading is unfinished in `ssaezba/datamodel-core`:
-    `JSONDeserializerOperations::readObject()` uses an undefined `$obj` (should use
-    `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static
-    `EFactoryRegistry::create()` statically. Writing works.
+[X] JSON reading works (`ssaezba/datamodel-core` 0.2): the round trip of `check --json` gives
+    the same document. The serialized object must be self-contained; writing and reading fail
+    with one error listing every missing referenced object. `check --json` writes an
+    `ESpecificationSet` (the main specification and the ones it loads, recursively).
+[ ] References to objects outside the serialized data (resolved when another document adds
+    them, or on every access).
 
 # Pending: generator bugs found while documenting the output (doc/OUTPUT.md)
 

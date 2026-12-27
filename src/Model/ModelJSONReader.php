@@ -31,6 +31,7 @@ class ModelJSONReader extends JSONReader
         $obj = ECoreJSONReader::createEObject($data, $processedKeys);
         match ($obj->getEType()) {
             ESpecification::eType => self::extractESpecificationFields($obj, $data, $deserializer, $processedKeys, $strict),
+            ESpecificationSet::eType => self::extractESpecificationSetFields($obj, $data, $deserializer, $processedKeys, $strict),
             ImportSpec::eType => self::extractImportSpecFields($obj, $data, $deserializer, $processedKeys, $strict),
             ExtensionSpec::eType => self::extractExtensionSpecFields($obj, $data, $deserializer, $processedKeys, $strict),
             EPackage::eType => self::extractEPackageFields($obj, $data, $deserializer, $processedKeys, $strict),
@@ -93,6 +94,7 @@ class ModelJSONReader extends JSONReader
     {
         match ($obj->getEType()) {
             ESpecification::eType => self::resolveESpecificationReferences($obj, $eResource, $deserializer),
+            ESpecificationSet::eType => self::resolveESpecificationSetReferences($obj, $eResource, $deserializer),
             ImportSpec::eType => self::resolveImportSpecReferences($obj, $eResource, $deserializer),
             ExtensionSpec::eType => self::resolveExtensionSpecReferences($obj, $eResource, $deserializer),
             EPackage::eType => self::resolveEPackageReferences($obj, $eResource, $deserializer),
@@ -169,13 +171,13 @@ class ModelJSONReader extends JSONReader
         $processedKeys[] = 'extensions';
         if (array_key_exists('loadedPackages', $data)) {
             foreach ($data['loadedPackages'] as $_key => $_val) {
-                $deserializer->addMapPendingReference($obj->getEId() . '#loadedPackages', $_key, $_val);
+                $deserializer->addMapReference($obj->getEId() . '#loadedPackages', $_key, $_val);
             }
         }
         $processedKeys[] = 'loadedPackages';
         if (array_key_exists('importedTypes', $data)) {
             foreach ($data['importedTypes'] as $_key => $_val) {
-                $deserializer->addMapPendingReference($obj->getEId() . '#importedTypes', $_key, $_val);
+                $deserializer->addMapReference($obj->getEId() . '#importedTypes', $_key, $_val);
             }
         }
         $processedKeys[] = 'importedTypes';
@@ -190,6 +192,26 @@ class ModelJSONReader extends JSONReader
             $obj->setPackage($_child);
         }
         $processedKeys[] = 'package';
+    }
+
+
+    /**
+     * Extracts ONLY the fields declared in ESpecificationSet (not inherited).
+     */
+    public static function extractESpecificationSetFields(ESpecificationSet $obj, array $data, JSONDeserializer $deserializer, array& $processedKeys, bool $strict): void
+    {
+        // Fields of ESpecificationSet
+        if (array_key_exists('main', $data) && $data['main'] !== null) {
+            $deserializer->addSingleReference($obj->getEId() . '#main', $data['main']);
+        }
+        $processedKeys[] = 'main';
+        if (array_key_exists('specifications', $data)) {
+            foreach ($data['specifications'] as $_val) {
+                $_child = $deserializer->readObject($_val, $strict);
+                $obj->addToSpecifications($_child);
+            }
+        }
+        $processedKeys[] = 'specifications';
     }
 
 
@@ -378,14 +400,6 @@ class ModelJSONReader extends JSONReader
         $processedKeys[] = 'aliasMember';
         $obj->setAliasField(ECoreJSONReader::getEString($data, 'aliasField', $strict));
         $processedKeys[] = 'aliasField';
-        if (array_key_exists('containerClass', $data) && $data['containerClass'] !== null) {
-            $deserializer->addSingleReference($obj->getEId() . '#containerClass', $data['containerClass']);
-        }
-        $processedKeys[] = 'containerClass';
-        if (array_key_exists('containerRecordType', $data) && $data['containerRecordType'] !== null) {
-            $deserializer->addSingleReference($obj->getEId() . '#containerRecordType', $data['containerRecordType']);
-        }
-        $processedKeys[] = 'containerRecordType';
         if (array_key_exists('initValue', $data) && $data['initValue'] !== null) {
             $_child = $deserializer->readObject($data['initValue'], $strict);
             $obj->setInitValue($_child);
@@ -416,10 +430,6 @@ class ModelJSONReader extends JSONReader
         $processedKeys[] = 'refinement';
         $obj->setRefinedReference(ECoreJSONReader::getEString($data, 'refinedReference', $strict));
         $processedKeys[] = 'refinedReference';
-        if (array_key_exists('containerClass', $data) && $data['containerClass'] !== null) {
-            $deserializer->addSingleReference($obj->getEId() . '#containerClass', $data['containerClass']);
-        }
-        $processedKeys[] = 'containerClass';
         if (array_key_exists('initValue', $data) && $data['initValue'] !== null) {
             $_child = $deserializer->readObject($data['initValue'], $strict);
             $obj->setInitValue($_child);
@@ -1120,23 +1130,35 @@ class ModelJSONReader extends JSONReader
 
         // References of ESpecification
         // Resolve map references for loadedPackages
-        $_references = $deserializer->getMapReferences($obj->getEId() . '#loadedPackages', true);
-        foreach ($_references->getMapReferenceValues() as $_mapKey => $_targetEId) {
+        $_references = $deserializer->getMapReferences($obj->getEId() . '#loadedPackages', false);
+        foreach ($_references?->getMapReferenceValues() ?? [] as $_mapKey => $_targetEId) {
             $_target = $deserializer->resolveReference($_targetEId, true);
             $obj->addToLoadedPackages($_target, $_mapKey);
         }
         // Resolve map references for importedTypes
-        $_references = $deserializer->getMapReferences($obj->getEId() . '#importedTypes', true);
-        foreach ($_references->getMapReferenceValues() as $_mapKey => $_targetEId) {
+        $_references = $deserializer->getMapReferences($obj->getEId() . '#importedTypes', false);
+        foreach ($_references?->getMapReferenceValues() ?? [] as $_mapKey => $_targetEId) {
             $_target = $deserializer->resolveReference($_targetEId, true);
             $obj->addToImportedTypes($_target, $_mapKey);
         }
         // Resolve array references for usedTypes
-        $_references = $deserializer->getArrayReferences($obj->getEId() . '#usedTypes', true);
-        foreach ($_references->getArrayReferenceValues() as $_targetEId) {
+        $_references = $deserializer->getArrayReferences($obj->getEId() . '#usedTypes', false);
+        foreach ($_references?->getArrayReferenceValues() ?? [] as $_targetEId) {
             $_target = $deserializer->resolveReference($_targetEId, true);
             $obj->addToUsedTypes($_target);
         }
+    }
+
+
+    /**
+     * Resolves ONLY the non-containment references declared in ESpecificationSet.
+     */
+    public static function resolveESpecificationSetReferences(ESpecificationSet $obj, EResource $eResource, JSONDeserializer $deserializer): void
+    {
+        // References of ESpecificationSet
+        $_reference = $deserializer->getSingleReference($obj->getEId() . '#main', true);
+        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
+        $obj->setMain($_target);
     }
 
 
@@ -1225,12 +1247,6 @@ class ModelJSONReader extends JSONReader
         self::resolveEStructuralElementReferences($obj, $eResource, $deserializer);
 
         // References of EAttribute
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#containerClass', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setContainerClass($_target);
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#containerRecordType', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setContainerRecordType($_target);
     }
 
 
@@ -1242,9 +1258,6 @@ class ModelJSONReader extends JSONReader
         self::resolveEStructuralElementReferences($obj, $eResource, $deserializer);
 
         // References of EReference
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#containerClass', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setContainerClass($_target);
     }
 
 
@@ -1355,9 +1368,11 @@ class ModelJSONReader extends JSONReader
         self::resolveENamedElementReferences($obj, $eResource, $deserializer);
 
         // References of EElementInitialization
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#container', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setContainer($_target);
+        $_reference = $deserializer->getSingleReference($obj->getEId() . '#container', false);
+        if (!is_null($_reference)) {
+            $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
+            $obj->setContainer($_target);
+        }
     }
 
 
@@ -1430,9 +1445,11 @@ class ModelJSONReader extends JSONReader
         self::resolveEAttributeInlineValueReferences($obj, $eResource, $deserializer);
 
         // References of ELiteralValue
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#classifier', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setClassifier($_target);
+        $_reference = $deserializer->getSingleReference($obj->getEId() . '#classifier', false);
+        if (!is_null($_reference)) {
+            $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
+            $obj->setClassifier($_target);
+        }
     }
 
 
@@ -1574,9 +1591,11 @@ class ModelJSONReader extends JSONReader
         self::resolveEElementReferenceReferences($obj, $eResource, $deserializer);
 
         // References of ETypeReference
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#classifier', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setClassifier($_target);
+        $_reference = $deserializer->getSingleReference($obj->getEId() . '#classifier', false);
+        if (!is_null($_reference)) {
+            $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
+            $obj->setClassifier($_target);
+        }
     }
 
 

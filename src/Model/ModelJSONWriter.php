@@ -30,6 +30,7 @@ class ModelJSONWriter extends JSONWriter
         ECoreJSONWriter::insertEClassFields($obj, $json, $serializer);
         match ($obj->getEType()) {
             ESpecification::eType => self::insertESpecificationFields($obj, $json, $serializer),
+            ESpecificationSet::eType => self::insertESpecificationSetFields($obj, $json, $serializer),
             ImportSpec::eType => self::insertImportSpecFields($obj, $json, $serializer),
             ExtensionSpec::eType => self::insertExtensionSpecFields($obj, $json, $serializer),
             EPackage::eType => self::insertEPackageFields($obj, $json, $serializer),
@@ -117,6 +118,21 @@ class ModelJSONWriter extends JSONWriter
         }
         ECoreJSONWriter::putJSONArray($json, 'usedTypes', $_arr);
         ECoreJSONWriter::putEObject($json, 'package', $obj->getPackage(), $serializer);
+    }
+
+
+    /**
+     * Inserts ONLY the fields declared in ESpecificationSet (not inherited).
+     */
+    public static function insertESpecificationSetFields(ESpecificationSet $obj, array& $json, JSONSerializer $serializer): void
+    {
+        // Fields of ESpecificationSet
+        ECoreJSONWriter::putEReference($json, 'main', $obj->getMain());
+        $_arr = [];
+        foreach ($obj->getSpecifications() as $_ref) {
+            ECoreJSONWriter::addEObject($_arr, $_ref, $serializer);
+        }
+        ECoreJSONWriter::putJSONArray($json, 'specifications', $_arr);
     }
 
 
@@ -263,8 +279,6 @@ class ModelJSONWriter extends JSONWriter
         ECoreJSONWriter::putEBoolean($json, 'alias', $obj->isAlias());
         ECoreJSONWriter::putEString($json, 'aliasMember', $obj->getAliasMember());
         ECoreJSONWriter::putEString($json, 'aliasField', $obj->getAliasField());
-        ECoreJSONWriter::putEReference($json, 'containerClass', $obj->getContainerClass());
-        ECoreJSONWriter::putEReference($json, 'containerRecordType', $obj->getContainerRecordType());
         ECoreJSONWriter::putEObject($json, 'initValue', $obj->getInitValue(), $serializer);
     }
 
@@ -282,7 +296,6 @@ class ModelJSONWriter extends JSONWriter
         ECoreJSONWriter::putEString($json, 'target', $obj->getTarget());
         ECoreJSONWriter::putEBoolean($json, 'refinement', $obj->isRefinement());
         ECoreJSONWriter::putEString($json, 'refinedReference', $obj->getRefinedReference());
-        ECoreJSONWriter::putEReference($json, 'containerClass', $obj->getContainerClass());
         ECoreJSONWriter::putEObject($json, 'initValue', $obj->getInitValue(), $serializer);
     }
 

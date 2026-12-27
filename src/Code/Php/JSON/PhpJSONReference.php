@@ -9,6 +9,8 @@
 
 namespace Ssaezba\DataModel\Code\Php\JSON;
 
+use Ssaezba\DataModel\Model\SingleCardinality;
+
 use Ssaezba\DataModel\Code\Php\PhpHelper;
 use Ssaezba\DataModel\Contracts\CodeEntityInterface;
 use Ssaezba\DataModel\Facades\CodeView;
@@ -33,6 +35,10 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
 
         // Skip inverse references (Normal with target = bidirectional inverse)
         if ($this->isInverseReference()) {
+            return;
+        }
+        // Skip refinements: they are a typed view of the refined reference, which is serialized (or not) by itself
+        if ($this->isRefinement()) {
             return;
         }
 
@@ -121,9 +127,19 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
 
             // Resolve: only for non-containment
             if (!$isContainment && $resolveMethod !== null) {
-                $resolveMethod->addSentence("\$_reference = \$deserializer->getSingleReference(\$obj->getEId() . '#{$refName}', true)");
-                $resolveMethod->addSentence("\$_target = \$deserializer->resolveReference(\$_reference->getReferenceValue(), true)");
-                $resolveMethod->addSentence("\$obj->{$setterName}(\$_target)");
+                /** @var SingleCardinality $cardinality */
+                $cardinality = $this->getCardinality();
+                if ($cardinality->isRequired()) {
+                    $resolveMethod->addSentence("\$_reference = \$deserializer->getSingleReference(\$obj->getEId() . '#{$refName}', true)");
+                    $resolveMethod->addSentence("\$_target = \$deserializer->resolveReference(\$_reference->getReferenceValue(), true)");
+                    $resolveMethod->addSentence("\$obj->{$setterName}(\$_target)");
+                } else {
+                    // Optional reference: it is pending only if it was not null
+                    $resolveMethod->addSentence("\$_reference = \$deserializer->getSingleReference(\$obj->getEId() . '#{$refName}', false)");
+                    $ifRef = $resolveMethod->addIf("!is_null(\$_reference)");
+                    $ifRef->addSentence("\$_target = \$deserializer->resolveReference(\$_reference->getReferenceValue(), true)");
+                    $ifRef->addSentence("\$obj->{$setterName}(\$_target)");
+                }
             }            
         } elseif ($cardinalityKind === CardinalityKind::Array) {
             $ifCode = $readerMethod->addIf("array_key_exists('{$refName}', \$data)");
@@ -141,8 +157,9 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
             // Resolve: only for non-containment arrays
             if (!$isContainment && $resolveMethod !== null) {
                 $resolveMethod->addCommentLine("Resolve array references for {$refName}");
-                $resolveMethod->addSentence("\$_references = \$deserializer->getArrayReferences(\$obj->getEId() . '#{$refName}', true)");
-                $forCode = $resolveMethod->addForEach("\$_references->getArrayReferenceValues()", "\$_targetEId");
+                // An empty collection has no pending references
+                $resolveMethod->addSentence("\$_references = \$deserializer->getArrayReferences(\$obj->getEId() . '#{$refName}', false)");
+                $forCode = $resolveMethod->addForEach("\$_references?->getArrayReferenceValues() ?? []", "\$_targetEId");
                 $forCode->addSentence("\$_target = \$deserializer->resolveReference(\$_targetEId, true)");
                 $forCode->addSentence("\$obj->{$addMethod}(\$_target)");
             }
@@ -155,15 +172,16 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
                 $forCode->addSentence("\$obj->{$addMethod}(\$_child, \$_key)");
             } else {
                 $forCode = $ifCode->addForEach("\$data['{$refName}']", "\$_key => \$_val");
-                $forCode->addSentence("\$deserializer->addMapPendingReference(\$obj->getEId() . '#{$refName}', \$_key, \$_val)");
+                $forCode->addSentence("\$deserializer->addMapReference(\$obj->getEId() . '#{$refName}', \$_key, \$_val)");
             }
             $readerMethod->addSentence("\$processedKeys[] = '{$refName}'");
 
             // Resolve: only for non-containment maps
             if (!$isContainment && $resolveMethod !== null) {
                 $resolveMethod->addCommentLine("Resolve map references for {$refName}");
-                $resolveMethod->addSentence("\$_references = \$deserializer->getMapReferences(\$obj->getEId() . '#{$refName}', true)");
-                $forCode = $resolveMethod->addForEach("\$_references->getMapReferenceValues()", "\$_mapKey => \$_targetEId");
+                // An empty collection has no pending references
+                $resolveMethod->addSentence("\$_references = \$deserializer->getMapReferences(\$obj->getEId() . '#{$refName}', false)");
+                $forCode = $resolveMethod->addForEach("\$_references?->getMapReferenceValues() ?? []", "\$_mapKey => \$_targetEId");
                 $forCode->addSentence("\$_target = \$deserializer->resolveReference(\$_targetEId, true)");
                 $forCode->addSentence("\$obj->{$addMethod}(\$_target, \$_mapKey)");
             }

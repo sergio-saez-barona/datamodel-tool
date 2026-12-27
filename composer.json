@@ -3,7 +3,7 @@
   "description": "Data model definition tool (CDML) and multi-language code generator",
   "type": "project",
   "license": "MIT",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Sergio Sáez",
@@ -18,7 +18,7 @@
     "ssaezba/app-support": "^2.3",
     "ssaezba/parser-support": "^0.1",
     "ssaezba/php-fast-code": "^0.1",
-    "ssaezba/datamodel-core": "^0.1"
+    "ssaezba/datamodel-core": "^0.2"
   },
   "require-dev": {
     "phpunit/phpunit": "^13.4",
