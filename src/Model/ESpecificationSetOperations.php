@@ -6,6 +6,7 @@
  * @copyright 2023-2026 Sergio Sáez
  * @license MIT
  */
+
 namespace Ssaezba\DataModel\Model;
 
 trait ESpecificationSetOperations
