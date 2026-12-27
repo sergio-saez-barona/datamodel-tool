@@ -46,6 +46,17 @@ To be done before redoing it:
     `$inputJSON['eType']`), and `ECoreJSONReader::createEObject()` calls the non-static
     `EFactoryRegistry::create()` statically. Writing works.
 
+# Pending: generator bugs found while documenting the output (doc/OUTPUT.md)
+
+[ ] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist) and the PHP JSON
+    generator fails (`PhpJSONPackage` calls `generateCode()` on an `EInterfaceType`).
+[ ] PHP: an attribute of a record type is declared `private Price $_price = null` (not nullable): PHP rejects it.
+[ ] PHP: `EDouble` (core-types.cdml, `in "php" as "float" = "0.0"`) gives a string default to a float property.
+[ ] C++: `<Package>EPackage.hpp` forward-declares enumerations as `class X;` (they are `enum class`).
+[ ] Ada: the root package lacks the `with Ada.Containers...` clauses; function templates have no `return`;
+    `--no-split-packages` makes the package `with` itself.
+[ ] `-s json` for C++ and Ada generates nothing (`CppJSONPackage::generateCode()` and the Ada one are empty).
+
 # Pending: C++ and Ada runtime libraries (equivalent to ssaezba/datamodel-core)
 
 [ ] Create the C++ and Ada runtime libraries of the root types (`EClass`, `EResource`, ...),
