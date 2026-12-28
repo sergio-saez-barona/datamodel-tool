@@ -3,7 +3,7 @@
   "description": "Data model definition tool (CDML) and multi-language code generator",
   "type": "project",
   "license": "MIT",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "authors": [
     {
       "name": "Sergio Sáez",

@@ -134,7 +134,8 @@ class PhpRecordType extends ERecordType implements CodeClassifierInterface
 
         // Cardinality modifications
         if ($cardinality instanceof SingleCardinality) {
-            $typeStr = (!$cardinality->isRequired()) ? "?{$typeStr}" : $typeStr;
+            // The member is always nullable: a record has no default value, so it starts as null (issue #11)
+            $typeStr = (!$cardinality->isRequired() || $use == TypeUsage::Member) ? "?{$typeStr}" : $typeStr;
 
             // In PHP objects does not require reference modifier when used as parameters
         } else { // array or map

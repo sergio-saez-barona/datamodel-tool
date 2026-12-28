@@ -138,9 +138,6 @@ merge `auto/php/<package path>` into the project with `cdt-merge-php` (see `src/
 * Interfaces make the C++ generator fail (`CppOperation::generateHeaderDeclaration()` does not exist). In PHP they are
   generated (`interface Named`, `class Item ... implements Named`) and skipped by the JSON generator, but they have
   only been tested with small models.
-* PHP: an attribute whose type is a record is declared with a non-nullable type and a `null` default value
-  (`private Price $_price = null`), which PHP rejects. The PHP mapping of `EDouble` (and of the types with a quoted
-  default value) gives a string default to a `float` property (`private float $_amount = '0.0'`).
 * C++: `ShopEPackage.hpp` declares the enumerations as classes (`class Status;`), which conflicts with
   `enum class Status`.
 * Ada: the root package uses `Ada.Containers` without the `with` clauses, the operation templates of functions have no

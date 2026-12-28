@@ -52,8 +52,9 @@ To be done before redoing it:
 
 [ ] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist).
 [X] Interfaces in PHP: methods without `abstract`, `implements` in the classes, skipped by the JSON generator (#12).
-[ ] PHP: an attribute of a record type is declared `private Price $_price = null` (not nullable): PHP rejects it.
-[ ] PHP: `EDouble` (core-types.cdml, `in "php" as "float" = "0.0"`) gives a string default to a float property.
+[X] PHP: an attribute of a record type is declared nullable (`private ?Price $_price = null`), its accessors keep `Price` (#11).
+[X] PHP: a quoted default value is only quoted for `string` (`EDouble` gives `0.0`, not `'0.0'`) (#8, PHP part).
+[ ] core-types.cdml: write the numeric defaults without quotes (`= 0.0`).
 [ ] C++: `<Package>EPackage.hpp` forward-declares enumerations as `class X;` (they are `enum class`).
 [ ] Ada: the root package lacks the `with Ada.Containers...` clauses; function templates have no `return`;
     `--no-split-packages` makes the package `with` itself.

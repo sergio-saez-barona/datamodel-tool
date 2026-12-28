@@ -13,6 +13,8 @@ use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
 use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\EBasicType;
 use Ssaezba\DataModel\Model\ElementCardinality;
+use Ssaezba\DataModel\Model\ELiteralValue;
+use Ssaezba\DataModel\Model\LiteralKind;
 use Ssaezba\DataModel\Model\ParameterDirection;
 use Ssaezba\DataModel\Model\SingleCardinality;
 use Ssaezba\DataModel\Model\TypeUsage;
@@ -69,7 +71,16 @@ class PhpBasicType extends EBasicType implements CodeClassifierInterface
             return "null";
         }
 
-        return $native->getDefaultValue()?->getValue() ?? "null";
+        $default = $native->getDefaultValue();
+        if (is_null($default)) {
+            return "null";
+        }
+        // A string literal is only quoted for the PHP string type: '"0.0"' is the float 0.0 (issue #8)
+        if ($default instanceof ELiteralValue && $default->getLiteralKind() == LiteralKind::String
+            && $native->getNativeType() != "string") {
+            return $default->getLiteralValue();
+        }
+        return $default->getValue();
     }
 
 
