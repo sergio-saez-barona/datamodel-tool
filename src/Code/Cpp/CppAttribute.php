@@ -108,7 +108,7 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
             $memberName = CppHelper::getMemberName($this);
             $defaultValue = $classifier->getDefaultValue($this->getCardinality());
             if ($this->getCardinality()->getKind() == CardinalityKind::Single) {
-                $impl->addSentence("{$memberName} = " . (!empty($defaultValue) ? $defaultValue : "{}"));
+                $impl->addSentence("{$memberName} = " . ($defaultValue !== "" ? $defaultValue : "{}"));
             } else {
                 $impl->addSentence("{$memberName}.clear()");
             }
@@ -137,7 +137,7 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         } else {
             $memberName = CppHelper::getMemberName($this);
             $impl->addSentence("auto it = {$memberName}.find(key)");
-            $impl->addSentence("return (it != {$memberName}.end()) ? it->second : {}");
+            $impl->addSentence("return (it != {$memberName}.end()) ? it->second : {$returnType}()");
         }
     }
 
@@ -161,7 +161,13 @@ class CppAttribute extends EAttribute implements CodeEntityInterface
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
         } else {
-            $impl->addSentence(CppHelper::getMemberName($this) . ".push_back(value)");
+            if ($this->getCardinality() instanceof \Ssaezba\DataModel\Model\MapCardinality) {
+                $decl->addParameter("key", "const std::string &");
+                $impl->addParameter("key", "const std::string &");
+                $impl->addSentence(CppHelper::getMemberName($this) . "[key] = value");
+            } else {
+                $impl->addSentence(CppHelper::getMemberName($this) . ".push_back(value)");
+            }
         }
     }
 

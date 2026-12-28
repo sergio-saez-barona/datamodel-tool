@@ -18,6 +18,7 @@ use Ssaezba\DataModel\Model\ElementCardinality;
 use Ssaezba\DataModel\Model\MapCardinality;
 use Ssaezba\DataModel\Model\ParameterDirection;
 use Ssaezba\DataModel\Model\SingleCardinality;
+use Ssaezba\DataModel\Support\Std;
 use Ssaezba\DataModel\Model\TypeUsage;
 
 class CppClassType extends EClassType implements CodeClassifierInterface
@@ -85,6 +86,10 @@ class CppClassType extends EClassType implements CodeClassifierInterface
             $fileCode->at("decls")
         );
 
+        if ($this->getFullName() == Std::EClass) {
+            $srcFile->at("includes")->addInclude("cstdio", true);
+            $srcFile->at("includes")->addInclude("cstdint", true);
+        }
         // CDML description comment
         $decls = $fileCode->at("decls");
         $decls->addCommentBlock($this->generateText(false), true);
@@ -92,7 +97,10 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         // Namespace and class
         $nsCode = $decls->addNamespace(CppHelper::getNamespace($this->getPackage()));
 
-        $superclasses = $superName ? [$superName] : [];
+        $superclasses = $superName ? [$superName] : ["std::enable_shared_from_this<{$typeName}>"];
+        foreach ($this->getInterfaces() as $interface) {
+            $superclasses[] = "public " . $interface->getName();
+        }
         $classCode = $nsCode->addClass($typeName, $superclasses);
         CodeView::link($classCode, "class");
 
@@ -106,6 +114,15 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         CodeView::link($srcFile->at("defs"), "impl");
     }
 
+    /**
+     * The constructor of a serializable class receives the eType and passes it to its parent class. The
+     * root of the serializable classes (EClass) stores it
+     */
+    private function hasETypeParameter(): bool
+    {
+        return $this->isSerializable() || $this->getFullName() == Std::EClass;
+    }
+
     private function generateConstructor(): void
     {
         $typeName = CppHelper::getClassName($this);
@@ -113,50 +130,58 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $superClass = $this->getSuperType()
             ? CppHelper::getClassName($this->getParentClass())
             : "";
-
+        $withEType = $this->hasETypeParameter();
         // --- Header declarations ---
         $publicMethods = CodeView::at("class.methods.public");
         $protectedMethods = CodeView::at("class.methods.protected");
-
         // Public: destructor, getSharedThis, create
         $publicMethods->addCommentBlock("Virtual destructor", true);
         $publicMethods->addMethod("~{$typeName}")->setReturn("virtual");
-
         $publicMethods->addCommentBlock("Returns a shared pointer to this object", true);
         $publicMethods->addMethod("getSharedThis")->setReturn("{$ptrType}");
-
-        if (!$this->isAbstract()) {
+        if ($this->isSingleton()) {
+            $publicMethods->addCommentBlock("Returns the only instance of #{$typeName}", true);
+            $publicMethods->addMethod("getInstance")->setReturn("static {$ptrType}");
+        } elseif (!$this->isAbstract()) {
             $publicMethods->addCommentBlock("Creates a shared object of type #{$typeName}", true);
             $publicMethods->addMethod("create")->setReturn("static {$ptrType}");
         }
-
         // Protected: constructor
-        $protectedMethods->addCommentBlock("Internal constructor. Use #{$typeName}::create", true);
-        $protectedMethods->addMethod($typeName);
-
+        $protectedMethods->addCommentBlock("Internal constructor. Use #{$typeName}::" .
+            ($this->isSingleton() ? "getInstance" : "create"), true);
+        $declCtor = $protectedMethods->addMethod($typeName)->setReturn("");
+        if ($withEType) {
+            $declCtor->addParameter(Std::EType, "const std::string &");
+        }
         // --- Source implementations ---
         $impl = CodeView::at("impl");
-
         // eType constant definition for serializable types
         if ($this->isSerializable()) {
             $impl->addText("const std::string {$typeName}::eType = \"{$this->getClassifierEType()}\";");
             $impl->addEmptyLine();
         }
-
         // Constructor
         $impl->addCommentBlock("Internal constructor", true);
         $ctor = $impl->addMethod("{$typeName}::{$typeName}", true);
         $ctor->setReturn("");
-        if ($this->isSerializable()) {
-            if ($this->getSuperType()->getLocalName() == \Ssaezba\DataModel\Support\Std::EClass) {
-                $ctor->addCommentLine("Root serializable class");
-            } else {
-                $ctor->addSentence("{$superClass}::{$superClass}()");
-            }
-        } elseif (!empty($superClass)) {
-            $ctor->addSentence("{$superClass}::{$superClass}()");
+        if ($withEType) {
+            $ctor->addParameter(Std::EType, "const std::string &");
         }
-
+        if (!empty($superClass)) {
+            $ctor->setSuffix(": {$superClass}(" . ($withEType ? Std::EType : "") . ")");
+        }
+        if ($this->getFullName() == Std::EClass) {
+            $ctor->addSentence("setEType(" . Std::EType . ")");
+            // Identifier of the object: hash of a counter, as in the PHP library
+            $ctor->addSentence("static std::uint64_t counter = 0");
+            $ctor->addSentence("std::uint64_t hash = ++counter * 0x9E3779B97F4A7C15ULL");
+            $ctor->addSentence("hash = (hash ^ (hash >> 30)) * 0xBF58476D1CE4E5B9ULL");
+            $ctor->addSentence("hash = (hash ^ (hash >> 27)) * 0x94D049BB133111EBULL");
+            $ctor->addSentence("hash ^= hash >> 31");
+            $ctor->addSentence("char buffer[17]");
+            $ctor->addSentence("std::snprintf(buffer, sizeof(buffer), \"%012llx\", static_cast<unsigned long long>(hash & 0xFFFFFFFFFFFFULL))");
+            $ctor->addSentence("setEId(buffer)");
+        }
         // Initialization code placeholder
         /** @var TextBlock $initCode */
         $initCode = $ctor->addTextBlock();
@@ -165,12 +190,10 @@ class CppClassType extends EClassType implements CodeClassifierInterface
         $initHeader->addEmptyLine();
         $initHeader->addCommentLine("Initialization code");
         CodeView::link($initCode, "init-code");
-
-        // Destructor — releases all references via unset methods
-        $impl->addCommentBlock("Destructor — releases internal references", true);
+        // Destructor: releases all references via unset methods
+        $impl->addCommentBlock("Destructor: releases internal references", true);
         $dtor = $impl->addMethod("{$typeName}::~{$typeName}", true);
         $dtor->setReturn("");
-
         foreach ($this->getReferences() as $reference) {
             if ($reference->isDerived() || $reference->isRefinement()) {
                 continue;
@@ -178,23 +201,23 @@ class CppClassType extends EClassType implements CodeClassifierInterface
             $unsetMethod = CppHelper::getMethodName("unset", $reference);
             $dtor->addSentence("{$unsetMethod}()");
         }
-
         // getSharedThis
         $impl->addCommentBlock("Returns a shared pointer to this object", true);
         $method = $impl->addMethod("{$typeName}::getSharedThis", true);
         $method->setReturn($ptrType);
         $method->addSentence("return std::dynamic_pointer_cast<{$typeName}>(shared_from_this())");
-
-        // create
-        if (!$this->isAbstract()) {
+        $eTypeArgument = $withEType ? Std::EType : "";
+        if ($this->isSingleton()) {
+            $impl->addCommentBlock("Returns the only instance of #{$typeName}", true);
+            $method = $impl->addMethod("{$typeName}::getInstance", true);
+            $method->setReturn($ptrType);
+            $method->addSentence("static {$ptrType} instance = {$ptrType}(new {$typeName}({$eTypeArgument}))");
+            $method->addSentence("return instance");
+        } elseif (!$this->isAbstract()) {
             $impl->addCommentBlock("Creates a shared object of type #{$typeName}", true);
             $method = $impl->addMethod("{$typeName}::create", true);
             $method->setReturn($ptrType);
-            $method->addSentence("{$ptrType} elem = std::shared_ptr<{$typeName}>(new {$typeName}())");
-            if ($this->isSerializable()) {
-                $method->addSentence("elem->setEType(eType)");
-            }
-            $method->addSentence("return elem");
+            $method->addSentence("return {$ptrType}(new {$typeName}({$eTypeArgument}))");
         }
     }
 

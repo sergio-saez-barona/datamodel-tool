@@ -8,6 +8,7 @@
  */
 
 namespace Ssaezba\DataModel\Code\Cpp;
+use Ssaezba\DataModel\Model\ClassifierKind;
 
 use Ssaezba\DataModel\Contracts\CodeEntityInterface;
 use Ssaezba\DataModel\Facades\CodeView;
@@ -59,6 +60,7 @@ class CppPackage extends EPackage implements CodeEntityInterface
 
         // Includes
         $includes = $fileCode->at("includes");
+        $includes->addText("#include <cstdint>");
         $includes->addText("#include <memory>");
         $includes->addText("#include <map>");
         $includes->addText("#include <string>");
@@ -75,6 +77,15 @@ class CppPackage extends EPackage implements CodeEntityInterface
             $typeName = $type->getName();
             $ptrName = CppHelper::getPtrType($typeName);
 
+            if ($type->getKind() == ClassifierKind::EnumType) {
+                // An enumeration is an "enum class", it cannot be declared as a class
+                $nsCode->addText("enum class {$typeName};");
+                $nsCode->addEmptyLine();
+                continue;
+            }
+            if ($type->getKind() == ClassifierKind::BasicType) {
+                continue;
+            }
             $nsCode->addText("class {$typeName};");
             $nsCode->addTypedef("std::shared_ptr<{$typeName}>", $ptrName);
             $nsCode->addEmptyLine();

@@ -67,15 +67,18 @@ class CppEnumType extends EEnumType implements CodeClassifierInterface
 
         // toEnum: string -> enum
         $publicMethods->addCommentBlock("Converts a string label to {$typeName}", true);
-        $publicMethods->addMethod("toEnum")->setReturn("static {$typeName}");
+        $publicMethods->addMethod("toEnum")->setReturn("static {$typeName}")
+            ->addParameter("label", "const std::string &");
 
         // toString: enum -> string
         $publicMethods->addCommentBlock("Converts a {$typeName} value to its string label", true);
-        $publicMethods->addMethod("toString")->setReturn("static std::string");
+        $publicMethods->addMethod("toString")->setReturn("static std::string")
+            ->addParameter("value", $typeName);
 
         // toIdent: enum -> identifier string
         $publicMethods->addCommentBlock("Converts a {$typeName} value to its identifier", true);
-        $publicMethods->addMethod("toIdent")->setReturn("static std::string");
+        $publicMethods->addMethod("toIdent")->setReturn("static std::string")
+            ->addParameter("value", $typeName);
     }
 
     private function generateHelperSource(): void
@@ -89,6 +92,7 @@ class CppEnumType extends EEnumType implements CodeClassifierInterface
 
         $srcIncludes = $srcFile->at("includes");
         $srcIncludes->addInclude("{$typeName}.hpp");
+        $srcIncludes->addInclude("stdexcept", true);
 
         $defs = $srcFile->at("defs");
         $defs->addText("using namespace " . CppHelper::getNamespace($this->getPackage()) . ";");

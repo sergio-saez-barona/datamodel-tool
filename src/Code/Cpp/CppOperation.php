@@ -13,7 +13,9 @@ use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
 use Ssaezba\DataModel\Contracts\CodeEntityInterface;
 use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Model\DataKind;
+use Ssaezba\DataModel\Model\EInterfaceType;
 use Ssaezba\DataModel\Model\EOperation;
+use Ssaezba\PhpFastCode\Core\Node;
 use Ssaezba\DataModel\Model\TypeUsage;
 use Ssaezba\DataModel\Support\Std;
 
@@ -27,12 +29,47 @@ class CppOperation extends EOperation implements CodeEntityInterface
     public function generateCode(): void
     {
         // Header declaration (always)
-        $publicMethods = CodeView::at("class.methods.public");
+        $this->generateHeaderDeclaration(CodeView::at("class.methods.public"));
+        // Template implementation (non-abstract only)
+        if (!$this->isAbstract()) {
+            $className = $this->getContainer()->getName();
+            $returnType = $this->getReturnTypeString();
+            $templateCode = CodeView::at("template-code");
+            $templateCode->addCommentBlock("Operation {$this->getName()}", true);
+            $implMethod = $templateCode->addMethod("{$className}::{$this->getName()}", true);
+            $implMethod->setReturn($returnType);
+            // No default values in implementation
+            foreach ($this->getParameters() as $parameter) {
+                /** @var CodeClassifierInterface $classifier */
+                $classifier = $parameter->getType()->getClassifier();
+                $paramType = $classifier->getTypeString(
+                    $parameter->getCardinality(),
+                    TypeUsage::Parameter,
+                    $parameter->getDirection()
+                );
+                $implMethod->addParameter($parameter->getName(), $paramType);
+            }
+            $implMethod->addCommentLine("TODO: To be implemented");
+            if ($returnType !== "void") {
+                $implMethod->addSentence("return {}");
+            }
+        }
+    }
+
+    /**
+     * Declaration of the operation in the header: virtual (pure virtual if it is abstract or belongs
+     * to an interface) or static
+     */
+    public function generateHeaderDeclaration(Node $place): void
+    {
         $returnType = $this->getReturnTypeString();
-
-        $publicMethods->addCommentLine($this->generateText(true));
-        $declMethod = $publicMethods->addMethod($this->getName())->setReturn("virtual {$returnType}");
-
+        $pure = $this->isAbstract() || $this->getContainer() instanceof EInterfaceType;
+        $place->addCommentLine($this->generateText(true));
+        $prefix = $this->isStatic() ? "static" : "virtual";
+        $declMethod = $place->addMethod($this->getName())->setReturn("{$prefix} {$returnType}");
+        if ($pure && !$this->isStatic()) {
+            $declMethod->setSuffix("= 0");
+        }
         foreach ($this->getParameters() as $parameter) {
             /** @var CodeClassifierInterface $classifier */
             $classifier = $parameter->getType()->getClassifier();
@@ -46,30 +83,6 @@ class CppOperation extends EOperation implements CodeEntityInterface
                 $paramCode->setDefaultValue($parameter->getDefaultValue()->getValue(),
                     $classifier->getFullName() == Std::EString);
             }
-        }
-
-        // Template implementation (non-abstract only)
-        if (!$this->isAbstract()) {
-            $className = $this->getContainer()->getName();
-            $templateCode = CodeView::at("template-code");
-
-            $templateCode->addCommentBlock("Operation {$this->getName()}", true);
-            $implMethod = $templateCode->addMethod("{$className}::{$this->getName()}", true);
-            $implMethod->setReturn($returnType);
-
-            // No default values in implementation
-            foreach ($this->getParameters() as $parameter) {
-                /** @var CodeClassifierInterface $classifier */
-                $classifier = $parameter->getType()->getClassifier();
-                $paramType = $classifier->getTypeString(
-                    $parameter->getCardinality(),
-                    TypeUsage::Parameter,
-                    $parameter->getDirection()
-                );
-                $implMethod->addParameter($parameter->getName(), $paramType);
-            }
-
-            $implMethod->addCommentLine("TODO: To be implemented");
         }
     }
 

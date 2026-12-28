@@ -57,13 +57,18 @@ trait CppStructuralElementTrait
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
         $memberName = CppHelper::getMemberName($this);
-        $memberType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Member);
-
-        $defaultValue = $this->getInitValue()?->getValue()
-            ?? $classifier->getDefaultValue($this->getCardinality());
+        if ($this instanceof CppReference) {
+            // Containment is owned (shared_ptr), the rest of references are weak_ptr
+            $memberType = $this->getMemberTypeString();
+            $defaultValue = $this->isOwning() ? $classifier->getDefaultValue($this->getCardinality()) : "";
+        } else {
+            $memberType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Member);
+            $defaultValue = $this->getInitValue()?->getValue()
+                ?? $classifier->getDefaultValue($this->getCardinality());
+        }
 
         $members->addCommentLine($this->generateText());
-        $value = (!empty($defaultValue)) ? $defaultValue : null;
+        $value = ($defaultValue !== "") ? $defaultValue : null;
         $members->addMember($memberName, $memberType, $value);
     }
 

@@ -18,6 +18,8 @@ use Ssaezba\DataModel\Model\EPackage;
 use Ssaezba\DataModel\Model\EStructuralElement;
 use Ssaezba\DataModel\Model\ClassifierKind;
 use Ssaezba\DataModel\Model\Visibility;
+use Ssaezba\DataModel\Code\Dependencies\DependencyUse;
+use Ssaezba\DataModel\Code\Dependencies\TypeDependencies;
 use Ssaezba\PhpFastCode\Core\Node;
 use Ssaezba\AppSupport\Utilities\Str;
 
@@ -92,13 +94,17 @@ class CppHelper
     }
 
     /**
-     * Generates header and source includes for a classifier.
+     * Generates header and source includes for a classifier, from the dependencies of the type
+     * classified by use (see TypeDependencies):
+     *  - parent types and types used by value (records, enumerations, native types): #include in the header;
+     *  - types used through a pointer: forward declaration (in the <Pkg>EPackage.hpp header of its package);
+     *  - types used in the implementation: #include in the .cpp file.
      *
      * @param EClassifier $classifier The classifier being generated
      * @param Node $headerIncludes The includes section of the .hpp
      * @param Node $srcIncludes The includes section of the .cpp
      * @param Node $srcDefs The defs section of the .cpp (for using namespace)
-     * @param string|null $superName Name of the supertype (already included in .hpp), null if none
+     * @param string|null $superName Name of the supertype (kept for compatibility, included as a parent)
      * @param string[] $systemHeaders System headers to include in the .hpp
      */
     public static function generateImports(
@@ -114,19 +120,30 @@ class CppHelper
         $typeName = $classifier->getName();
         $package = $classifier->getPackage();
         $packageHeader = self::getPackageHeaderName($package) . ".hpp";
-
+        $dependencies = TypeDependencies::for($classifier);
         // --- Header includes ---
         foreach ($systemHeaders as $header) {
             $headerIncludes->addInclude($header, true);
         }
+        // Native types: their required headers
+        $native = [];
+        foreach ($dependencies->getClassifiers(DependencyUse::Value | DependencyUse::Signature) as $used) {
+            if ($used->getKind() == ClassifierKind::BasicType) {
+                foreach (self::getNativeHeaders($used) as $header) {
+                    $native[$header] = $header;
+                }
+            }
+        }
+        foreach ($native as $header) {
+            $headerIncludes->addInclude($header, true);
+        }
         $headerIncludes->addEmptyLine();
         $headerIncludes->addInclude($packageHeader);
-
-        // Foreign package headers (for _Ptr typedefs)
+        // Foreign package headers (for forward declarations and _Ptr typedefs)
         $ownPackage = $package->getFullName();
         $foreignPackages = [];
-        foreach ($classifier->getUsedTypes() as $typeRef) {
-            $typePackage = $typeRef->getClassifier()->getPackage();
+        foreach ($dependencies->getUses() as $entry) {
+            $typePackage = $entry['classifier']->getPackage();
             if ($typePackage->getFullName() !== $ownPackage) {
                 $foreignPackages[$typePackage->getFullName()] = $typePackage;
             }
@@ -134,13 +151,19 @@ class CppHelper
         foreach ($foreignPackages as $foreignPackage) {
             $headerIncludes->addInclude(self::getPackageHeaderName($foreignPackage) . ".hpp");
         }
-
-        // Supertype header
-        if ($superName) {
-            $headerIncludes->addEmptyLine();
-            $headerIncludes->addInclude("{$superName}.hpp");
+        // Parent types and types used by value: complete type needed in the header
+        $inHeader = [];
+        foreach ($dependencies->getClassifiers(DependencyUse::Parent | DependencyUse::Value) as $used) {
+            if ($used->getKind() != ClassifierKind::BasicType) {
+                $inHeader[$used->getName()] = $used;
+            }
         }
-
+        if (!empty($inHeader)) {
+            $headerIncludes->addEmptyLine();
+            foreach ($inHeader as $used) {
+                $headerIncludes->addInclude("{$used->getName()}.hpp");
+            }
+        }
         // Using namespace for foreign packages in the header
         if ($headerDecls && !empty($foreignPackages)) {
             foreach ($foreignPackages as $foreignPackage) {
@@ -148,23 +171,32 @@ class CppHelper
             }
             $headerDecls->addEmptyLine();
         }
-
         // --- Source includes ---
         $srcIncludes->addInclude("{$typeName}.hpp");
-
-        foreach ($classifier->getUsedTypes() as $typeRef) {
-            $usedClassifier = $typeRef->getClassifier();
-            if ($usedClassifier->getName() === $typeName) continue;
-            if ($superName && $usedClassifier->getName() === $superName) continue;
-            if ($usedClassifier->getKind() === ClassifierKind::BasicType) continue;
-            $srcIncludes->addInclude("{$usedClassifier->getName()}.hpp");
+        $srcIncludes->addInclude("algorithm", true);
+        foreach ($dependencies->getUses() as $entry) {
+            $used = $entry['classifier'];
+            if ($used->getKind() == ClassifierKind::BasicType || isset($inHeader[$used->getName()])) {
+                continue;
+            }
+            $srcIncludes->addInclude("{$used->getName()}.hpp");
         }
-
         // --- Using namespace ---
         $srcDefs->addText("using namespace " . self::getNamespace($package) . ";");
         foreach ($foreignPackages as $foreignPackage) {
             $srcDefs->addText("using namespace " . self::getNamespace($foreignPackage) . ";");
         }
         $srcDefs->addEmptyLine();
+    }
+
+    /**
+     * Headers required by the native C++ representation of a basic type (system headers: <header>)
+     *
+     * @return string[]
+     */
+    public static function getNativeHeaders(EClassifier $basicType): array
+    {
+        $native = $basicType->findInRepresentations("c++");
+        return $native ? $native->getRequiredUrls() : [];
     }
 }

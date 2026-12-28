@@ -18,6 +18,9 @@ use Ssaezba\DataModel\Model\ParameterDirection;
 use Ssaezba\DataModel\Model\SingleCardinality;
 use Ssaezba\DataModel\Model\TypeUsage;
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Model\LiteralKind;
+use Ssaezba\DataModel\Model\NativeKind;
+use Ssaezba\DataModel\Support\Std;
 
 class CppBasicType extends EBasicType implements CodeClassifierInterface
 {
@@ -42,14 +45,15 @@ class CppBasicType extends EBasicType implements CodeClassifierInterface
         $typeStr = $native->getNativeType();
 
         if ($cardinality instanceof SingleCardinality) {
-            // For parameters, pass by const reference for string types
-            if ($use == TypeUsage::Parameter && $typeStr === "std::string") {
+            // Parameters of native types declared "is reference" are passed by const reference
+            if ($use == TypeUsage::Parameter && $native->getNativeKind() == NativeKind::Reference) {
                 return "const {$typeStr} &";
             }
             return $typeStr;
         }
-
-        // Array or map
+        if ($cardinality instanceof MapCardinality) {
+            return "std::map<std::string,{$typeStr}>";
+        }
         return "std::vector<{$typeStr}>";
     }
 
@@ -64,6 +68,14 @@ class CppBasicType extends EBasicType implements CodeClassifierInterface
             return "";
         }
 
-        return $native->getDefaultValue()?->getValue() ?? "";
+        $literal = $native->getDefaultValue();
+        if (is_null($literal)) {
+            return "";
+        }
+        // A numeric type can have its default value quoted in the CDML ("0.0"): only strings are string literals
+        if ($literal->getLiteralKind() == LiteralKind::String && $this->getFullName() != Std::EString) {
+            return $literal->getLiteralValue();
+        }
+        return $literal->getValue();
     }
 }

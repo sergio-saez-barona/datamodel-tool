@@ -11,6 +11,7 @@ namespace Ssaezba\DataModel\Code\Cpp;
 
 use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
 use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
 use Ssaezba\DataModel\Model\EInterfaceType;
 use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\ElementCardinality;
@@ -36,17 +37,16 @@ class CppInterfaceType extends EInterfaceType implements CodeClassifierInterface
         $packageHeader = CppHelper::getPackageHeaderName($this->getPackage()) . ".hpp";
 
         $fileCode = CodeView::at("include")->addHfile($typeName, "hpp");
-
-        $includes = $fileCode->at("includes");
-        $includes->addInclude("memory", true);
-        $includes->addInclude("string", true);
-        $includes->addEmptyLine();
-        $includes->addInclude($packageHeader);
-
-        if ($this->getSuperType()) {
-            $includes->addInclude($this->getSuperType()->getName() . ".hpp");
-        }
-
+        // An interface has no source file: the includes of the implementation are discarded
+        CppHelper::generateImports(
+            $this,
+            $fileCode->at("includes"),
+            CodeFactory::createTextBlock(),
+            CodeFactory::createTextBlock(),
+            null,
+            ["memory", "string", "vector", "map"],
+            $fileCode->at("decls")
+        );
         $decls = $fileCode->at("decls");
         $decls->addCommentBlock($this->generateText(false), true);
 
@@ -63,7 +63,7 @@ class CppInterfaceType extends EInterfaceType implements CodeClassifierInterface
         $publicMethods = $classCode->at("methods.public");
 
         $publicMethods->addCommentBlock("Virtual destructor", true);
-        $publicMethods->addMethod("~{$typeName}")->setReturn("virtual");
+        $publicMethods->addMethod("~{$typeName}")->setReturn("virtual")->setSuffix("= default");
 
         foreach ($this->getOperations() as $operation) {
             /** @var CppOperation $operation */
