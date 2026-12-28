@@ -16,6 +16,7 @@ use Ssaezba\DataModel\Code\Php\PhpHelper;
 use Ssaezba\DataModel\Contracts\CodeEntityInterface;
 use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\EInterfaceType;
 use Ssaezba\DataModel\Model\EPackage;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -45,6 +46,9 @@ class PhpJSONPackage extends EPackage implements CodeEntityInterface
 
         // Process Types — each type adds its own code to Writer/Reader
         foreach ($this->getTypes() as $type) {
+            if ($type instanceof EInterfaceType) {
+                continue;
+            }
             $type->generateCode();
         }
     }
