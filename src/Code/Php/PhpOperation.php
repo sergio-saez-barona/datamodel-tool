@@ -13,6 +13,7 @@ use Ssaezba\PhpFastCode\Core\TextBlock;
 use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
 use Ssaezba\DataModel\Contracts\CodeEntityInterface;
 use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\PhpFastCode\Php\PhpInterface;
 use Ssaezba\DataModel\Model\EOperation;
 use Ssaezba\DataModel\Model\TypeUsage;
 use Ssaezba\DataModel\Support\Std;
@@ -36,7 +37,9 @@ class PhpOperation extends EOperation implements CodeEntityInterface
         // CDML description comment
         $methods->addCommentLine($this->generateText(true));
 
-        $methodCode = $methods->addMethod($this->getName());
+        // Interface methods have no body and are not declared abstract (PHP rejects it)
+        $inInterface = CodeView::at("class") instanceof PhpInterface;
+        $methodCode = $methods->addMethod($this->getName(), !$inInterface);
         $methodCode->setVisibility("public");
         $methodCode->setStatic($this->isStatic());
 
@@ -60,7 +63,9 @@ class PhpOperation extends EOperation implements CodeEntityInterface
             }
         }
 
-        if ($this->isAbstract()) {
+        if ($inInterface) {
+            // No body, no abstract keyword
+        } elseif ($this->isAbstract()) {
             $methodCode->setAbstract(true);
         } else {
             $methodCode->addCommentLine("TODO: To be implemented");
