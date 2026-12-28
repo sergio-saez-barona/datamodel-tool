@@ -18,6 +18,7 @@ use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
 use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\DataModel\Model\ETypeReference;
 use Ssaezba\DataModel\Model\ElementCardinality;
 use Ssaezba\DataModel\Model\ParameterDirection;
 use Ssaezba\DataModel\Model\ReferenceRelationship;
@@ -93,6 +94,18 @@ class PhpClassType extends EClassType implements CodeClassifierInterface
             $superClass = ($this->getParentClass()->getPackage()->getFullName() == $this->getPackage()->getFullName())
                 ? $superClass : "\\" . PhpHelper::getNamespace($this->getParentClass()->getPackage()) . "\\" . $superClass;
             $classCode->setSuperclass($superClass);
+        }
+        // Implemented interfaces (same rule as the superclass: qualified when they are in another package)
+        /** @var ETypeReference $interfaceRef */
+        foreach ($this->getInterfaces() as $interfaceRef) {
+            $interface = $interfaceRef->getClassifier();
+            if (is_null($interface)) {
+                continue;
+            }
+            $interfaceName = ($interface->getPackage()->getFullName() == $this->getPackage()->getFullName())
+                ? $interface->getName()
+                : "\\" . PhpHelper::getNamespace($interface->getPackage()) . "\\" . $interface->getName();
+            $classCode->addInterface($interfaceName);
         }
 
         // Flags

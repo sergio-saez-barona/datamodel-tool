@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 final class PhpInterfaceTypeTest extends TestCase
 {
-    public function testInterfaceMethodsAreNotAbstract(): void
+    public function testInterfacesAndImplementingClasses(): void
     {
         $dir = sys_get_temp_dir() . '/datamodel-interface-tests-' . bin2hex(random_bytes(6));
         mkdir($dir);
@@ -24,7 +24,7 @@ package Demo.Shop {
         getName() : EString;
         rename(name : EString);
     }
-    class Item {
+    class Item implements Named {
         name : EString;
     }
 }
@@ -44,6 +44,9 @@ CDML);
 
             exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file) . ' 2>&1', $lint, $lintStatus);
             self::assertSame(0, $lintStatus, implode("\n", $lint));
+
+            $item = file_get_contents($dir . '/out/php/Demo/Shop/Item.php');
+            self::assertStringContainsString('class Item extends \\Ssaezba\\DataModelCore\\EClass implements Named', $item);
         } finally {
             exec('rm -rf ' . escapeshellarg($dir));
         }

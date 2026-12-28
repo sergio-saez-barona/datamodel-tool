@@ -50,8 +50,8 @@ To be done before redoing it:
 
 # Pending: generator bugs found while documenting the output (doc/OUTPUT.md)
 
-[ ] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist) and the PHP JSON
-    generator fails (`PhpJSONPackage` calls `generateCode()` on an `EInterfaceType`).
+[ ] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist).
+[X] Interfaces in PHP: methods without `abstract`, `implements` in the classes, skipped by the JSON generator (#12).
 [ ] PHP: an attribute of a record type is declared `private Price $_price = null` (not nullable): PHP rejects it.
 [ ] PHP: `EDouble` (core-types.cdml, `in "php" as "float" = "0.0"`) gives a string default to a float property.
 [ ] C++: `<Package>EPackage.hpp` forward-declares enumerations as `class X;` (they are `enum class`).
