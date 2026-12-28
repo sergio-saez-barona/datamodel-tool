@@ -37,7 +37,9 @@
   },
   "bin": [
     "bin/cdt-datamodel-tool",
-    "bin/cdt-merge-php"
+    "bin/cdt-merge-php",
+    "bin/cdt-merge-cpp",
+    "bin/cdt-merge-ada"
   ],
   "scripts": {
     "test": "phpunit"
