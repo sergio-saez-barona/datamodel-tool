@@ -9,6 +9,10 @@
 
 namespace Ssaezba\DataModel\Code\Ada;
 
+use Ssaezba\DataModel\Code\Dependencies\DependencyUse;
+use Ssaezba\DataModel\Code\Dependencies\TypeDependencies;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\ClassifierKind;
 use Ssaezba\DataModel\Model\EClassType;
 use Ssaezba\DataModel\Model\EClassifier;
 use Ssaezba\DataModel\Model\ERecordType;
@@ -22,6 +26,14 @@ use Ssaezba\PhpFastCode\Core\TextBlock;
 class AdaHelper
 {
     private static bool $splitPackages = true;
+
+    /** Full name of the package being generated */
+    private static string $currentPackage = "";
+
+    public static function setCurrentPackage(string $fullName): void
+    {
+        self::$currentPackage = $fullName;
+    }
 
     public static function setSplitPackages(bool $split): void
     {
@@ -45,7 +57,7 @@ class AdaHelper
 
     public static function getRecordName(ERecordType $record): string
     {
-        return Str::pascal($record->getName());
+        return Str::pascal($record->getName()) . "_Type";
     }
 
     public static function getEnumName(EEnumType $enumType): string
@@ -178,24 +190,93 @@ class AdaHelper
     }
 
     /**
-     * Generates with/use clauses for a classifier's used types.
+     * Name of the Ada unit (package) with the declarations of a classifier: the child package of the
+     * package for classes and records, the root package of the model package for enumerations (and for
+     * everything when the packages are not split)
+     */
+    public static function getUnitName(EClassifier $classifier): string
+    {
+        $packageName = self::getPackageName($classifier->getPackage());
+        $kind = $classifier->getKind();
+        // The packages that are not being generated (e.g. ECore) are assumed to be split (the default)
+        $split = self::isSplitPackages() || $classifier->getPackage()->getFullName() !== self::$currentPackage;
+        if ($split && ($kind == ClassifierKind::ClassType || $kind == ClassifierKind::RecordType)) {
+            return $packageName . "." . Str::pascal($classifier->getName());
+        }
+        return $packageName;
+    }
+
+    /**
+     * Name of the access type of a class qualified with its unit: it can be used in a unit that
+     * only has a limited with clause for it
+     */
+    public static function getQualifiedAccessName(EClassType $classType): string
+    {
+        return self::getUnitName($classType) . "." . self::getAccessName($classType);
+    }
+
+    /**
+     * Name of the root package of the core types (it instantiates the containers of the basic types)
+     */
+    public static function getCorePackageName(): string
+    {
+        return "ECore";
+    }
+
+    /**
+     * Name of the root package of the model package of a classifier
+     */
+    public static function getIndexTypeName(): string
+    {
+        return self::getCorePackageName() . ".Collection_Index";
+    }
+
+    /**
+     * Creates the file of the subunit (separate) of a subprogram of the body of a unit, where the
+     * hand-written code goes: <unit>-<subprogram>.adb (the GNAT convention is one subunit per file)
+     */
+    public static function addSeparateFile(string $unitName, string $subprogram): TextBlock
+    {
+        $file = CodeView::at("root")->addAdaSeparateFile(
+            self::getFileName($unitName . "." . $subprogram), "", true, false);
+        return $file->at("code");
+    }
+
+    /**
+     * Generates with/use clauses from the dependencies of the classifier classified by use:
+     *  - parent types and types used by value: with (and use) in the spec;
+     *  - types used through access types: limited with in the spec (this breaks the circular
+     *    dependencies between units) and with in the body;
+     *  - types used only in the implementation: with in the body.
+     *
+     * @param TextBlock|null $bodyWiths with clauses of the body; null if the classifier has no body
      */
     public static function generateImports(
         EClassifier $classifier,
         TextBlock   $withs,
-        bool        $needContainers = true
+        bool        $needContainers = true,
+        ?TextBlock  $bodyWiths = null
     ): void
     {
-        $ownPackageName = self::getPackageName($classifier->getPackage());
+        $selfUnit = self::getUnitName($classifier);
+        $ownRoot = self::getPackageName($classifier->getPackage());
+        $dependencies = TypeDependencies::for($classifier);
         $addedWiths = [];
-
-        foreach ($classifier->getUsedTypes() as $typeRef) {
-            $usedClassifier = $typeRef->getClassifier();
-            $kind = $usedClassifier->getKind();
-
+        $addedBody = [];
+        $usesBasicTypes = false;
+        foreach ($dependencies->getUses() as $entry) {
+            /** @var EClassifier $used */
+            $used = $entry['classifier'];
+            $uses = $entry['uses'];
+            $kind = $used->getKind();
+            if ($kind == ClassifierKind::InterfaceType) {
+                // Interfaces do not generate units in Ada
+                continue;
+            }
             // Basic types: add required packages (e.g. Interfaces)
-            if ($kind == \Ssaezba\DataModel\Model\ClassifierKind::BasicType) {
-                $native = $usedClassifier->findInRepresentations("ada");
+            if ($kind == ClassifierKind::BasicType) {
+                $usesBasicTypes = true;
+                $native = $used->findInRepresentations("ada");
                 if ($native) {
                     foreach ($native->getRequiredUrls() as $url) {
                         if (!isset($addedWiths[$url])) {
@@ -206,40 +287,46 @@ class AdaHelper
                 }
                 continue;
             }
-
-            // Enums from own package: no with needed (in root package)
-            if ($kind == \Ssaezba\DataModel\Model\ClassifierKind::EnumType) {
-                $enumPackage = self::getPackageName($usedClassifier->getPackage());
-                if ($enumPackage === $ownPackageName) {
-                    // Same package root, just need with of root package
-                    if (!isset($addedWiths[$enumPackage])) {
-                        $withs->addWith($enumPackage, true);
-                        $addedWiths[$enumPackage] = true;
-                    }
+            $unit = self::getUnitName($used);
+            if ($unit === $selfUnit) {
+                continue;
+            }
+            if ($kind == ClassifierKind::EnumType) {
+                // The declarations of the parent package are visible in its child units
+                if ($unit === $ownRoot || str_starts_with($selfUnit, $unit . ".")) {
                     continue;
                 }
             }
-
-            // ClassType or RecordType: with their child package (or root package if not split)
-            $usedPackageName = self::getPackageName($usedClassifier->getPackage());
-            $usedPackage = (self::isSplitPackages()) ?
-                $usedPackageName . "." . Str::pascal($usedClassifier->getName()) : $usedPackageName;
-
-            // Don't import ourselves
-            $selfPackage = (self::isSplitPackages()) ?
-                $ownPackageName . "." . Str::pascal($classifier->getName()) : $ownPackageName;
-
-            if (!isset($addedWiths[$usedPackage]) && $usedPackage !== $selfPackage) {
-                $withs->addWith($usedPackage, true);
-                $addedWiths[$usedPackage] = true;
+            if ($uses & (DependencyUse::Parent | DependencyUse::Value)) {
+                if (!isset($addedWiths[$unit])) {
+                    $withs->addWith($unit, true);
+                    $addedWiths[$unit] = true;
+                }
+            } elseif ($uses & (DependencyUse::Reference | DependencyUse::Signature)) {
+                if (!isset($addedWiths["limited " . $unit])) {
+                    $withs->addText("limited with {$unit};");
+                    $addedWiths["limited " . $unit] = true;
+                }
+                if ($bodyWiths && !isset($addedBody[$unit])) {
+                    $bodyWiths->addWith($unit);
+                    $addedBody[$unit] = true;
+                }
+            } elseif ($bodyWiths && !isset($addedBody[$unit])) {
+                $bodyWiths->addWith($unit);
+                $addedBody[$unit] = true;
             }
         }
-
-        // Add Ada.Containers if needed (we'll refine this later)
+        // The containers of the basic types are instantiated in the core package
+        $core = self::getCorePackageName();
+        // (and the index type of every vector)
+        if ($needContainers && $selfUnit !== $core && !str_starts_with($selfUnit, $core . ".") && !isset($addedWiths[$core])) {
+            $withs->addWith($core);
+            $addedWiths[$core] = true;
+        }
+        // The containers are instantiated for each type
         if ($needContainers) {
             $withs->addWith("Ada.Containers.Vectors");
             $withs->addWith("Ada.Containers.Indefinite_Ordered_Maps");
-            $withs->addWith("Ada.Strings.Unbounded", true);
         }
     }
 }

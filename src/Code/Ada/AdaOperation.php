@@ -37,10 +37,15 @@ class AdaOperation extends EOperation implements CodeEntityInterface
 
         // Spec declaration
         if (empty($returnType)) {
-            $specDecl = $spec->addProcedure($opName);
+            if ($this->isAbstract()) {
+                $specDecl = new AdaAbstractProcedure($opName);
+                $spec->appendContents($specDecl);
+            } else {
+                $specDecl = $spec->addProcedure($opName);
+            }
         } else {
             $specDecl = $spec->addFunction($opName);
-            $specDecl->setReturn($returnType);
+            $specDecl->setReturn($returnType . ($this->isAbstract() ? " is abstract" : ""));
         }
         $this->addSelfParameter($specDecl);
         $this->addParameters($specDecl, true);
@@ -69,7 +74,7 @@ class AdaOperation extends EOperation implements CodeEntityInterface
 
     private function generateTemplateImplementation(string $opName, string $returnType): void
     {
-        $template = CodeView::at("template-code");
+        $template = AdaHelper::addSeparateFile($this->getContainerPackageName(), $opName);
         $packageName = $this->getContainerPackageName();
 
         $template->addText("separate ({$packageName})");
@@ -85,7 +90,8 @@ class AdaOperation extends EOperation implements CodeEntityInterface
         $this->addParameters($impl);
 
         $impl->addCommentLine("TODO: To be implemented");
-        $impl->addSentence("null");
+        // A function without a return statement is not valid Ada
+        $impl->addSentence(empty($returnType) ? "null" : "return (raise Program_Error with \"To be implemented\")");
     }
 
     private function getContainerPackageName(): string
@@ -93,7 +99,7 @@ class AdaOperation extends EOperation implements CodeEntityInterface
         $container = $this->getContainer();
         $parentPackageName = AdaHelper::getPackageName($container->getPackage());
 
-        if ($container instanceof EClassType && !AdaHelper::isSplitPackages() && !$container->isSingleton()) {
+        if ($container instanceof EClassType && !AdaHelper::isSplitPackages()) {
             return $parentPackageName;
         }
 
@@ -103,9 +109,9 @@ class AdaOperation extends EOperation implements CodeEntityInterface
     private function addSelfParameter($subprogram): void
     {
         $container = $this->getContainer();
-        if ($container instanceof EClassType && !$container->isSingleton()) {
+        if ($container instanceof EClassType) {
             $typeName = AdaHelper::getTypeName($container);
-            $subprogram->addParameter("Self", "{$typeName}'Class", "in out");
+            $subprogram->addParameter("Self", $typeName, "in out");
         }
     }
 

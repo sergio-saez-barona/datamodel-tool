@@ -10,6 +10,9 @@
 namespace Ssaezba\DataModel\Code\Ada;
 
 use Ssaezba\DataModel\Contracts\CodeClassifierInterface;
+use Ssaezba\DataModel\Facades\CodeView;
+use Ssaezba\DataModel\Model\LiteralKind;
+use Ssaezba\DataModel\Support\Std;
 use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\EBasicType;
 use Ssaezba\DataModel\Model\ElementCardinality;
@@ -28,7 +31,24 @@ class AdaBasicType extends EBasicType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
-        // Basic types map to native Ada types, no code generation needed
+        // The containers of the basic types are instantiated in the root package of the core types
+        if ($this->getPackage()->getName() != AdaHelper::getCorePackageName()) {
+            return;
+        }
+        $native = $this->findInRepresentations("ada");
+        if (is_null($native)) {
+            return;
+        }
+        $typeStr = $native->getNativeType();
+        $withs = CodeView::at("root-spec-file.withs");
+        foreach ($native->getRequiredUrls() as $url) {
+            $withs->addWith($url, true);
+        }
+        $spec = CodeView::at("root-spec-public");
+        $spec->addGenericInstance("package", AdaHelper::getVectorPackageName($this->getName()), "Ada.Containers.Vectors",
+            ["Index_Type" => AdaHelper::getIndexTypeName(), "Element_Type" => $typeStr]);
+        $spec->addGenericInstance("package", AdaHelper::getMapPackageName($this->getName()), "Ada.Containers.Indefinite_Ordered_Maps",
+            ["Key_Type" => "String", "Element_Type" => $typeStr]);
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
@@ -50,10 +70,9 @@ class AdaBasicType extends EBasicType implements CodeClassifierInterface
         }
 
         if ($cardinality instanceof MapCardinality) {
-            return AdaHelper::getMapPackageName($this->getName()) . ".Map";
+            return AdaHelper::getCorePackageName() . "." . AdaHelper::getMapPackageName($this->getName()) . ".Map";
         }
-
-        return AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
+        return AdaHelper::getCorePackageName() . "." . AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
     }
 
     public function getDefaultValue(ElementCardinality $cardinality): string
@@ -67,6 +86,14 @@ class AdaBasicType extends EBasicType implements CodeClassifierInterface
             return "";
         }
 
-        return $native->getDefaultValue()?->getValue() ?? "";
+        $literal = $native->getDefaultValue();
+        if (is_null($literal)) {
+            return "";
+        }
+        // A numeric type can have its default value quoted in the CDML ("0.0"): only strings are string literals
+        if ($literal->getLiteralKind() == LiteralKind::String && $this->getFullName() != Std::EString) {
+            return $literal->getLiteralValue();
+        }
+        return $literal->getValue();
     }
 }

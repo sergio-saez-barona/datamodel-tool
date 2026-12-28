@@ -62,7 +62,9 @@ trait AdaStructuralElementTrait
         $classifier = $this->getType()->getClassifier();
         $cardinality = $this->getCardinality();
         $fieldName = AdaHelper::getFieldName($this);
-        $fieldType = $classifier->getTypeString($cardinality, TypeUsage::Member);
+        $fieldType = ($this instanceof AdaReference)
+            ? $this->getMemberTypeString()
+            : $classifier->getTypeString($cardinality, TypeUsage::Member);
 
         $defaultValue = $this->getInitValue()?->getValue()
             ?? $classifier->getDefaultValue($cardinality);
@@ -112,7 +114,7 @@ trait AdaStructuralElementTrait
         // Determine the container type name for the Self parameter
         // Singletons don't use Self — they access Instance directly
         $container = $this->getContainer();
-        $isSingleton = ($container instanceof EClassType && $container->isSingleton());
+        $isSingleton = false;
 
         if ($isSingleton) {
             $selfType = "";
@@ -162,7 +164,7 @@ trait AdaStructuralElementTrait
             }
 
             // Actual implementation in template with 'separate' prefix
-            $template = CodeView::at("template-code");
+            $template = AdaHelper::addSeparateFile($this->getContainerPackageName(), $methodName);
             $packageName = $this->getContainerPackageName();
             $template->addText("separate ({$packageName})");
 
@@ -211,7 +213,7 @@ trait AdaStructuralElementTrait
         $container = $this->getContainer();
         $parentPackageName = AdaHelper::getPackageName($container->getPackage());
 
-        if ($container instanceof EClassType && !AdaHelper::isSplitPackages() && !$container->isSingleton()) {
+        if ($container instanceof EClassType && !AdaHelper::isSplitPackages()) {
             return $parentPackageName;
         }
 
@@ -224,9 +226,6 @@ trait AdaStructuralElementTrait
     private function getTargetPrefix(): string
     {
         $container = $this->getContainer();
-        if ($container instanceof EClassType && $container->isSingleton()) {
-            return "Instance";
-        }
         return "Self";
     }
 

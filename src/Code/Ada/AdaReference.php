@@ -18,19 +18,114 @@ use Ssaezba\DataModel\Model\Visibility;
 use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Model\SingleCardinality;
 use Ssaezba\DataModel\Model\EClassType;
+use Ssaezba\AppSupport\Utilities\Str;
 use Ssaezba\DataModel\Model\ERecordType;
 
 class AdaReference extends EReference implements CodeEntityInterface
 {
     use AdaStructuralElementTrait;
 
+    /** @var array<string, bool> Reference access types already declared, by container and referenced class */
+    private static array $declaredRefs = [];
+
     public function __construct()
     {
         parent::__construct();
     }
 
+    /**
+     * Package with the map instantiated for this reference. It is instantiated in the unit of the
+     * class that has the reference: the referenced unit only has a limited with clause
+     */
+    public function getMapPackage(): string
+    {
+        return AdaHelper::getMemberName($this) . "_Maps";
+    }
+
+    public function getVectorPackage(): string
+    {
+        return AdaHelper::getMemberName($this) . "_Vectors";
+    }
+
+    /**
+     * Containment references own the referenced objects: they are freed with the container
+     */
+    public function isOwning(): bool
+    {
+        return $this->getRelationKind() == ReferenceRelationship::Containment;
+    }
+
+    /**
+     * Type of the member and of the getter: access type or container of access types
+     */
+    public function getMemberTypeString(): string
+    {
+        return match ($this->getCardinality()->getKind()) {
+            \Ssaezba\DataModel\Model\CardinalityKind::Single => $this->getRefTypeName(),
+            \Ssaezba\DataModel\Model\CardinalityKind::Map => $this->getMapPackage() . ".Map",
+            default => $this->getVectorPackage() . ".Vector",
+        };
+    }
+
+    /**
+     * Type of the accessors: the access type of the referenced class (qualified) or the container
+     */
+    public function getApiTypeString(): string
+    {
+        return ($this->getCardinality()->getKind() == \Ssaezba\DataModel\Model\CardinalityKind::Single)
+            ? $this->getApiAccess() : $this->getMemberTypeString();
+    }
+
+    /**
+     * Access type of the unit for the referenced class. The referenced unit only has a limited with
+     * clause: its access type cannot be used in a component or to instantiate a container
+     */
+    public function getRefTypeName(): string
+    {
+        return Str::pascal($this->getTypeClass()->getName()) . "_Ref";
+    }
+
+    /**
+     * Access type of the referenced class, as seen by the users of the accessors
+     */
+    private function getApiAccess(): string
+    {
+        return AdaHelper::getQualifiedAccessName($this->getTypeClass());
+    }
+
+    private function generateContainerInstances(): void
+    {
+        $spec = CodeView::at("spec-public");
+        $key = $this->getContainer()->getFullName() . ">" . $this->getTypeClass()->getFullName();
+        if (!isset(self::$declaredRefs[$key])) {
+            self::$declaredRefs[$key] = true;
+            $spec->addTypeDecl($this->getRefTypeName(), "access all " . AdaHelper::getUnitName($this->getTypeClass())
+                . "." . AdaHelper::getTypeName($this->getTypeClass()) . "'Class");
+        }
+        $access = $this->getRefTypeName();
+        switch ($this->getCardinality()->getKind()) {
+            case \Ssaezba\DataModel\Model\CardinalityKind::Map:
+                $spec->addGenericInstance("package", $this->getMapPackage(), "Ada.Containers.Indefinite_Ordered_Maps",
+                    ["Key_Type" => "String", "Element_Type" => $access]);
+                break;
+            case \Ssaezba\DataModel\Model\CardinalityKind::Array:
+                $spec->addGenericInstance("package", $this->getVectorPackage(), "Ada.Containers.Vectors",
+                    ["Index_Type" => AdaHelper::getIndexTypeName(), "Element_Type" => $access]);
+                break;
+        }
+    }
+
+    /**
+     * A transient class can contain serializable objects, but it is not an EClass: it cannot be their eContainer
+     */
+    private function linksEContainer(): bool
+    {
+        return $this->getType()->getClassifier()->isSerializable() && $this->getContainer()->isSerializable();
+    }
+
     public function generateCode(): void
     {
+        $this->generateContainerInstances();
         if (!$this->isDerived() && !$this->isRefinement()) {
             $this->generateField();
         }
@@ -44,9 +139,8 @@ class AdaReference extends EReference implements CodeEntityInterface
     {
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $returnType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Return);
+        $returnType = $this->getApiTypeString();
         $fieldName = AdaHelper::getFieldName($this);
-
         [$decl, $impl] = $this->createAccessMethod("get", true, $returnType);
 
         if ($this->isRefinement()) {
@@ -55,10 +149,12 @@ class AdaReference extends EReference implements CodeEntityInterface
             $impl->addSentence("return {$returnType} ({$target}.{$refinedMethod})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-            $impl->addSentence("raise Program_Error");
+            $impl->addSentence("return (raise Program_Error with \"To be implemented\")");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->addSentence("return {$target}.{$fieldName}");
+            $impl->addSentence($this->getCardinality()->getKind() == \Ssaezba\DataModel\Model\CardinalityKind::Single
+                ? "return {$this->getApiAccess()} ({$target}.{$fieldName})"
+                : "return {$target}.{$fieldName}");
         }
     }
 
@@ -86,7 +182,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         $fieldName = AdaHelper::getFieldName($this);
         /** @var CodeClassifierInterface $classifier */
         $classifier = $this->getType()->getClassifier();
-        $paramType = $classifier->getTypeString($this->getCardinality(), TypeUsage::Parameter);
+        $paramType = $this->getApiTypeString();
         $paramName = AdaHelper::getParamName($this);
 
         [$decl, $impl] = $this->createAccessMethod("set");
@@ -103,12 +199,15 @@ class AdaReference extends EReference implements CodeEntityInterface
             $impl->addSentence("raise Program_Error");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->addSentence("{$target}.{$fieldName} := {$paramName}");
+            $impl->addSentence("{$target}.{$fieldName} := {$this->getRefTypeName()} ({$paramName})");
 
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Unchecked_Access)");
+            }
+            if ($this->isOwning() && $this->linksEContainer()) {
+                $impl->addSentence("{$paramName}.Set_E_Container ({$target}'Unchecked_Access)");
             }
         }
     }
@@ -138,19 +237,25 @@ class AdaReference extends EReference implements CodeEntityInterface
                 }
                 $impl->addSentence("{$target}.{$fieldName} := null");
             } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
-                $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+                $mapPkg = $this->getMapPackage();
                 if ($targetUnsetMethod) {
-                    $forCode = $impl->addFor("Cursor", "{$mapPkg}.Iterate ({$target}.{$fieldName})");
-                    $forCode->addSentence("{$mapPkg}.Element (Cursor).{$targetUnsetMethod}");
+                                        $impl->addText("for Element of {$target}.{$fieldName} loop");
+                    $impl->addTab();
+                    $impl->addSentence("Element.{$targetUnsetMethod}");
+                    $impl->addUntab();
+                    $impl->addText("end loop;");
                 }
-                $impl->addSentence("{$mapPkg}.Clear ({$target}.{$fieldName})");
+                $impl->addSentence("{$target}.{$fieldName}.Clear");
             } else {
-                $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
+                $vecPkg = $this->getVectorPackage();
                 if ($targetUnsetMethod) {
-                    $forCode = $impl->addFor("Elem", "{$target}.{$fieldName}");
-                    $forCode->addSentence("Elem.{$targetUnsetMethod}");
+                    $impl->addText("for Element of {$target}.{$fieldName} loop");
+                    $impl->addTab();
+                    $impl->addSentence("Element.{$targetUnsetMethod}");
+                    $impl->addUntab();
+                    $impl->addText("end loop;");
                 }
-                $impl->addSentence("{$vecPkg}.Clear ({$target}.{$fieldName})");
+                $impl->addSentence("{$target}.{$fieldName}.Clear");
             }
         }
     }
@@ -161,7 +266,7 @@ class AdaReference extends EReference implements CodeEntityInterface
         $classifier = $this->getType()->getClassifier();
         $returnType = $classifier->getTypeString(SingleCardinality::create(), TypeUsage::Return);
         $fieldName = AdaHelper::getFieldName($this);
-        $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+        $mapPkg = $this->getMapPackage();
 
         [$decl, $impl] = $this->createAccessMethod("find", true, $returnType);
 
@@ -170,12 +275,11 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
-            $impl->addSentence("raise Program_Error");
+            $impl->addSentence("return (raise Program_Error with \"To be implemented\")");
         } else {
             $target = $this->getTargetPrefix();
-            $impl->at("decls")->addVarDecl("Cursor", "{$mapPkg}.Cursor", "{$mapPkg}.Find ({$target}.{$fieldName}, Key)");
-            $ifCode = $impl->addIf("{$mapPkg}.Has_Element (Cursor)");
-            $ifCode->addSentence("return {$mapPkg}.Element (Cursor)");
+            $ifCode = $impl->addIf("{$target}.{$fieldName}.Contains (Key)");
+            $ifCode->addSentence("return {$this->getApiAccess()} ({$target}.{$fieldName}.Element (Key))");
             $ifCode->at("else")->addSentence("return null");
         }
     }
@@ -196,9 +300,10 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("null");
         } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
-            $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+            $mapPkg = $this->getMapPackage();
             $usedIndex = $cardinality->getUsedIndex();
 
             $decl->addParameter("Key", "String", "", "", true);
@@ -208,25 +313,31 @@ class AdaReference extends EReference implements CodeEntityInterface
                 $indexKey = $this->getIndexKeyExpression($paramName);
                 $impl->at("decls")->addVarDecl("Actual_Key", "constant String",
                     "(if Key /= \"\" then Key else {$indexKey})");
-                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Actual_Key, {$paramName})");
+                $impl->addSentence("{$target}.{$fieldName}.Include (Actual_Key, {$this->getRefTypeName()} ({$paramName}))");
             } else {
-                $impl->addSentence("{$mapPkg}.Include ({$target}.{$fieldName}, Key, {$paramName})");
+                $impl->addSentence("{$target}.{$fieldName}.Include (Key, {$this->getRefTypeName()} ({$paramName}))");
             }
 
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Unchecked_Access)");
+            }
+            if ($this->isOwning() && $this->linksEContainer()) {
+                $impl->addSentence("{$paramName}.Set_E_Container ({$target}'Unchecked_Access)");
             }
         } else {
             $target = $this->getTargetPrefix();
-            $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
-            $impl->addSentence("{$vecPkg}.Append ({$target}.{$fieldName}, {$paramName})");
+            $vecPkg = $this->getVectorPackage();
+            $impl->addSentence("{$target}.{$fieldName}.Append ({$this->getRefTypeName()} ({$paramName}))");
 
             // Set target back-reference
             $targetSetMethod = $this->getTargetMethodName("set");
             if ($targetSetMethod) {
-                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Access)");
+                $impl->addSentence("{$paramName}.{$targetSetMethod} ({$target}'Unchecked_Access)");
+            }
+            if ($this->isOwning() && $this->linksEContainer()) {
+                $impl->addSentence("{$paramName}.Set_E_Container ({$target}'Unchecked_Access)");
             }
         }
     }
@@ -240,34 +351,34 @@ class AdaReference extends EReference implements CodeEntityInterface
 
         if ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("null");
         } elseif ($cardinality instanceof \Ssaezba\DataModel\Model\MapCardinality) {
             $target = $this->getTargetPrefix();
-            $mapPkg = AdaHelper::getMapPackageName($this->getType()->getName());
+            $mapPkg = $this->getMapPackage();
             $decl->addParameter("Key", "String");
             $impl->addParameter("Key", "String");
 
             // Unlink target back-reference before removing
             $targetUnsetMethod = $this->getTargetMethodName("unset");
             if ($targetUnsetMethod) {
-                $impl->at("decls")->addVarDecl("Elem", $mapPkg . ".Constant_Reference_Type",
-                    "{$mapPkg}.Constant_Reference ({$target}.{$fieldName}, Key)");
-                $impl->addSentence("Elem.Element.{$targetUnsetMethod}");
+                $impl->addIf("{$target}.{$fieldName}.Contains (Key)")
+                    ->addSentence("{$target}.{$fieldName}.Element (Key).{$targetUnsetMethod}");
             }
 
-            $impl->addSentence("{$mapPkg}.Delete ({$target}.{$fieldName}, Key)");
+            $impl->addSentence("{$target}.{$fieldName}.Exclude (Key)");
         } else {
             $target = $this->getTargetPrefix();
-            $vecPkg = AdaHelper::getVectorPackageName($this->getType()->getName());
-            $decl->addParameter("Index", "Natural");
-            $impl->addParameter("Index", "Natural");
+            $vecPkg = $this->getVectorPackage();
+            $decl->addParameter("Index", AdaHelper::getIndexTypeName());
+            $impl->addParameter("Index", AdaHelper::getIndexTypeName());
 
             // Unlink target back-reference before removing
             $targetUnsetMethod = $this->getTargetMethodName("unset");
             if ($targetUnsetMethod) {
-                $impl->addSentence("{$vecPkg}.Element ({$target}.{$fieldName}, Index).{$targetUnsetMethod}");
+                $impl->addSentence("{$target}.{$fieldName}.Element (Index).{$targetUnsetMethod}");
             }
 
-            $impl->addSentence("{$vecPkg}.Delete ({$target}.{$fieldName}, Index)");
+            $impl->addSentence("{$target}.{$fieldName}.Delete (Index)");
         }
     }
 
@@ -289,6 +400,7 @@ class AdaReference extends EReference implements CodeEntityInterface
             $impl->addSentence("{$target}.{$refinedMethod} ({$paramName})");
         } elseif ($this->isDerived()) {
             $impl->addCommentLine("TODO: To be implemented");
+            $impl->addSentence("null");
         } else {
             $indexKey = $this->getIndexKeyExpression($paramName);
             $removeMethodName = AdaHelper::getMethodName("remove", $this);

@@ -81,21 +81,20 @@ class AdaRecordType extends ERecordType implements CodeClassifierInterface
         $specPkg->addCommentLine($this->generateText(false));
 
         // Public: opaque type declaration + container instantiations
-        $specPkg->addTypeDecl($typeName, "private");
+        // The record is visible: the containers cannot be instantiated with a private type in the visible part
+        $recordCode = $specPkg->addRecord($typeName);
+        CodeView::link($recordCode, "record-fields");
 
         $vecPkg = AdaHelper::getVectorPackageName($this->getName());
         $mapPkg = AdaHelper::getMapPackageName($this->getName());
         $specPkg->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
-            ["Index_Type" => "Natural", "Element_Type" => $typeName]);
+            ["Index_Type" => AdaHelper::getIndexTypeName(), "Element_Type" => $typeName]);
         $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
             ["Key_Type" => "String", "Element_Type" => $typeName]);
 
         $specPkg->addEmptyLine();
 
-        // Private: actual record with fields
-        $recordCode = $specPrivate->addRecord($typeName);
-        CodeView::link($recordCode, "record-fields");
-        $specPrivate->addEmptyLine();
+
 
         // --- Body file (.adb) ---
         if (AdaHelper::isSplitPackages()) {
@@ -108,20 +107,6 @@ class AdaRecordType extends ERecordType implements CodeClassifierInterface
         CodeView::link($bodyFile, "body-file");
         CodeView::link($bodyPkg, "body");
 
-        // --- Template file for user code ---        // --- Template file for user code ---
-        if ($this->hasUserCode()) {
-            if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
-                $templateFileName = $fileName . "-operations";
-                $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
-
-                if (!AdaHelper::isSplitPackages()) {
-                    CodeView::link($templateFile, "root-template-file");
-                    CodeView::link($templateFile->at("code"), "root-template-code");
-                }
-                CodeView::link($templateFile, "template-file");
-                CodeView::link($templateFile->at("code"), "template-code");
-            }
-        }
     }
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string

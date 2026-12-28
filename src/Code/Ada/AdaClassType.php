@@ -18,6 +18,7 @@ use Ssaezba\DataModel\Model\MapCardinality;
 use Ssaezba\DataModel\Model\ParameterDirection;
 use Ssaezba\DataModel\Model\SingleCardinality;
 use Ssaezba\DataModel\Model\TypeUsage;
+use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Utilities\Str;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -30,83 +31,42 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
 
     public function generateCode(): void
     {
+        $this->generateTypeCode();
+        $this->generateCreateFunction();
+        $this->generateInitializationCode();
+        $this->generateFinalize();
         if ($this->isSingleton()) {
-            $this->generateSingletonCode();
-        } else {
-            $this->generateTypeCode();
-            $this->generateCreateFunction();
-            $this->generateInitializationCode();
-            $this->generateFinalize();
+            $this->generateGetInstance();
         }
-
         foreach ($this->getAttributes() as $attribute) {
             $attribute->generateCode();
         }
-
         foreach ($this->getReferences() as $reference) {
             $reference->generateCode();
         }
-
         foreach ($this->getOperations() as $operation) {
             $operation->generateCode();
         }
     }
 
-    private function generateSingletonCode(): void
+    /**
+     * A singleton is a normal class with a function that returns its only instance (created on demand)
+     */
+    private function generateGetInstance(): void
     {
-        $typeName = AdaHelper::getTypeName($this);
-        $parentPackageName = AdaHelper::getPackageName($this->getPackage());
-        $packageName = $parentPackageName . "." . Str::pascal($this->getName());
-        $fileName = AdaHelper::getFileName($packageName);
-        $root = CodeView::at("root");
-
-        // --- Spec file (.ads) --- only subprogram declarations, no type visible
-        $specFile = $root->addAdsFile($fileName);
-        CodeView::link($specFile, "spec-file");
-
-        AdaHelper::generateImports($this, $specFile->at("withs"), false);
-
-        $specPkg = $specFile->at("types")->addPackageSpec($packageName);
-        CodeView::link($specPkg, "spec-public");
-
-        // CDML description comment
-        $specPkg->addCommentLine($this->generateText(false) . " (singleton)");
-        $specPkg->addEmptyLine();
-
-        // No type declaration in spec — access methods will be package-level
-
-        // --- Body file (.adb) --- type + instance + implementations
-        $bodyFile = $root->addAdbFile($fileName);
-        CodeView::link($bodyFile, "body-file");
-
-        $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
-        CodeView::link($bodyPkg, "body");
-
-        // Internal type declaration in body
-        $bodyPkg->addCommentLine("Internal singleton type");
-        if ($this->getSuperType()) {
-            $parentType = AdaHelper::getTypeName($this->getParentClass());
-            $typeExt = $bodyPkg->addTypeExtension($typeName, $parentType);
-            CodeView::link($typeExt, "record-fields");
-        } else {
-            $recordCode = $bodyPkg->addRecord($typeName);
-            CodeView::link($recordCode, "record-fields");
-        }
-
-        $bodyPkg->addEmptyLine();
-
-        // The singleton instance
-        $bodyPkg->addCommentLine("Singleton instance");
-        $bodyPkg->addVarDecl("Instance", $typeName);
-        $bodyPkg->addEmptyLine();
-
-        // --- Template file for user code ---
-        if ($this->hasUserCode()) {
-            $templateFileName = $fileName . "-operations";
-            $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
-            CodeView::link($templateFile, "template-file");
-            CodeView::link($templateFile->at("code"), "template-code");
-        }
+        $accessName = AdaHelper::getAccessName($this);
+        $createName = "Create_" . Str::pascal($this->getName());
+        $spec = CodeView::at("spec-public");
+        $body = CodeView::at("body");
+        $spec->addCommentLine("Returns the only instance of " . $this->getName());
+        $spec->addFunction("Get_Instance")->setReturn($accessName);
+        $body->addVarDecl("Instance", $accessName, "null");
+        $body->addCommentLine("Returns the only instance of " . $this->getName());
+        $func = $body->addFunction("Get_Instance", true);
+        $func->setReturn($accessName);
+        $ifCode = $func->addIf("Instance = null");
+        $ifCode->addSentence("Instance := {$createName}");
+        $func->addSentence("return Instance");
     }
 
     private function generateTypeCode(): void
@@ -140,8 +100,16 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         CodeView::link($specPkg, "spec-public");
         CodeView::link($specPrivate, "spec-private");
 
+        // Body file (.adb) places are needed by the with clauses of the body
+        if (AdaHelper::isSplitPackages()) {
+            $bodyFileForWiths = $root->addAdbFile($fileName);
+            $bodyPkgForWiths = $bodyFileForWiths->at("code")->addPackageBody($packageName);
+        } else {
+            $bodyFileForWiths = CodeView::at("root-body-file");
+            $bodyPkgForWiths = CodeView::at("root-body");
+        }
         // With/use clauses for used types
-        AdaHelper::generateImports($this, $specFile->at("withs"));
+        AdaHelper::generateImports($this, $specFile->at("withs"), true, $bodyFileForWiths->at("withs"));
 
         // Root types need Ada.Finalization for Limited_Controlled
         if (!$this->getSuperType()) {
@@ -168,7 +136,7 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $vecPkg = AdaHelper::getVectorPackageName($this->getName());
         $mapPkg = AdaHelper::getMapPackageName($this->getName());
         $specPkg->addGenericInstance("package", $vecPkg, "Ada.Containers.Vectors",
-            ["Index_Type" => "Natural", "Element_Type" => $accessName]);
+            ["Index_Type" => AdaHelper::getIndexTypeName(), "Element_Type" => $accessName]);
         $specPkg->addGenericInstance("package", $mapPkg, "Ada.Containers.Indefinite_Ordered_Maps",
             ["Key_Type" => "String", "Element_Type" => $accessName]);
 
@@ -196,33 +164,15 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $specPrivate->addEmptyLine();
 
         // --- Body file (.adb) ---
-        if (AdaHelper::isSplitPackages()) {
-            $bodyFile = $root->addAdbFile($fileName);
-            $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
-        } else {
-            $bodyFile = CodeView::at("root-body-file");
-            $bodyPkg = CodeView::at("root-body");
-        }
+        $bodyFile = $bodyFileForWiths;
+        $bodyPkg = $bodyPkgForWiths;
         CodeView::link($bodyFile, "body-file");
         CodeView::link($bodyPkg, "body");
 
         // Unchecked_Deallocation needed in body for Free
         $bodyFile->at("withs")->addWith("Ada.Unchecked_Deallocation");
+        $bodyFile->at("withs")->addWith("ECore.Statistics");
 
-        // --- Template file for user code ---
-        if ($this->hasUserCode()) {
-            if ((AdaHelper::isSplitPackages() || is_null(CodeView::getPlace("root-template-file", true)))) {
-                $templateFileName = $fileName . "-operations";
-                $templateFile = $root->addAdaSeparateFile($templateFileName, "", true, false);
-
-                if (!AdaHelper::isSplitPackages()) {
-                    CodeView::link($templateFile, "root-template-file");
-                    CodeView::link($templateFile->at("code"), "root-template-code");
-                }
-                CodeView::link($templateFile, "template-file");
-                CodeView::link($templateFile->at("code"), "template-code");
-            }
-        }
     }
 
     private function generateCreateFunction(): void
@@ -236,30 +186,34 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $initName = "Init_" . Str::pascal($this->getName());
 
         $spec->addCommentLine("Initializes an instance of " . $this->getName());
+        $withEType = $this->hasETypeParameter();
         $initDecl = $spec->addProcedure($initName);
         $initDecl->addParameter("Self", "in out {$typeName}'Class");
-        if ($this->isSerializable()) {
+        if ($withEType) {
             $initDecl->addParameter("E_Type", "String");
         }
-
         $body->addCommentLine("Initializes an instance of " . $this->getName());
         $initImpl = $body->addProcedure($initName, true);
         $initImpl->addParameter("Self", "in out {$typeName}'Class");
-        if ($this->isSerializable()) {
+        if ($withEType) {
             $initImpl->addParameter("E_Type", "String");
         }
-
         // Call parent Init if there's a supertype
         if ($this->getSuperType()) {
-            if ($this->isSerializable()) {
-                $parentInitName = "Init_" . Str::pascal($this->getParentClass()->getName());
-                $initImpl->addSentence("Self.{$parentInitName} (E_Type)");
-            } else {
-                $parentInitName = "Init_" . Str::pascal($this->getParentClass()->getName());
-                $initImpl->addSentence("Self.{$parentInitName}");
-            }
+            $parentInitName = "Init_" . Str::pascal($this->getParentClass()->getName());
+            $initImpl->addSentence("Self.{$parentInitName}" . ($withEType ? " (E_Type)" : ""));
         }
-
+        // The root of the serializable classes stores the eType and generates the identifier
+        if ($this->getFullName() == Std::EClass) {
+            $setType = Str::pascal("set" . ucfirst(Std::EType));
+            $setId = Str::pascal("set" . ucfirst(Std::EId));
+            $initImpl->addSentence("Self.{$setType} (E_Type)");
+            $initImpl->addSentence("Self.{$setId} (ECore.Statistics.New_Identifier)");
+        }
+        if (!$this->getSuperType()) {
+            // An empty body is not valid Ada
+            $initImpl->addSentence("null");
+        }
         // Initialization code placeholder
         $initCode = $initImpl->addTextBlock();
         $initCode->setConditionalHeader(true);
@@ -278,29 +232,37 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             $body->addCommentLine("Creates a new instance of " . $this->getName());
             $func = $body->addFunction($createName, true);
             $func->setReturn($accessName);
-            $func->at("decls")->addVarDecl("Result", $accessName, "new {$typeName}");
-            if ($this->isSerializable()) {
+            $func->at("decls")->addVarDecl("Result", "constant {$accessName}", "new {$typeName}");
+            if ($this->hasETypeParameter()) {
                 $func->addSentence("Result.{$initName} ({$eTypeConstName})");
             } else {
                 $func->addSentence("Result.{$initName}");
             }
             $func->addSentence("return Result");
 
-            // Free procedure (internal, in body) via Unchecked_Deallocation
-            $body->addGenericInstance("procedure", "Free", "Ada.Unchecked_Deallocation",
-                ["Object" => "{$typeName}'Class", "Name" => $accessName]);
-
-            // Destroy procedure (public)
-            $destroyName = "Destroy_" . Str::pascal($this->getName());
-            $spec->addCommentLine("Destroys an instance of " . $this->getName());
-            $destroyDecl = $spec->addProcedure($destroyName);
-            $destroyDecl->addParameter("Object", "in out {$accessName}");
-
-            $body->addCommentLine("Destroys an instance of " . $this->getName());
-            $destroyImpl = $body->addProcedure($destroyName, true);
-            $destroyImpl->addParameter("Object", "in out {$accessName}");
-            $destroyImpl->addSentence("Free (Object)");
         }
+        // Free: deallocates the object; the Finalize of the class frees the contained objects (recursively)
+        $freeName = "Free_Instance";
+        $body->addGenericInstance("procedure", $freeName, "Ada.Unchecked_Deallocation",
+            ["Object" => "{$typeName}'Class", "Name" => $accessName]);
+        $spec->addCommentLine("Frees an instance of " . $this->getName() . " and the objects it contains");
+        $freeDecl = $spec->addProcedure("Free");
+        $freeDecl->addParameter("Object", "in out {$accessName}");
+        $body->addCommentLine("Frees an instance of " . $this->getName() . " and the objects it contains");
+        $freeImpl = $body->addProcedure("Free", true);
+        $freeImpl->addParameter("Object", "in out {$accessName}");
+        $ifCode = $freeImpl->addIf("Object /= null");
+        $ifCode->addSentence("{$freeName} (Object)");
+        $ifCode->addSentence("ECore.Statistics.Count_Deallocation");
+    }
+
+    /**
+     * The Init procedure of a serializable class receives the eType and passes it to its parent class.
+     * The root of the serializable classes (EClass) stores it
+     */
+    private function hasETypeParameter(): bool
+    {
+        return $this->isSerializable() || $this->getFullName() == Std::EClass;
     }
 
     private function generateInitializationCode(): void
@@ -360,17 +322,87 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $proc->setOverriding(true);
         $proc->addParameter("Self", "in out {$typeName}");
 
-        // Release all references via their Unset methods
+        // Containment: free the contained objects. Other references are not owned: they are only forgotten
         $empty = true;
         foreach ($this->getReferences() as $reference) {
             if ($reference->isDerived() || $reference->isRefinement()) {
                 continue;
             }
-            $unsetMethod = AdaHelper::getMethodName("unset", $reference);
-            $proc->addSentence("Self.{$unsetMethod}");
+            $empty = false;
+            /** @var AdaReference $reference */
+            $field = "Self." . AdaHelper::getFieldName($reference);
+            $kind = $reference->getCardinality()->getKind();
+            $owning = $reference->isOwning();
+            $freeProc = AdaHelper::getUnitName($reference->getTypeClass()) . ".Free";
+            $access = AdaHelper::getQualifiedAccessName($reference->getTypeClass());
+            $ref = $reference->getRefTypeName();
+            if ($kind == CardinalityKind::Single) {
+                if ($owning) {
+                    $proc->addText("declare");
+                    $proc->addTab();
+                    $proc->addText("Child : {$access} := {$access} ({$field});");
+                    $proc->addUntab();
+                    $proc->addText("begin");
+                    $proc->addTab();
+                    $proc->addText("{$freeProc} (Child);");
+                    $proc->addUntab();
+                    $proc->addText("end;");
+                    $proc->addSentence("{$field} := null");
+                } else {
+                    $proc->addSentence("{$field} := null");
+                }
+                continue;
+            }
+            $container = ($kind == CardinalityKind::Map) ? $reference->getMapPackage() : $reference->getVectorPackage();
+            if ($owning) {
+                if ($kind == CardinalityKind::Map) {
+                    $proc->addText("declare");
+                    $proc->addTab();
+                    $proc->addText("Cursor : {$container}.Cursor := {$field}.First;");
+                    $proc->addUntab();
+                    $proc->addText("begin");
+                    $proc->addTab();
+                    $proc->addText("while {$container}.Has_Element (Cursor) loop");
+                    $proc->addTab();
+                    $proc->addText("declare");
+                    $proc->addTab();
+                    $proc->addText("Child : {$access} := {$access} ({$container}.Element (Cursor));");
+                    $proc->addUntab();
+                    $proc->addText("begin");
+                    $proc->addTab();
+                    $proc->addText("{$freeProc} (Child);");
+                    $proc->addUntab();
+                    $proc->addText("end;");
+                    $proc->addText("Cursor := {$container}.Next (Cursor);");
+                    $proc->addUntab();
+                    $proc->addText("end loop;");
+                    $proc->addUntab();
+                    $proc->addText("end;");
+                } else {
+                    $proc->addText("for Index in {$field}.First_Index .. {$field}.Last_Index loop");
+                    $proc->addTab();
+                    $proc->addText("declare");
+                    $proc->addTab();
+                    $proc->addText("Child : {$access} := {$access} ({$field}.Element (Index));");
+                    $proc->addUntab();
+                    $proc->addText("begin");
+                    $proc->addTab();
+                    $proc->addText("{$freeProc} (Child);");
+                    $proc->addUntab();
+                    $proc->addText("end;");
+                    $proc->addUntab();
+                    $proc->addText("end loop;");
+                }
+            }
+            $proc->addSentence("{$field}.Clear");
+        }
+        // Parent class
+        if ($this->getSuperType()) {
+            $parentUnit = AdaHelper::getUnitName($this->getParentClass());
+            $parentType = AdaHelper::getTypeName($this->getParentClass());
+            $proc->addSentence("{$parentUnit}.Finalize ({$parentUnit}.{$parentType} (Self))");
             $empty = false;
         }
-
         if ($empty) {
             $proc->addSentence("null");
         }
@@ -378,17 +410,15 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
 
     public function getTypeString(ElementCardinality $cardinality, int $use = TypeUsage::Member, int $direction = ParameterDirection::In): string
     {
-        $accessName = AdaHelper::getAccessName($this);
-
+        // Qualified with the unit: the unit can be only limited with'ed
+        $unit = AdaHelper::getUnitName($this);
         if ($cardinality instanceof SingleCardinality) {
-            return $accessName;
+            return AdaHelper::getQualifiedAccessName($this);
         }
-
         if ($cardinality instanceof MapCardinality) {
-            return AdaHelper::getMapPackageName($this->getName()) . ".Map";
+            return $unit . "." . AdaHelper::getMapPackageName($this->getName()) . ".Map";
         }
-
-        return AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
+        return $unit . "." . AdaHelper::getVectorPackageName($this->getName()) . ".Vector";
     }
 
     function getDefaultValue(ElementCardinality $cardinality): string
