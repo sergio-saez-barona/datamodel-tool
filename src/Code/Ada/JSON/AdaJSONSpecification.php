@@ -22,6 +22,6 @@ class AdaJSONSpecification extends ESpecification implements CodeEntityInterface
 
     public function generateCode(): void
     {
-
+        $this->getPackage()->generateCode();
     }
 }
