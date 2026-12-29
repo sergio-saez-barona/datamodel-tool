@@ -2106,7 +2106,7 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
      * @rule:
      * native_representation_def ::=
      *     "in" name=STRING "as" native_type=STRING [ native_representation_default_value ]
-     *         [ native_representation_flags ] [ native_representation_dependencies ] .
+     *         [ native_kind=native_representation_flags ] [ native_representation_dependencies ] .
      */
     private function parseNativeRepresentationDef(ENativeRepresentation $_eNativeRepresentation): void
     {
@@ -2129,7 +2129,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         }
 
         if ($stream->test(Token::IDENT, Keywords::K_IS)) {
-            $this->parseNativeRepresentationFlags();
+            $_nativeKind = $this->parseNativeRepresentationFlags();
+            $_eNativeRepresentation->setNativeKind($_nativeKind);
         }
 
         if ($stream->test(Token::IDENT, Keywords::K_REQUIRES)) {

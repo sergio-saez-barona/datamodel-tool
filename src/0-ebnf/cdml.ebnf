@@ -252,7 +252,7 @@ native_representation_spec<e_native_representation> ::=
 native_representation_def<&e_native_representation> ::=
     "in" name= STRING "as" native_type= STRING
     [ native_representation_default_value ]
-    [ native_representation_flags ]
+    [ native_kind= native_representation_flags ]
     [ native_representation_dependencies ] .
 
 native_representation_default_value<&e_native_representation> ::=
