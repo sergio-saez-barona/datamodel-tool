@@ -40,7 +40,8 @@ The models published by the installed Composer packages (in their `cdml/` direct
 The generated classes contain hand-written parts in `*Operations.php` traits. `cdt-merge-php [--dry-run]
 <generated-dir> <target-dir>` merges a new generation into a directory keeping them: generated files are replaced,
 the operations traits only get the new methods and imports, and hand-written files are not touched (see
-`cdt-merge-php --help` and `src/1-cdml/Makefile`).
+`cdt-merge-php --help` and `src/1-cdml/Makefile`). `cdt-merge-cpp` and `cdt-merge-ada` do the same for the C++ `*Operations.cpp` files and the Ada
+subunits of the operations (see [OUTPUT.md](OUTPUT.md#merging-regenerated-code)).
 
 ## Models for parsers
 

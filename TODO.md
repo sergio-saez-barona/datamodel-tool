@@ -39,8 +39,8 @@ To be done before redoing it:
 [X] A transient class can contain serializable objects: the PHP generator only sets the
     `eContainer` when the containing class is serializable.
 [X] Map indexes can be enumerations: the key is the identifier of the literal (`toIdent`,
-    `To_Ident` in Ada). Generated for PHP, C++ and Ada; the C++ and Ada code is not compiled
-    yet (there are no C++/Ada runtime libraries).
+    `To_Ident` in Ada). Generated for PHP, C++ and Ada (compiled in the tests of the C++ and Ada
+    runtime libraries).
 [X] JSON reading works (`ssaezba/datamodel-core` 0.2): the round trip of `check --json` gives
     the same document. The serialized object must be self-contained; writing and reading fail
     with one error listing every missing referenced object. `check --json` writes an
@@ -50,26 +50,35 @@ To be done before redoing it:
 
 # Pending: generator bugs found while documenting the output (doc/OUTPUT.md)
 
-[ ] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist).
+[X] Interfaces: the C++ generator fails (`CppOperation::generateHeaderDeclaration()` does not exist): it generates
+    pure virtual declarations (#4).
 [X] Interfaces in PHP: methods without `abstract`, `implements` in the classes, skipped by the JSON generator (#12).
 [X] PHP: an attribute of a record type is declared nullable (`private ?Price $_price = null`), its accessors keep `Price` (#11).
 [X] PHP: a quoted default value is only quoted for `string` (`EDouble` gives `0.0`, not `'0.0'`) (#8, PHP part).
 [ ] core-types.cdml: write the numeric defaults without quotes (`= 0.0`).
-[ ] C++: `<Package>EPackage.hpp` forward-declares enumerations as `class X;` (they are `enum class`).
-[ ] Ada: the root package lacks the `with Ada.Containers...` clauses; function templates have no `return`;
-    `--no-split-packages` makes the package `with` itself.
-[ ] `-s json` for C++ and Ada generates nothing (`CppJSONPackage::generateCode()` and the Ada one are empty).
+[X] C++: `<Package>EPackage.hpp` forward-declares enumerations as `class X;` (they are `enum class`) (#2).
+[X] C++: constructors with a `void` return type (#1); record attributes of incomplete types (#3).
+[X] Ada: the root package lacks the `with Ada.Containers...` clauses; function templates have no `return`;
+    `--no-split-packages` makes the package `with` itself (#5, #6, #7). Circular dependencies between units are
+    broken with `limited with` (classification of the dependencies, `src/Code/Dependencies`).
+[X] `-s json` for C++ and Ada generates nothing (`CppJSONPackage::generateCode()` and the Ada one are empty) (#10).
+[X] The parser ignored `is reference` / `is aliased` in the native representations of basic types.
+[ ] C++ and Ada: overloaded operations cannot be merged (`cdt-merge-cpp` finds the definitions by `Class::method`,
+    `cdt-merge-ada` the subunits by the name of the operation).
 
 # Pending: C++ and Ada runtime libraries (equivalent to ssaezba/datamodel-core)
 
-[ ] Create the C++ and Ada runtime libraries of the root types (`EClass`, `EResource`, ...),
-    generated from `core-types.cdml` (`lib/Makefile` generates the templates in `lib/auto`).
-[ ] C++ generator (`src/Code/Cpp/CppClassType.php`): the constructor of the direct
+[X] Create the C++ and Ada runtime libraries of the root types (`EClass`, `EResource`, ...),
+    generated from `core-types.cdml`: `datamodel-core-cpp` (CMake, C++20, nlohmann/json) and
+    `datamodel-core-ada` (Alire, Ada 2022, GNATCOLL.JSON), regenerated with `cdt-merge-cpp` and
+    `cdt-merge-ada` (#9).
+[X] C++ generator (`src/Code/Cpp/CppClassType.php`): the constructor of the direct
     children of `EClass` is a special case ("Root serializable class"). As in PHP,
     `EClass` should receive the eType in its constructor and every serializable class
     should pass it to its parent.
-[ ] Ada generator (`src/Code/Ada/AdaClassType.php`): check how the eType is initialized
+[X] Ada generator (`src/Code/Ada/AdaClassType.php`): check how the eType is initialized
     (`<Type>_E_Type` constants and `Init`) once the Ada library exists.
+[ ] Publish the libraries (GitHub, Alire index) and decide their versions.
 
 
 # PHP code generation
@@ -150,7 +159,7 @@ References can be initialized to *point* to a new (empty) class or to an initial
 [x] Ada: containers (Vectors/Maps) instantiated but collection methods partially implemented
 [x] Ada: Finalize only nullifies single references, collections need Clear
 [x] Ada: Vector remove by value not implemented
-[ ] C++: needs testing with actual compilation
-[ ] Ada: needs testing with actual compilation
+[x] C++: needs testing with actual compilation (datamodel-core-cpp: core, test model and shop example)
+[x] Ada: needs testing with actual compilation (datamodel-core-ada: core, test model and shop example)
 [ ] All: init value code generation (attributeInits, referenceInits) partially implemented
 
