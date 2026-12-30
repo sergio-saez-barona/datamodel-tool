@@ -191,8 +191,6 @@ The `requires` of the native representation of a basic type (`requires "nlohmann
 `requires "GNATCOLL.JSON"`) is included in the header (C++) or withed in the spec (Ada).
 
 ## Known issues
-* C++ and Ada: the hand-written code of overloaded operations cannot be merged: `cdt-merge-cpp` finds the
-  definitions by `Class::method` and `cdt-merge-ada` the subunits by the name of the operation.
 * Ada: GNATCOLL.JSON keeps the fields of an object sorted by name, so the order of the fields differs from the PHP
   and C++ output (a round trip gives the same text). The generated code compiles with some warnings of `-gnatwa`
   (unused `use type` and `with` clauses).

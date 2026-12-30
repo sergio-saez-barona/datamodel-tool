@@ -63,8 +63,8 @@ To be done before redoing it:
     broken with `limited with` (classification of the dependencies, `src/Code/Dependencies`).
 [X] `-s json` for C++ and Ada generates nothing (`CppJSONPackage::generateCode()` and the Ada one are empty) (#10).
 [X] The parser ignored `is reference` / `is aliased` in the native representations of basic types.
-[ ] C++ and Ada: overloaded operations cannot be merged (`cdt-merge-cpp` finds the definitions by `Class::method`,
-    `cdt-merge-ada` the subunits by the name of the operation).
+[X] C++ and Ada: overloaded operations: not needed, CDML does not allow overloading (the name of an operation is unique
+    in its class), so `cdt-merge-cpp` and `cdt-merge-ada` can find them by name (#15).
 
 # Pending: C++ and Ada runtime libraries (equivalent to ssaezba/datamodel-core)
 

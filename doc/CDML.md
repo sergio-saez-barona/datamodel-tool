@@ -575,6 +575,11 @@ the generated user code classes. A non abstract operation makes its class a clas
 
 Operations are allowed in classes, records and interfaces (in interfaces the flags are not allowed, see
 [Interfaces](#interfaces)).
+**Operations cannot be overloaded**: the name of an operation is unique in its class (a second `show(...)` is the
+semantic error `An entry 'show' already exists in the 'operations' list`). CDML is a model of structured data with
+operations, not a model of everything that can be written in a programming language, and some of the target languages,
+such as PHP, have no overloading. Attributes are also unique among the attributes of a class and references among its
+references.
 
 ``` cdml
 package Operations {
