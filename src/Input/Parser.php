@@ -947,28 +947,28 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         $this->parseAttributeElement($_eAttribute);
 
         if ((($stream->test(Token::SYMBOL, '=')) or
-        ($stream->test(Token::IDENT, [Keywords::K_ALIAS, Keywords::K_IS])))) {
+        ($stream->test(Token::IDENT, [Keywords::K_IS, Keywords::K_ALIAS])))) {
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '=')) {
                         $_initValue = $this->parseAttributeInlineValue();
                         $_eAttribute->setInitValue($_initValue);
                     } else {
-                        $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
+                        $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
                     }
                     break;
                 case Token::IDENT:
                     switch ($stream->current()->value) {
-                        case Keywords::K_ALIAS:
                         case Keywords::K_IS:
+                        case Keywords::K_ALIAS:
                             $this->parseAttributeOptions($_eAttribute);
                             break;
                         default:
-                            $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
+                            $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'=' | 'alias' | 'is'");
+                    $stream->unexpectedToken($stream->current(), "'=' | 'is' | 'alias'");
             }
         }
 
@@ -1137,28 +1137,28 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         $this->parseReferenceElement($_eReference);
 
         if ((($stream->test(Token::SYMBOL, '<-')) or
-        ($stream->test(Token::IDENT, [Keywords::K_REFINES, Keywords::K_IS])))) {
+        ($stream->test(Token::IDENT, [Keywords::K_IS, Keywords::K_REFINES])))) {
             switch ($stream->current()->type) {
                 case Token::SYMBOL:
                     if ($stream->test(Token::SYMBOL, '<-')) {
                         $_initValue = $this->parseReferenceInlineValue();
                         $_eReference->setInitValue($_initValue);
                     } else {
-                        $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
+                        $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
                     }
                     break;
                 case Token::IDENT:
                     switch ($stream->current()->value) {
-                        case Keywords::K_REFINES:
                         case Keywords::K_IS:
+                        case Keywords::K_REFINES:
                             $this->parseReferenceOptions($_eReference);
                             break;
                         default:
-                            $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
+                            $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
                     }
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'<-' | 'refines' | 'is'");
+                    $stream->unexpectedToken($stream->current(), "'<-' | 'is' | 'refines'");
             }
         }
 
@@ -1467,8 +1467,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
 
         $stream->expect(Token::SYMBOL, '(');
 
-        if ((($stream->test(Token::IDENT, [Keywords::K_IN, Keywords::K_INOUT, Keywords::K_OUT])) or
-        ($stream->test(Token::IDENT)))) {
+        if ((($stream->test(Token::IDENT)) or
+        ($stream->test(Token::IDENT, [Keywords::K_IN, Keywords::K_INOUT, Keywords::K_OUT])))) {
             $_parameter = $this->parseParameterSpec();
             if (!is_null($_eOperation->findInParameters($_parameter->getName()))) {
                 $this->uniquenessError($_parameter, "parameters", $_parameter->getName());
