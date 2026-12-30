@@ -93,6 +93,22 @@ trait EAttributeOperations
                 "Kind '$actualKindName' is not valid for an attribute");
         }
 
+        /* Check that the name is not used by a reference of the class (the attributes are checked before the
+           references) or by an inherited attribute or reference (references check that against the parent class) */
+        $owner = $this->getContainer();
+        if ($owner instanceof EClassType) {
+            if ($owner->findInReferences($this->getName())) {
+                CdmlParser::error($this, "Attribute '{$this->getName()}' has the same name as a reference of class '{$owner->getName()}'");
+            }
+            if (!is_null($parentClass = $owner->getParentClass())) {
+                if ($parentClass->findAttribute($this->getName())) {
+                    CdmlParser::error($this, "Attribute '{$this->getName()}' is trying to overwrite an inherited attribute");
+                }
+                if ($parentClass->findReference($this->getName())) {
+                    CdmlParser::error($this, "Attribute '{$this->getName()}' is trying to overwrite an inherited reference");
+                }
+            }
+        }
         /* Check aliased attribute */
         if ($this->isAlias()) {
             $container = $this->getContainer();

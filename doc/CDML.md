@@ -387,8 +387,11 @@ A class body is a list of members, each one ended by `;`. A member is one of:
 * an [initialization](#initializations-and-values) of an attribute (`name = value;`) or of a reference
   (`name <- value;`), which can appear after the declaration of the member it initializes.
 
-A name cannot be used both for an inherited attribute and a reference declared in a subclass
-(`Reference '...' is trying to overwrite an inherited attribute` / `... inherited reference`).
+The attributes and the references of a class share one namespace, also with the inherited ones: a name cannot be
+used twice in a class, by an attribute and a reference (`Attribute '...' has the same name as a reference of class
+'...'`), nor by a member of a subclass that has the name of an inherited member (`Attribute '...' is trying to
+overwrite an inherited attribute` / `... inherited reference`, and the same for references). The generated accessors
+would clash.
 
 ## Attributes
 
@@ -836,6 +839,6 @@ that are defined in the sources are:
 | Imports         | File included twice or recursively; package name or class name clashing with an import.   |
 | Types           | Type not found in a package; package alias not imported; classifier of an unexpected kind (class expected for `extends` and references, interface for `implements`, record/enum/basic type for attributes). |
 | Classes         | A transient class that extends `EClass` or a serializable class.                           |
-| Attributes      | Derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |
+| Attributes      | Same name as a reference of the class, or as an inherited attribute or reference; derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |
 | References      | Overwriting an inherited member; refinement of a missing reference or with a non-derived type; derived or containment reference that refines; incoherent bidirectional relationship; owner reference (`->>`) without a target. |
 | Initializations | Unknown attribute or reference; duplicated default value; list expected / single value expected; literal of the wrong kind; enumeration literal not found; abstract class used as value. |
