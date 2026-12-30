@@ -82,7 +82,7 @@ class AdaReference extends EReference implements CodeEntityInterface
      */
     public function getRefTypeName(): string
     {
-        return Str::pascal($this->getTypeClass()->getName()) . "_Ref";
+        return Str::pascal($this->getTypeClass()->getName()) . "_Ref_Access";
     }
 
     /**

@@ -257,6 +257,25 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
     }
 
     /**
+     * Condition (sprintf pattern, %s is the contained object) under which a contained object is freed by this
+     * class: it has no eContainer, or this object is its eContainer. Null if the contained objects have no
+     * eContainer (they are not EClass objects): they are always freed
+     */
+    private function getOwnedCondition(AdaReference $reference): ?string
+    {
+        $type = $reference->getTypeClass();
+        if (!($type->isSerializable() || $type->getFullName() == Std::EClass)) {
+            return null;
+        }
+        $getter = AdaHelper::getMethodName("get", $type->findReference(Std::EContainer));
+        $condition = "%1\$s.{$getter} = null";
+        if ($this->isSerializable() || $this->getFullName() == Std::EClass) {
+            $condition .= " or else %1\$s.{$getter} = ECore.EClass.EClass_Access'(Self'Unchecked_Access)";
+        }
+        return $condition;
+    }
+
+    /**
      * The Init procedure of a serializable class receives the eType and passes it to its parent class.
      * The root of the serializable classes (EClass) stores it
      */
@@ -322,7 +341,10 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
         $proc->setOverriding(true);
         $proc->addParameter("Self", "in out {$typeName}");
 
-        // Containment: free the contained objects. Other references are not owned: they are only forgotten
+        // Containment: free the contained objects. Other references are not owned: they are only forgotten.
+        // An object can be in several containments (e.g. in its parent and in the contents of an EResource):
+        // it is freed only by its eContainer (or, if it has none, by the containment that has it). All the
+        // objects are checked before any of them is freed
         $empty = true;
         foreach ($this->getReferences() as $reference) {
             if ($reference->isDerived() || $reference->isRefinement()) {
@@ -332,69 +354,90 @@ class AdaClassType extends EClassType implements CodeClassifierInterface
             /** @var AdaReference $reference */
             $field = "Self." . AdaHelper::getFieldName($reference);
             $kind = $reference->getCardinality()->getKind();
-            $owning = $reference->isOwning();
             $freeProc = AdaHelper::getUnitName($reference->getTypeClass()) . ".Free";
             $access = AdaHelper::getQualifiedAccessName($reference->getTypeClass());
-            $ref = $reference->getRefTypeName();
-            if ($kind == CardinalityKind::Single) {
-                if ($owning) {
-                    $proc->addText("declare");
-                    $proc->addTab();
-                    $proc->addText("Child : {$access} := {$access} ({$field});");
-                    $proc->addUntab();
-                    $proc->addText("begin");
-                    $proc->addTab();
-                    $proc->addText("{$freeProc} (Child);");
-                    $proc->addUntab();
-                    $proc->addText("end;");
-                    $proc->addSentence("{$field} := null");
-                } else {
-                    $proc->addSentence("{$field} := null");
-                }
+            if (!$reference->isOwning()) {
+                $proc->addSentence(($kind == CardinalityKind::Single) ? "{$field} := null" : "{$field}.Clear");
                 continue;
             }
-            $container = ($kind == CardinalityKind::Map) ? $reference->getMapPackage() : $reference->getVectorPackage();
-            if ($owning) {
-                if ($kind == CardinalityKind::Map) {
-                    $proc->addText("declare");
-                    $proc->addTab();
-                    $proc->addText("Cursor : {$container}.Cursor := {$field}.First;");
-                    $proc->addUntab();
-                    $proc->addText("begin");
-                    $proc->addTab();
-                    $proc->addText("while {$container}.Has_Element (Cursor) loop");
-                    $proc->addTab();
-                    $proc->addText("declare");
-                    $proc->addTab();
-                    $proc->addText("Child : {$access} := {$access} ({$container}.Element (Cursor));");
-                    $proc->addUntab();
-                    $proc->addText("begin");
-                    $proc->addTab();
-                    $proc->addText("{$freeProc} (Child);");
-                    $proc->addUntab();
-                    $proc->addText("end;");
-                    $proc->addText("Cursor := {$container}.Next (Cursor);");
-                    $proc->addUntab();
-                    $proc->addText("end loop;");
-                    $proc->addUntab();
-                    $proc->addText("end;");
-                } else {
-                    $proc->addText("for Index in {$field}.First_Index .. {$field}.Last_Index loop");
-                    $proc->addTab();
-                    $proc->addText("declare");
-                    $proc->addTab();
-                    $proc->addText("Child : {$access} := {$access} ({$field}.Element (Index));");
-                    $proc->addUntab();
-                    $proc->addText("begin");
-                    $proc->addTab();
-                    $proc->addText("{$freeProc} (Child);");
-                    $proc->addUntab();
-                    $proc->addText("end;");
-                    $proc->addUntab();
-                    $proc->addText("end loop;");
+            $owned = $this->getOwnedCondition($reference);
+            if ($kind == CardinalityKind::Single) {
+                $proc->addText("declare");
+                $proc->addTab();
+                $proc->addText("Child : {$access} := {$access} ({$field});");
+                if ($owned) {
+                    $proc->addText("use type ECore.EClass.EClass_Access;");
                 }
+                $proc->addUntab();
+                $proc->addText("begin");
+                $proc->addTab();
+                $proc->addText("{$field} := null;");
+                $proc->addText("if Child /= null" . ($owned ? " and then (" . sprintf($owned, "Child") . ")" : "") . " then");
+                $proc->addTab();
+                $proc->addText("{$freeProc} (Child);");
+                $proc->addUntab();
+                $proc->addText("end if;");
+                $proc->addUntab();
+                $proc->addText("end;");
+                continue;
             }
-            $proc->addSentence("{$field}.Clear");
+            $map = ($kind == CardinalityKind::Map);
+            $container = ($map ? $reference->getMapPackage() . ".Map" : $reference->getVectorPackage() . ".Vector");
+            $proc->addText("declare");
+            $proc->addTab();
+            $proc->addText("Owned : {$container};");
+            if ($owned) {
+                $proc->addText("use type ECore.EClass.EClass_Access;");
+            }
+            $proc->addUntab();
+            $proc->addText("begin");
+            $proc->addTab();
+            if ($map) {
+                $mapPackage = $reference->getMapPackage();
+                $proc->addText("for Position in {$field}.Iterate loop");
+                $proc->addTab();
+                if ($owned) {
+                    $proc->addText("if " . sprintf($owned, "{$mapPackage}.Element (Position)") . " then");
+                    $proc->addTab();
+                }
+                $proc->addText("Owned.Insert ({$mapPackage}.Key (Position), {$mapPackage}.Element (Position));");
+                if ($owned) {
+                    $proc->addUntab();
+                    $proc->addText("end if;");
+                }
+                $proc->addUntab();
+                $proc->addText("end loop;");
+            } else {
+                $proc->addText("for Element of {$field} loop");
+                $proc->addTab();
+                if ($owned) {
+                    $proc->addText("if " . sprintf($owned, "Element") . " then");
+                    $proc->addTab();
+                }
+                $proc->addText("Owned.Append (Element);");
+                if ($owned) {
+                    $proc->addUntab();
+                    $proc->addText("end if;");
+                }
+                $proc->addUntab();
+                $proc->addText("end loop;");
+            }
+            $proc->addText("{$field}.Clear;");
+            $proc->addText("for Element of Owned loop");
+            $proc->addTab();
+            $proc->addText("declare");
+            $proc->addTab();
+            $proc->addText("Child : {$access} := {$access} (Element);");
+            $proc->addUntab();
+            $proc->addText("begin");
+            $proc->addTab();
+            $proc->addText("{$freeProc} (Child);");
+            $proc->addUntab();
+            $proc->addText("end;");
+            $proc->addUntab();
+            $proc->addText("end loop;");
+            $proc->addUntab();
+            $proc->addText("end;");
         }
         // Parent class
         if ($this->getSuperType()) {

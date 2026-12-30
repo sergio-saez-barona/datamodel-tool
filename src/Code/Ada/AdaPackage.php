@@ -38,6 +38,10 @@ class AdaPackage extends EPackage implements CodeEntityInterface
             /** @var CodeEntityInterface $type */
             $type->generateCode();
         }
+        // Factory of the serializable classes of the package
+        if (!$this->isTransient() && !empty(\Ssaezba\DataModel\Code\Cpp\CppPackage::getCreatableClasses($this))) {
+            $this->generateFactory();
+        }
 
         // Removes duplicated imports
         if (!AdaHelper::isSplitPackages()) {
@@ -150,5 +154,85 @@ class AdaPackage extends EPackage implements CodeEntityInterface
             $bodyPkg = $bodyFile->at("code")->addPackageBody($packageName);
             CodeView::link($bodyPkg, "root-body");
         }
+    }
+
+    /**
+     * <Pkg>.Factory: creates the objects of the package by type name (used by ECore.EFactory_Registry when
+     * an object is read). It registers itself when the package is elaborated: a program that reads objects
+     * of the package must depend on it (with <Pkg>.Factory)
+     */
+    private function generateFactory(): void
+    {
+        $packageName = AdaHelper::getPackageName($this) . ".Factory";
+        $fileName = AdaHelper::getFileName($packageName);
+        $root = CodeView::at("root");
+        $classes = \Ssaezba\DataModel\Code\Cpp\CppPackage::getCreatableClasses($this);
+        // Spec
+        $specFile = $root->addAdsFile($fileName);
+        $withs = $specFile->at("withs");
+        $withs->addWith("ECore.EClass");
+        $withs->addWith("ECore.EPackage_Factory");
+        $spec = $specFile->at("types")->addPackageSpec($packageName);
+        $spec->addCommentLine("Factory of the objects of package {$this->getFullName()}");
+        $spec->addTypeDecl("Factory_Type", "new ECore.EPackage_Factory.EPackage_Factory_Type with null record");
+        $spec->addEmptyLine();
+        $spec->addCommentLine("Creates an object of the package from the name of its type");
+        $spec->addText("overriding");
+        $create = $spec->addFunction("Create")->setReturn("ECore.EClass.EClass_Access");
+        $create->addParameter("Self", "Factory_Type", "in out");
+        $create->addParameter("Type_Name", "String");
+        $create->addParameter("E_Id", "String");
+        $spec->addEmptyLine();
+        $spec->addCommentLine("Registers the factory in ECore.EFactory_Registry (done when the package is elaborated)");
+        $spec->addProcedure("Register");
+        // Body
+        $bodyFile = $root->addAdbFile($fileName);
+        $bodyWiths = $bodyFile->at("withs");
+        $bodyWiths->addWith("ECore.EFactory_Registry");
+        foreach ($classes as $class) {
+            $bodyWiths->addWith(AdaHelper::getUnitName($class));
+        }
+        $body = $bodyFile->at("code")->addPackageBody($packageName);
+        $body->addCommentLine("The registry does not own its factories");
+        $body->addVarDecl("Instance", "ECore.EPackage_Factory.EPackage_Factory_Access", "null");
+        $body->addText("use type ECore.EPackage_Factory.EPackage_Factory_Access;");
+        $body->addEmptyLine();
+        $body->addCommentLine("Creates an object of the package from the name of its type");
+        $body->addText("overriding");
+        $func = $body->addFunction("Create", true)->setReturn("ECore.EClass.EClass_Access");
+        $func->addParameter("Self", "Factory_Type", "in out");
+        $func->addParameter("Type_Name", "String");
+        $func->addParameter("E_Id", "String");
+        $func->at("decls")->addText("pragma Unreferenced (Self);");
+        $func->at("decls")->addVarDecl("Object", "ECore.EClass.EClass_Access");
+        $first = true;
+        foreach ($classes as $class) {
+            $unit = AdaHelper::getUnitName($class);
+            $name = Str::pascal($class->getName());
+            $func->addText(($first ? "if" : "elsif") . " Type_Name = \"{$class->getName()}\" then");
+            $func->addTab();
+            $func->addSentence("Object := ECore.EClass.EClass_Access ({$unit}.Create_{$name})");
+            $func->addUntab();
+            $first = false;
+        }
+        $func->addText("else");
+        $func->addTab();
+        $func->addSentence("raise Constraint_Error with \"Unknown type: \" & Type_Name & \" in package {$this->getFullName()}\"");
+        $func->addUntab();
+        $func->addText("end if;");
+        $func->addSentence("Object.Set_EId (E_Id)");
+        $func->addSentence("return Object");
+        $body->addCommentLine("Registers the factory in ECore.EFactory_Registry (done when the package is elaborated)");
+        $register = $body->addProcedure("Register", true);
+        $if = $register->addIf("Instance = null");
+        $if->addSentence("Instance := new Factory_Type");
+        $if->addSentence("Instance.Init_EPackage_Factory");
+        $if->addSentence("Instance.Set_Prefix (\"{$this->getFullName()}\")");
+        $if->addSentence("ECore.EFactory_Registry.Get_Instance.Add_To_Factories (Instance)");
+        $registered = $body->addFunction("Registered", true)->setReturn("Boolean");
+        $registered->addSentence("Register");
+        $registered->addSentence("return True");
+        $body->addCommentLine("Elaboration of the package: the factory is registered");
+        $body->addText("Is_Registered : constant Boolean := Registered with Unreferenced;");
     }
 }
