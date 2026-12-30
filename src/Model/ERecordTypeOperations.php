@@ -10,6 +10,8 @@
 namespace Ssaezba\DataModel\Model;
 
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Code\AccessorNames;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait ERecordTypeOperations
 {
@@ -50,6 +52,11 @@ trait ERecordTypeOperations
 
         foreach ($this->getOperations() as $operation) {
             $operation->semanticCheck();
+        }
+
+        // Operations that have the name of an accessor of a member (PHP, C++ and Ada)
+        if (!empty($clashes = AccessorNames::clashes($this))) {
+            CdmlParser::error($this, implode("; ", $clashes));
         }
 
         foreach ($this->getAttributeInits() as $attributeInit) {

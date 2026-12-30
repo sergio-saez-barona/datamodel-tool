@@ -583,6 +583,14 @@ semantic error `An entry 'show' already exists in the 'operations' list`). CDML 
 operations, not a model of everything that can be written in a programming language, and some of the target languages,
 such as PHP, have no overloading. Attributes are also unique among the attributes of a class and references among its
 references.
+An operation cannot have the name of an accessor that the generators write for an attribute or a reference of its
+type (`getName`, `setName`, `unsetName`, `addToItems`... see [OUTPUT.md](OUTPUT.md)), nor of an inherited one: the
+class would have two methods with the same name. The check compares the names of the three languages (PHP, C++ and
+Ada, which is not case sensitive), takes into account the accessors that are really generated (a `readonly` member has
+no setter, a `writeonly` one has no getter, an `internal` one has no accessors) and the names changed with
+`with eData::get = "..."`, and reports all the clashes in one error (`In php, operation 'getName' has the same name as
+the 'get' accessor 'getName' of attribute 'name'; ...`). A *derived* member does not need an operation: its accessors
+are generated as methods to implement by hand.
 
 ``` cdml
 package Operations {
@@ -839,6 +847,7 @@ that are defined in the sources are:
 | Imports         | File included twice or recursively; package name or class name clashing with an import.   |
 | Types           | Type not found in a package; package alias not imported; classifier of an unexpected kind (class expected for `extends` and references, interface for `implements`, record/enum/basic type for attributes). |
 | Classes         | A transient class that extends `EClass` or a serializable class.                           |
+| Operations      | Same name as an accessor of an attribute or reference of the type or inherited (in PHP, C++ or Ada). |
 | Attributes      | Same name as a reference of the class, or as an inherited attribute or reference; derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |
 | References      | Overwriting an inherited member; refinement of a missing reference or with a non-derived type; derived or containment reference that refines; incoherent bidirectional relationship; owner reference (`->>`) without a target. |
 | Initializations | Unknown attribute or reference; duplicated default value; list expected / single value expected; literal of the wrong kind; enumeration literal not found; abstract class used as value. |

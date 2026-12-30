@@ -9,6 +9,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
+use Ssaezba\DataModel\Code\AccessorNames;
 use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 
@@ -139,6 +140,11 @@ trait EClassTypeOperations
 
         foreach ($this->getOperations() as $operation) {
             $operation->semanticCheck();
+        }
+
+        // Operations that have the name of an accessor of a member (PHP, C++ and Ada)
+        if (!empty($clashes = AccessorNames::clashes($this))) {
+            CdmlParser::error($this, implode("; ", $clashes));
         }
 
         foreach ($this->getAttributeInits() as $attributeInit) {
