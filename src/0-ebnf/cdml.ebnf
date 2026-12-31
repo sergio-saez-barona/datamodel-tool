@@ -399,9 +399,9 @@ cardinality_spec<!element_cardinality> ::=
     element_cardinality= single_spec |
     element_cardinality= multiple_spec .
 
+-- single_spec is what applies when nothing is written: required = true is the default value of single cardinality
 single_spec<single_cardinality> ::=
     [ required= is_required ].
--- required = true is the default value of single cardinality
 
 is_required<bool=false> ::= '?'.
 
@@ -423,7 +423,7 @@ map_spec<map_cardinality> ::=
 -------------------------------
 
 element_type<&e_typed_element> ::=
-    type= type_reference [ cardinality= cardinality_spec ] .
+    type= type_reference cardinality= cardinality_spec .
 
 type_reference<e_type_reference> ::=
     element_reference .

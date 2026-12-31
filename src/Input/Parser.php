@@ -3137,6 +3137,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
                         break;
                 }
             }
+        } else {
+            $_elementCardinality = $this->parseSingleSpec();
         }
 
         $this->endRule(Rules::CARDINALITY_SPEC, $_elementCardinality, "ElementCardinality", false);
@@ -3299,7 +3301,7 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
     /*
      * @rule:
      * element_type ::=
-     *     type=type_reference [ cardinality=cardinality_spec ] .
+     *     type=type_reference cardinality=cardinality_spec .
      */
     private function parseElementType(ETypedElement $_eTypedElement): void
     {
@@ -3310,10 +3312,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         $_type = $this->parseTypeReference();
         $_eTypedElement->setType($_type);
 
-        if ($stream->test(Token::SYMBOL, ['?', '[', '{'])) {
-            $_cardinality = $this->parseCardinalitySpec();
-            $_eTypedElement->setCardinality($_cardinality);
-        }
+        $_cardinality = $this->parseCardinalitySpec();
+        $_eTypedElement->setCardinality($_cardinality);
 
         $this->endRule(Rules::ELEMENT_TYPE, $_eTypedElement, "ETypedElement", false);
     }
