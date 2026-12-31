@@ -75,7 +75,8 @@ class CheckCommand extends BaseCommand
 
                 if ($this->config->get("json", false)) {
                     // The specification with the ones it imports: a self-contained object
-                    $content = JSONSerializer::getInstance()->write(ESpecificationSet::createSet($specification));
+                    $content = JSONSerializer::getInstance()->write(
+                        ESpecificationSet::createSet($specification), $this->config->get("normalize-ids", false));
                     $jsonFile = $inputFile . ".json";
                     Log::info("Writing JSON to '{$jsonFile}'");
                     file_put_contents($jsonFile, $content);

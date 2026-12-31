@@ -23,6 +23,7 @@ cdt-datamodel-tool php -s json -o out model.cdml    # PHP JSON writer/reader and
 cdt-datamodel-tool c++ -o out model.cdml            # C++ code
 cdt-datamodel-tool ada -o out model.cdml            # Ada code
 cdt-datamodel-tool check --json model.cdml          # writes the parsed model to model.cdml.json
+cdt-datamodel-tool check --json --normalize-ids model.cdml   # the same, with the eIds e1, e2... (reference files)
 ```
 
 The header of the generated files is built from the `composer.json` of the project (the one of the current directory

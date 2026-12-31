@@ -12,6 +12,7 @@ return [
     "check" => [
         "flags" => [
             "json" => [false, "Save the parsed CDML files in JSON format"],
+            "normalize-ids" => [false, "With --json, write the eIds as e1, e2... so the same model always gives the same text"],
         ],
     ],
     "php" => [

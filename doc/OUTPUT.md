@@ -148,7 +148,10 @@ The factory (`ShopFactory.php`) is part of the model. Reading a document gives b
 references resolved. The serialized object must be self-contained: every object it references (except the
 `refines` references, which are not serialized) has to be written with it, or writing and reading fail with an
 error that lists the missing objects. To serialize several related objects, wrap them in a container class; for
-instance, `check --json` writes an `ESpecificationSet` with the main specification and the ones it loads.
+instance, `check --json` writes an `ESpecificationSet` with the main specification and the ones it loads. The `eId` of an object
+depends on how many objects were created before it, so `check --json --normalize-ids` writes `e1`, `e2`... in the order
+of their first appearance: the same model always gives the same text (the `tokenFilename` fields still have the path
+of the file).
 
 For C++ and Ada, `-s json` generates the same writer and reader, which register themselves the same way:
 
