@@ -4,7 +4,7 @@ CDML is the input language of `cdt-datamodel-tool`. A CDML file describes a data
 records, enumerations, ...) from which the tool generates code in several programming languages
 (see [OUTPUT.md](OUTPUT.md)). CDML replaces the older brace-less IDML syntax, which is no longer supported.
 
-The formal grammar is [`src/0-ebnf/cdml.ebnf`](../src/0-ebnf/cdml.ebnf). This document describes each construct
+The formal grammar is [`spec/grammar/cdml.ebnf`](../spec/grammar/cdml.ebnf). This document describes each construct
 and the rules that the parser and the semantic checks enforce. You can check a file with:
 
 ``` shell

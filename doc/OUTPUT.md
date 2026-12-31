@@ -161,7 +161,7 @@ For C++ and Ada, `-s json` generates the same writer and reader, which register 
 | Ada      | `demo-shop-json_writer.ads/adb`, `demo-shop-json_reader.ads/adb` | `Demo.Shop.JSON_Writer.Writer_Type` and `Demo.Shop.JSON_Reader.Reader_Type`, with the subprograms of PHP (`Insert_Shop_Fields`, `Extract_Shop_Fields`, ...). The JSON values are `GNATCOLL.JSON.JSON_Value`, and the helpers are in `ECore.JSON_Support` of the runtime library. A program must depend (`with`) on these units and on `Demo.Shop.Factory` so that they are elaborated. |
 
 To regenerate a model with its serialization: `php -o auto model.cdml`, then `php -s json -o auto model.cdml`, and
-merge `auto/php/<package path>` into the project with `cdt-merge-php` (see `src/1-cdml/Makefile`, target `php-json`).
+merge `auto/php/<package path>` into the project with `cdt-merge-php` (see `spec/Makefile`, target `model`).
 The same applies to `c++` and `ada` with `cdt-merge-cpp` and `cdt-merge-ada`.
 
 ## Merging regenerated code

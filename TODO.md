@@ -29,7 +29,7 @@ To be done before redoing it:
 
 [X] Recovered from `1ea29e8`: `classifierEType` (instead of `eType` in `EClassifier`),
     `container` transient, `ELiteralValue.classifier` as optional reference, `check --json`,
-    JSON singletons in `config/app.php`, `php-json` target in `src/1-cdml/Makefile`, abstract
+    JSON singletons in `config/app.php`, `php-json` target in `src/1-cdml/Makefile` (now `spec/Makefile`, target `model`), abstract
     `JSONWriter`/`JSONReader`, and the default `$eType = self::eType` in the constructors (the
     classes of `src/Code` extend the model classes and call `parent::__construct()`).
 [X] `src/Model` regenerated (with `ModelFactory`, `ModelJSONReader` and `ModelJSONWriter`); the
