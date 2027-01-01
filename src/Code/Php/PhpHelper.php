@@ -9,11 +9,13 @@
 
 namespace Ssaezba\DataModel\Code\Php;
 
+use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\EClassType;
 use Ssaezba\DataModel\Model\ERecordType;
 use Ssaezba\DataModel\Model\EEnumLiteral;
 use Ssaezba\DataModel\Model\EEnumType;
 use Ssaezba\DataModel\Model\EPackage;
+use Ssaezba\DataModel\Model\EReference;
 use Ssaezba\DataModel\Model\EStructuralElement;
 use Ssaezba\DataModel\Model\Visibility;
 use Ssaezba\AppSupport\Utilities\Str;
@@ -115,4 +117,35 @@ class PhpHelper
         return "_" . lcfirst($member->getName());
     }
 
+
+    /**
+     * Member with the identifiers (eId or URI) of the objects of a reference with a resolution kind
+     */
+    public static function getRefMemberName(EReference $reference): string
+    {
+        return self::getMemberName($reference) . (self::isSingle($reference) ? "Ref" : "Refs");
+    }
+    /**
+     * Member that tells if the objects of a remote collection are loaded
+     */
+    public static function getResolvedMemberName(EReference $reference): string
+    {
+        return self::getMemberName($reference) . "Resolved";
+    }
+    /**
+     * Access methods to the identifiers of a reference with a resolution kind:
+     * getXRef / getXRefs, setXRef, addToXRef
+     */
+    public static function getRefMethodName(string $operation, EReference $reference): string
+    {
+        return match ($operation) {
+            "get" => "get" . ucfirst($reference->getName()) . (self::isSingle($reference) ? "Ref" : "Refs"),
+            "set" => "set" . ucfirst($reference->getName()) . "Ref",
+            default => self::getMethodName($operation, $reference) . "Ref",
+        };
+    }
+    private static function isSingle(EReference $reference): bool
+    {
+        return $reference->getCardinality()->getKind() == CardinalityKind::Single;
+    }
 }

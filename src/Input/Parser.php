@@ -1319,14 +1319,15 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
                     break;
                 case Keywords::K_VOLATILE:
                 case Keywords::K_LAZY:
+                case Keywords::K_REMOTE:
                     $_resolutionKind = $this->parseReferenceResolutionKind();
                     $_eReference->setResolutionKind($_resolutionKind);
                     break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy'");
+                    $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy' | 'remote'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy'");
+            $stream->unexpectedToken($stream->current(), "'internal' | 'public' | 'protected' | 'private' | 'transient' | 'derived' | 'readonly' | 'writeonly' | 'volatile' | 'lazy' | 'remote'");
         }
 
         $this->endRule(Rules::REFERENCE_FLAGS, $_eReference, "EReference", false);
@@ -1336,7 +1337,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
      * @rule:
      * reference_resolution_kind ::=
      *     "volatile"
-     *     | "lazy" .
+     *     | "lazy"
+     *     | "remote" .
      */
     private function parseReferenceResolutionKind(): int
     {
@@ -1355,11 +1357,15 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
                     $stream->expect(Token::IDENT, Keywords::K_LAZY);
                     $_referenceResolutionKind = ReferenceResolution::Lazy;
                     break;
+                case Keywords::K_REMOTE:
+                    $stream->expect(Token::IDENT, Keywords::K_REMOTE);
+                    $_referenceResolutionKind = ReferenceResolution::Remote;
+                    break;
                 default:
-                    $stream->unexpectedToken($stream->current(), "'volatile' | 'lazy'");
+                    $stream->unexpectedToken($stream->current(), "'volatile' | 'lazy' | 'remote'");
             }
         } else {
-            $stream->unexpectedToken($stream->current(), "'volatile' | 'lazy'");
+            $stream->unexpectedToken($stream->current(), "'volatile' | 'lazy' | 'remote'");
         }
 
         $this->endRule(Rules::REFERENCE_RESOLUTION_KIND, null, "int", false);

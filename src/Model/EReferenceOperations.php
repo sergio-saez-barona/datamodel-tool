@@ -92,6 +92,7 @@ trait EReferenceOperations
         if ($this->getPermissionKind() == Permission::WriteOnly) $flags[] = "writeonly";
         if ($this->getResolutionKind() == ReferenceResolution::Volatile) $flags[] = "volatile";
         if ($this->getResolutionKind() == ReferenceResolution::Lazy) $flags[] = "lazy";
+        if ($this->getResolutionKind() == ReferenceResolution::Remote) $flags[] = "remote";
 
         if (!empty($flags)) {
             $text .= " is " . implode(" ", $flags);
@@ -215,6 +216,8 @@ trait EReferenceOperations
                 "Owner relationship '{$this->getName()} ->> {$this->getType()->getLocalName()}' requires a target reference");
         }
 
+        /* Check resolution kind */
+        $this->checkResolutionKind($container, $referenceType);
         /* Check map index */
         $cardinality = $this->getCardinality();
 
@@ -243,5 +246,32 @@ trait EReferenceOperations
 
     }
 
-}
 
+    /**
+     * A resolution kind (volatile, lazy, remote) is only valid for the references that are serialized by identifier
+     */
+    private function checkResolutionKind(EClassType $container, EClassType $referenceType): void
+    {
+        if ($this->getResolutionKind() == ReferenceResolution::Immediate) {
+            return;
+        }
+        $kind = ReferenceResolution::toString($this->getResolutionKind());
+        if ($this->getRelationKind() == ReferenceRelationship::Containment) {
+            CdmlParser::error($this, "Resolution kind '{$kind}' is not valid for a containment reference");
+        }
+        if (!empty($this->getTarget()) && $this->getRelationKind() == ReferenceRelationship::Normal) {
+            CdmlParser::error($this, "Resolution kind '{$kind}' is not valid for the inverse end of a bidirectional reference");
+        }
+        if ($this->isRefinement()) {
+            CdmlParser::error($this, "A refinement uses the resolution kind of the refined reference");
+        }
+        if (!$referenceType->isSerializable() && $referenceType->getFullName() != Std::EClass) {
+            CdmlParser::error($this, ($this->getResolutionKind() == ReferenceResolution::Remote)
+                ? "Remote reference '{$this->getName()}' needs a serializable class"
+                : "Reference '{$this->getName()}' with resolution kind '{$kind}' needs a serializable class");
+        }
+        if (!$container->isSerializable() && $container->getFullName() != Std::EClass) {
+            CdmlParser::error($this, "Reference '{$this->getName()}' with resolution kind '{$kind}' needs a serializable container class");
+        }
+    }
+}

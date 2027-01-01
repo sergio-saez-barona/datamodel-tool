@@ -17,6 +17,7 @@ use Ssaezba\DataModel\Facades\CodeView;
 use Ssaezba\DataModel\Model\CardinalityKind;
 use Ssaezba\DataModel\Model\EReference;
 use Ssaezba\DataModel\Model\ReferenceRelationship;
+use Ssaezba\DataModel\Model\ReferenceResolution;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpJSONReference extends EReference implements CodeEntityInterface
@@ -66,12 +67,56 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
         return !empty($this->getTarget()) && $this->getRelationKind() === ReferenceRelationship::Normal;
     }
 
+    /**
+     * A reference with a resolution kind (volatile, lazy, remote) is written and read as the identifier it keeps
+     * (an eId or a URI), without resolving it: the object does not have to be in the document
+     */
+    private function isDeferred(): bool
+    {
+        return $this->getResolutionKind() !== ReferenceResolution::Immediate;
+    }
+    private function generateDeferredWriterCode($writerMethod, string $refName, int $cardinalityKind): void
+    {
+        $getRefs = PhpHelper::getRefMethodName("get", $this);
+        $getter = PhpHelper::getMethodName("get", $this);
+        if ($cardinalityKind === CardinalityKind::Single) {
+            $writerMethod->addSentence("\$_ref = \$obj->{$getRefs}()");
+            $writerMethod->addSentence("ECoreJSONWriter::putDeferredReference(\$json, '{$refName}', \$_ref !== '' ? \$_ref : \$obj->{$getter}()?->getEId())");
+            return;
+        }
+        $put = ($cardinalityKind === CardinalityKind::Array) ? "putDeferredReferences" : "putDeferredReferenceMap";
+        $writerMethod->addSentence("\$_refs = \$obj->{$getRefs}()");
+        $writerMethod->addSentence("ECoreJSONWriter::{$put}(\$json, '{$refName}', \$_refs !== [] ? \$_refs : array_map(fn(\$_element) => \$_element->getEId(), \$obj->{$getter}()))");
+    }
+    private function generateDeferredReaderCode($readerMethod, string $refName, int $cardinalityKind): void
+    {
+        $value = "ECoreJSONReader::getReferenceValue(%s, '{$refName}')";
+        if ($cardinalityKind === CardinalityKind::Single) {
+            $ifCode = $readerMethod->addIf("array_key_exists('{$refName}', \$data) && \$data['{$refName}'] !== null");
+            $ifCode->addSentence("\$obj->" . PhpHelper::getRefMethodName("set", $this) . "(" . sprintf($value, "\$data['{$refName}']") . ")");
+        } else {
+            $ifCode = $readerMethod->addIf("array_key_exists('{$refName}', \$data)");
+            $add = PhpHelper::getRefMethodName("add", $this);
+            if ($cardinalityKind === CardinalityKind::Array) {
+                $forCode = $ifCode->addForEach("\$data['{$refName}']", "\$_val");
+                $forCode->addSentence("\$obj->{$add}(" . sprintf($value, "\$_val") . ")");
+            } else {
+                $forCode = $ifCode->addForEach("\$data['{$refName}']", "\$_key => \$_val");
+                $forCode->addSentence("\$obj->{$add}(" . sprintf($value, "\$_val") . ", \$_key)");
+            }
+        }
+        $readerMethod->addSentence("\$processedKeys[] = '{$refName}'");
+    }
     private function generateWriterCode(string $refName, string $containerName, string $getterName, int $cardinalityKind, int $relationKind): void
     {
         $writerMethod = CodeView::getPlace("writer-insert-{$containerName}", true);
         if ($writerMethod === null) return;
 
         $isContainment = ($relationKind === ReferenceRelationship::Containment);
+        if ($this->isDeferred()) {
+            $this->generateDeferredWriterCode($writerMethod, $refName, $cardinalityKind);
+            return;
+        }
 
         if ($cardinalityKind === CardinalityKind::Single) {
             if ($isContainment) {
@@ -107,8 +152,11 @@ class PhpJSONReference extends EReference implements CodeEntityInterface
         $readerMethod = CodeView::getPlace("reader-extract-{$containerName}", true);
         if ($readerMethod === null) return;
 
+        if ($this->isDeferred()) {
+            $this->generateDeferredReaderCode($readerMethod, $refName, $cardinalityKind);
+            return;
+        }
         $resolveMethod = CodeView::getPlace("reader-resolve-{$containerName}", true);
-
         $isContainment = ($relationKind === ReferenceRelationship::Containment);
         $addMethod = PhpHelper::getMethodName("add", $this);
 

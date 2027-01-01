@@ -45,8 +45,22 @@ To be done before redoing it:
     the same document. The serialized object must be self-contained; writing and reading fail
     with one error listing every missing referenced object. `check --json` writes an
     `ESpecificationSet` (the main specification and the ones it loads, recursively).
-[ ] References to objects outside the serialized data (resolved when another document adds
-    them, or on every access).
+[X] References to objects outside the serialized data (issue #13): the resolution kinds `lazy`, `volatile`
+    and `remote` (new) in PHP with JSON. Lazy: resolved when another document adds the target objects to the same
+    `EResource` (`JSONDeserializer::readInto()`); volatile: on every access; remote: by URI, with a `RemoteResolver`
+    registered in the `EResource` (`file://` in `datamodel-core`), cached, with `fetch()` and `refresh<Name>()`.
+    The self-contained check still fails for normal references.
+[ ] HTTP resolver for `remote` references and RDF/XML serialization (OSLC): `datamodel-rdf` library (phase 2).
+[ ] Resolution kinds in containment references (to split a model into files) and `remote volatile`: the format of a
+    contained child "by identifier" and the `eContainer` link at resolution are needed.
+[ ] C++ and Ada: the generators ignore the resolution kind of a reference.
+[ ] Primary key: an `EString` attribute that acts as the `eId` (`getEId()` returns it), so that a document can refer to
+    an object without knowing the generated eId (needed for OSLC). Criteria: (a) uniqueness: the effective eId is
+    qualified with `eType` + field, so two classes with the same name do not collide in `contents`; (b) single
+    assignment: it can be set only once, while it is empty; (c) it must have a value (non-empty string) before the
+    object is added to an `EResource` or to a containment (checked, or with an extra CDML flag, to be decided);
+    (d) the setter of the attribute updates the eId and `contents` is indexed with the final value; (e) the type must
+    be `EString`. Nothing reads `_eId` but `getEId()`, and the only search by identifier is `EResource::resolve()`.
 
 # Pending: generator bugs found while documenting the output (doc/OUTPUT.md)
 

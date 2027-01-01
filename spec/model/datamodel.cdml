@@ -586,6 +586,7 @@ package Ssaezba.DataModel.Model {
         "immediate",
         "volatile",
         "lazy",
+        "remote",
     }
 
     enum CardinalityKind {

@@ -146,7 +146,8 @@ reference_flags<&e_reference> ::=
 
 reference_resolution_kind<int|reference_resolution=immediate> ::=
     volatile= "volatile" |
-    lazy= "lazy" .
+    lazy= "lazy" |
+    remote= "remote" .
 
 refinement_spec<&e_reference> ::=
     refinement= is_refinement refined_reference= IDENT .

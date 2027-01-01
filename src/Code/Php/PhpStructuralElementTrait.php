@@ -123,11 +123,13 @@ trait PhpStructuralElementTrait
 
     /**
      * @param string $operation
+     * @param string|null $methodName name of the method, if it is not the one of the operation (deferred references)
+     * @param string $description comment of the method, if it is not the one of the operation
      * @return PhpMethod
      */
-    private function createAccessMethod(string $operation): PhpMethod
+    private function createAccessMethod(string $operation, ?string $methodName = null, string $description = ''): PhpMethod
     {
-        $methodName = PhpHelper::getMethodName($operation, $this);
+        $methodName ??= PhpHelper::getMethodName($operation, $this);
 
         // Derived members go to the trait, normal/alias/refined go to the class
         $isRef = ($this instanceof EReference);
@@ -155,6 +157,9 @@ trait PhpStructuralElementTrait
             "delete" => "Deletes a #{$typeName} from the {$collectionKind} in #{$memberName}",
             default => "",
         };
+        if ($description !== '') {
+            $doc = $description;
+        }
 
         if (!empty($doc)) {
             $comment = $containerCode->addCommentBlock($doc, true);

@@ -19,6 +19,7 @@ class Keywords
     const K_IMPLEMENTS = 'implements';
     const K_VOLATILE = 'volatile';
     const K_LAZY = 'lazy';
+    const K_REMOTE = 'remote';
     const K_INOUT = 'inout';
     const K_OUT = 'out';
     const K_INTERFACE = 'interface';

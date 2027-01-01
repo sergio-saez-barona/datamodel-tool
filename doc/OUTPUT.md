@@ -83,6 +83,17 @@ Access methods (attribute `name`, reference `products`):
 | list (`[]`)              | `getXs()`, `addToXs()`, `removeFromXs()`, `unsetXs()`                                 |
 | map (`{ key }`, `{}`)    | `getProducts()`, `findInProducts(key)`, `addToProducts(obj, key = '')`, `removeFromProducts(key)`, `deleteFromProducts(obj)`, `unsetProducts()` |
 
+References with a resolution kind (`is lazy`, `is volatile`, `is remote`) keep, besides the member, the identifiers
+(eId or URI) of their objects as strings, and the getter resolves them against the `EResource` of the object. They
+have these methods besides the ones of the table (`featured -> Product ?`, `items -> Product []`, `byName -> Product { name }`):
+| Cardinality | Extra methods |
+|-------------|---------------|
+| single      | `getFeaturedRef()`, `setFeaturedRef(string)` (the object is resolved when it is needed), and `refreshFeatured()` for `remote` |
+| list, map   | `getItemsRefs()`, `addToItemsRef(string)` (`addToByNameRef(string, key)` for maps), and `refreshItems()` for `remote` |
+`lazy` and `remote` resolve once (`remote` keeps the URIs, and `refresh<Name>()` loads the objects again, all or nothing);
+`volatile` resolves in every access. A reference that cannot be resolved throws
+`\Ssaezba\DataModelCore\ReferenceResolutionException` (the message has the identifier, or the URI and the reason for a
+remote resource). The setter of a `remote` reference only accepts objects that the `EResource` obtained from a URI.
 Containment references (`=>`) set the `eContainer` of the contained objects when both classes are serializable, and
 bidirectional relationships keep both ends updated. The access methods are `final` (option `--no-final-accessors` to
 allow subclasses to override them).
@@ -146,8 +157,15 @@ package with serializable classes, in the same directory as the model:
 
 The factory (`ShopFactory.php`) is part of the model. Reading a document gives back the objects written, with their
 references resolved. The serialized object must be self-contained: every object it references (except the
-`refines` references, which are not serialized) has to be written with it, or writing and reading fail with an
-error that lists the missing objects. To serialize several related objects, wrap them in a container class; for
+`refines` references, which are not serialized, and the references with a resolution kind) has to be written with it,
+or writing and reading fail with an error that lists the missing objects. The references with a resolution kind
+(`lazy`, `volatile`, `remote`) are written and read as the identifier they keep, without resolving it: the JSON format
+does not change, and the reader stores the string in the object (`setFeaturedRef()`, `addToItemsRef()`). To read a
+document whose lazy or volatile references point to objects of another document, read both into the same resource with
+`JSONDeserializer::getInstance()->readInto($json, $eResource, $strict)`. A remote reference needs a resolver in the
+resource, for instance `$eResource->addToRemoteResolvers(JSONFileResolver::create(), 'file')`; `datamodel-core` only
+implements `file://` (HTTP resolvers belong to other packages). With `--normalize-ids` these references are written with
+their real identifier, not `eN`, because their targets are outside the document. To serialize several related objects, wrap them in a container class; for
 instance, `check --json` writes an `ESpecificationSet` with the main specification and the ones it loads. The `eId` of an object
 depends on how many objects were created before it, so `check --json --normalize-ids` writes `e1`, `e2`... in the order
 of their first appearance: the same model always gives the same text (the `tokenFilename` fields still have the path

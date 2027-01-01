@@ -18,23 +18,27 @@ class ReferenceResolution
     const Immediate = 0;
     const Volatile = 1;
     const Lazy = 2;
+    const Remote = 3;
 
     private const convertStringToEnum = [
         "immediate" => self::Immediate,
         "volatile" => self::Volatile,
-        "lazy" => self::Lazy
+        "lazy" => self::Lazy,
+        "remote" => self::Remote
     ];
 
     private const convertEnumToString = [
         self::Immediate => "immediate",
         self::Volatile => "volatile",
-        self::Lazy => "lazy"
+        self::Lazy => "lazy",
+        self::Remote => "remote"
     ];
 
     private const convertEnumToIdent = [
         self::Immediate => "Immediate",
         self::Volatile => "Volatile",
-        self::Lazy => "Lazy"
+        self::Lazy => "Lazy",
+        self::Remote => "Remote"
     ];
 
 

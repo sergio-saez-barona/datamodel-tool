@@ -27,7 +27,7 @@ use Ssaezba\DataModel\Support\Std;
 class PhpReference extends EReference implements CodeEntityInterface
 {
     use PhpStructuralElementTrait;
-
+    use PhpDeferredReferenceTrait;
     public function __construct()
     {
         parent::__construct();
@@ -37,10 +37,15 @@ class PhpReference extends EReference implements CodeEntityInterface
     {
         if (!$this->isDerived() && !$this->isRefinement()) {
             $this->generateMember();
+            if ($this->isDeferred()) {
+                $this->generateDeferredMembers();
+            }
         }
-
         if ($this->getVisibility() != Visibility::Internal) {
             $this->generateAccessMethods();
+            if ($this->isDeferred()) {
+                $this->generateDeferredAccessMethods();
+            }
         }
     }
 
@@ -66,6 +71,13 @@ class PhpReference extends EReference implements CodeEntityInterface
             $methodCode->addSentence("\${$memberName} = null");
             $methodCode->addEmptyLine();
             $methodCode->addSentence("return \${$memberName}");
+        } elseif ($this->isDeferred()) {
+            // Resolves the identifiers of the objects
+            if ($this->isSingleCardinality()) {
+                $this->generateDeferredSingleGetter($methodCode);
+            } else {
+                $this->generateDeferredCollectionGetter($methodCode);
+            }
         } else {
             // Actual getter
             $methodCode->addSentence("return \$this->{$memberName}");
@@ -98,8 +110,10 @@ class PhpReference extends EReference implements CodeEntityInterface
             $methodCode->addSentence("\$this->{$memberName} = null");
         } else {
             // Actual code
+            if ($this->isDeferred()) {
+                $this->generateDeferredSetterPrefix($methodCode, $paramName);
+            }
             $methodCode->addSentence("\$this->{$memberName} = \$$paramName");
-
             switch ($this->getRelationKind()) {
                 case ReferenceRelationship::Containment:
                     if ($this->linksEContainer()) {
@@ -170,9 +184,11 @@ class PhpReference extends EReference implements CodeEntityInterface
 
             $defaultValue = $referenceType->getDefaultValue($referenceCardinality);
             $methodCode->addSentence("\$this->{$memberName} = $defaultValue");
+            if ($this->isDeferred()) {
+                $this->generateDeferredUnset($methodCode);
+            }
         }
     }
-
     private function generateFindCode(): void
     {
         $operation = "find";
@@ -206,12 +222,15 @@ class PhpReference extends EReference implements CodeEntityInterface
             $methodCode->addSentence("return \${$memberName}");
         } else {
             // Actual code
+            if ($this->isDeferred()) {
+                $this->generateDeferredFind($methodCode, $paramName);
+                return;
+            }
             $ifCode = $methodCode->addIf("array_key_exists(\$$paramName, \$this->{$memberName})");
             $ifCode->addSentence("return \$this->{$memberName}[\$$paramName]");
             $ifCode->at("else")->addSentence("return null");
         }
     }
-
     private function generateAddCode(): void
     {
         $operation = "add";
@@ -257,12 +276,21 @@ class PhpReference extends EReference implements CodeEntityInterface
             $methodCode->addEmptyLine();
         } else {
             // Actual code
+            if ($this->isDeferred()) {
+                $this->generateDeferredCollectionPrefix($methodCode);
+            }
             if ($referenceCardinality instanceof MapCardinality) {
                 if (!empty($referenceCardinality->getUsedIndex())) {
                     $indexKey = $this->getIndexKeyExpression("\$$paramName");
                     $methodCode->addSentence("\${$keyName} = (\$$keyName === '') ? {$indexKey} : \$$keyName");
                 }
-                $methodCode->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
+                if ($this->isDeferred()) {
+                    $this->generateDeferredAdd($methodCode, $paramName, $keyName);
+                } else {
+                    $methodCode->addSentence("\$this->{$memberName}[\$$keyName] = \$$paramName");
+                }
+            } elseif ($this->isDeferred()) {
+                $this->generateDeferredAdd($methodCode, $paramName, null);
             } else {
                 $methodCode->addSentence("\$this->{$memberName}[] = \$$paramName");
             }
@@ -301,6 +329,8 @@ class PhpReference extends EReference implements CodeEntityInterface
                 $methodCode->addSentence("\$this->{$memberMethod}(\$_key)");
             } elseif ($this->isDerived()) {
                 $methodCode->addCommentLine("// TODO");
+            } elseif ($this->isDeferred()) {
+                $this->generateDeferredRemoveByKey($methodCode);
             } else {
                 $ifCode = $methodCode->addIf("array_key_exists(\$_key, \$this->{$memberName})");
                 // Unlink target before removing
@@ -318,6 +348,8 @@ class PhpReference extends EReference implements CodeEntityInterface
                 $methodCode->addSentence("\$this->{$memberMethod}(\${$paramName})");
             } elseif ($this->isDerived()) {
                 $methodCode->addCommentLine("// TODO");
+            } elseif ($this->isDeferred()) {
+                $this->generateDeferredRemoveByElement($methodCode, $paramName);
             } else {
                 $methodCode->addSentence("\$_key = array_search(\${$paramName}, \$this->{$memberName})");
                 $ifCode = $methodCode->addIf("\$_key !== false");
@@ -351,8 +383,12 @@ class PhpReference extends EReference implements CodeEntityInterface
     /**
      * Adds target unlink code for containment/owner relationships
      */
-    private function addTargetUnlinkCode($code, string $elementExpr): void
+    private function addTargetUnlinkCode($code, string $elementExpr, bool $guard = false): void
     {
+        if ($guard && $this->getRelationKind() == ReferenceRelationship::Owner && !empty($this->getTarget())) {
+            // The element may not be in the member (volatile references)
+            $code = $code->addIf("isset({$elementExpr})");
+        }
         $referenceType = $this->getType()->getClassifier();
 
         switch ($this->getRelationKind()) {

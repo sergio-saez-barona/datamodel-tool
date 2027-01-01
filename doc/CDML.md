@@ -509,7 +509,7 @@ package Attributes {
 reference ::= IDENT relation [ IDENT ':' ] type [ cardinality ]
               ( '<-' ClassName | [ "refines" IDENT ] [ "is" flags_or_resolution ] ) { annotation }* .
 relation ::= '->' | '=>' | '->>' .
-flags_or_resolution ::= visibility [ structural_options ] | structural_options | "volatile" | "lazy" .
+flags_or_resolution ::= visibility [ structural_options ] | structural_options | "volatile" | "lazy" | "remote" .
 ```
 
 A reference is a link to objects of a class type. The relation symbol sets its kind:
@@ -529,9 +529,33 @@ Optional parts, in this order:
 * `refines name`: the reference refines the reference `name`, which must exist in the class (declared or
   inherited). The type of the refining reference must be the type of the refined one or a subclass of it.
 * `is ...` flags: the same as for attributes (visibility, `transient`, `derived`, `readonly`/`writeonly`),
-  or one resolution kind: `volatile` or `lazy`. The resolution kind cannot be combined with other flags
-  (the grammar offers it as an alternative). The parser does not define its effect; it is passed to the
-  code generators.
+  or one resolution kind: `volatile`, `lazy` or `remote` (see [Resolution kinds](#resolution-kinds)). The resolution
+  kind cannot be combined with other flags (the grammar offers it as an alternative). `lazy`, `volatile` and `remote`
+  are not reserved words: they can still name attributes and references.
+### Resolution kinds
+A normal reference is *immediate*: when a document is read, the reference is resolved at once against the objects of
+the same document, and the serialized object must be self-contained (see [OUTPUT.md](OUTPUT.md#json-serialization)).
+A resolution kind defers the resolution until the reference is used:
+| Kind       | The reference is resolved                                                                                    |
+|------------|--------------------------------------------------------------------------------------------------------------|
+| `lazy`     | On its first access, against the `EResource` of the object, and the result is kept. It stays pending until another document adds the target objects to the same `EResource` (`JSONDeserializer::readInto()`). Use it to send a model in several parts. |
+| `volatile` | On every access, against the `EResource`, without keeping the result. Use it for simulations, where the objects are replaced. |
+| `remote`   | The identifier is a URI. The `EResource` obtains the resource with a `RemoteResolver` registered for the scheme of the URI, on the first access or before with `fetch(uri)`, keeps it in a cache by URI and loads it again with `refresh<Name>()` (or `refreshRemote(uri)` of the `EResource`). Use it to point to resources that another service publishes. |
+A reference with a resolution kind is serialized as an identifier (an eId, or a URI for `remote`; a list or a map of
+them for collections), like any other reference, but it is exempt from the self-contained rule: the reader keeps the
+string and the writer writes it without resolving anything. Normal references keep failing when the object they
+reference is not in the document. The generated code is described in [OUTPUT.md](OUTPUT.md#php). Only PHP
+implements them; C++ and Ada ignore the resolution kind.
+The semantic check rejects the resolution kind of:
+* a containment reference (`=>`): `Resolution kind 'lazy' is not valid for a containment reference`;
+* the inverse end of a bidirectional relationship (a normal `->` reference with a `target :`): the inverse end is not
+  serialized, and it is filled when the owner end is resolved;
+* a refinement (`refines`), which uses the kind of the refined reference;
+* a reference whose class, or the class that declares it, is not serializable (`Remote reference 'r' needs a
+  serializable class`).
+The owner end of a bidirectional relationship (`->>`) can have a resolution kind. When it is resolved, it links the
+inverse end as its setter does, so the inverse end stays empty until the first access to the owner (for `volatile`, it is
+linked again in every access).
 
 ### Bidirectional relationships
 
@@ -892,5 +916,5 @@ that are defined in the sources are:
 | Classes         | A transient class that extends `EClass` or a serializable class.                           |
 | Operations      | Same name as an accessor of an attribute or reference of the type or inherited (in PHP, C++ or Ada). |
 | Attributes      | Same name as a reference of the class, or as an inherited attribute or reference; derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |
-| References      | Overwriting an inherited member; refinement of a missing reference or with a non-derived type; derived or containment reference that refines; incoherent bidirectional relationship; owner reference (`->>`) without a target. |
+| References      | Overwriting an inherited member; refinement of a missing reference or with a non-derived type; derived or containment reference that refines; incoherent bidirectional relationship; owner reference (`->>`) without a target; resolution kind in a containment reference, in the inverse end of a bidirectional reference or in a refinement; resolution kind in a reference to (or in) a class that is not serializable. |
 | Initializations | Unknown attribute or reference; duplicated default value; list expected / single value expected; literal of the wrong kind; enumeration literal not found; abstract class used as value. |
