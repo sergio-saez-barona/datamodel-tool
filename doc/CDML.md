@@ -24,15 +24,16 @@ whose meaning is not defined by the parser or the checks, the text says so.
 6. [Basic types](#basic-types)
 7. [Enumerations](#enumerations)
 8. [Records](#records)
-9. [Classes](#classes)
-10. [Attributes](#attributes)
-11. [References](#references)
-12. [Operations](#operations)
-13. [Interfaces](#interfaces)
-14. [Initializations and values](#initializations-and-values)
-15. [Annotations](#annotations)
-16. [Transient elements](#transient-elements)
-17. [Summary of semantic errors](#summary-of-semantic-errors)
+9. [Reserved words of the target languages](#reserved-words-of-the-target-languages)
+10. [Classes](#classes)
+11. [Attributes](#attributes)
+12. [References](#references)
+13. [Operations](#operations)
+14. [Interfaces](#interfaces)
+15. [Initializations and values](#initializations-and-values)
+16. [Annotations](#annotations)
+17. [Transient elements](#transient-elements)
+18. [Summary of semantic errors](#summary-of-semantic-errors)
 
 ## Lexical elements
 
@@ -296,6 +297,48 @@ package Geometry {
     }
 }
 ```
+
+## Reserved words of the target languages
+
+A name of the model that is a reserved word of the language of the generated code gives invalid code, so the
+generators reject it with an error that names the element, the word and the languages (`Class 'Extends' cannot be
+generated in PHP: 'Extends' is a reserved word. Rename it`). The CDML language itself has no such restriction, so the
+check depends on the language:
+
+* `cdt-datamodel-tool php`, `c++` and `ada` check the names for their own language before generating. A model that is
+  only generated in PHP can have a class called `Task`, which Ada does not accept.
+* `cdt-datamodel-tool check` does not check them unless you ask for it: `check --lang php`, `--lang php,ada` or
+  `--lang all`.
+
+| Element | PHP | C++ | Ada |
+|---------|-----|-----|-----|
+| class, interface, record, enumeration | reserved word, in any case | keyword, in lower case (`Class` is valid, `class` is not) | reserved word, in any case |
+| operation and its parameters | valid | keyword | reserved word |
+| each name of the path of a package | valid (`namespace Demo\Use`) | keyword | reserved word |
+| enumeration literal | only `class` (`Status::Class` is not a valid class constant) | valid | reserved word |
+| attribute and reference | valid | valid | valid |
+
+The attributes and references are written as members, accessors and parameters with a prefix or a suffix (`_class`,
+`getClass`, `Class_Value`), which are always valid. PHP and Ada do not distinguish upper and lower case (`Extends`,
+`USE` and `use` are the same word) and C++ does.
+
+**PHP** (`enum`, the predefined classes such as `Exception` or `DateTime`, and the contextual keywords are valid):
+`abstract`, `and`, `array`, `as`, `break`, `callable`, `case`, `catch`, `class`, `clone`, `const`, `continue`, `declare`, `default`, `die`, `do`, `echo`, `else`, `elseif`, `empty`, `enddeclare`, `endfor`, `endforeach`, `endif`, `endswitch`, `endwhile`, `eval`, `exit`, `extends`, `final`, `finally`, `fn`, `for`, `foreach`, `function`, `global`, `goto`, `if`, `implements`, `include`, `include_once`, `instanceof`, `insteadof`, `interface`, `isset`, `list`, `match`, `namespace`, `new`, `or`, `print`, `private`, `protected`, `public`, `readonly`, `require`, `require_once`, `return`, `static`, `switch`, `throw`, `trait`, `try`, `unset`, `use`, `var`, `while`, `xor`, `yield`, `__halt_compiler`, `self`, `parent`, `int`, `float`, `bool`, `string`, `iterable`, `object`, `mixed`, `void`, `null`, `true`, `false`, `never`.
+
+**C++** (the keywords of [cppreference.com](https://cppreference.com/cpp/keyword), with the alternative tokens such as
+`and` and `not`; the identifiers with a special meaning, such as `final`, `override`, `import` and `module`, are valid):
+`alignas`, `alignof`, `and`, `and_eq`, `asm`, `atomic_cancel`, `atomic_commit`, `atomic_noexcept`, `auto`, `bitand`, `bitor`, `bool`, `break`, `case`, `catch`, `char`, `char8_t`, `char16_t`, `char32_t`, `class`, `compl`, `concept`, `const`, `consteval`, `constexpr`, `constinit`, `const_cast`, `continue`, `contract_assert`, `co_await`, `co_return`, `co_yield`, `decltype`, `default`, `delete`, `do`, `double`, `dynamic_cast`, `else`, `enum`, `explicit`, `export`, `extern`, `false`, `float`, `for`, `friend`, `goto`, `if`, `inline`, `int`, `long`, `mutable`, `namespace`, `new`, `noexcept`, `not`, `not_eq`, `nullptr`, `operator`, `or`, `or_eq`, `private`, `protected`, `public`, `register`, `reinterpret_cast`, `requires`, `return`, `short`, `signed`, `sizeof`, `static`, `static_assert`, `static_cast`, `struct`, `switch`, `synchronized`, `template`, `this`, `thread_local`, `throw`, `true`, `try`, `typedef`, `typeid`, `typename`, `union`, `unsigned`, `using`, `virtual`, `void`, `volatile`, `wchar_t`, `while`, `xor`, `xor_eq`.
+
+**Ada** (the reserved words of the [Ada 2022 Reference Manual, 2.9](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-2-9.html)):
+`abort`, `abs`, `abstract`, `accept`, `access`, `aliased`, `all`, `and`, `array`, `at`, `begin`, `body`, `case`, `constant`, `declare`, `delay`, `delta`, `digits`, `do`, `else`, `elsif`, `end`, `entry`, `exception`, `exit`, `for`, `function`, `generic`, `goto`, `if`, `in`, `interface`, `is`, `limited`, `loop`, `mod`, `new`, `not`, `null`, `of`, `or`, `others`, `out`, `overriding`, `package`, `parallel`, `pragma`, `private`, `procedure`, `protected`, `raise`, `range`, `record`, `rem`, `renames`, `requeue`, `return`, `reverse`, `select`, `separate`, `some`, `subtype`, `synchronized`, `tagged`, `task`, `terminate`, `then`, `type`, `until`, `use`, `when`, `while`, `with`, `xor`.
+
+The lists are in `src/Code/ReservedWords.php`. The PHP one is compared, in `tests/Code/ReservedWordsTest.php`, with the
+PHP that runs the tests (generating a class for each word and running `php -l`), the C++ one with g++ if it is
+installed, and the Ada one with GNAT if `GNAT_SETENV` points to the file that sets up its environment
+(`GNAT_SETENV=~/setenv-gnat-alire-2.1.rc vendor/bin/phpunit`). A few C++ keywords of the technical specifications and
+of C++26 (`atomic_cancel`, `atomic_commit`, `atomic_noexcept`, `contract_assert`, `synchronized`) and the Ada
+`parallel` are in the lists but are not reserved by g++ and GNAT. Identifiers with a double underscore, or with an
+underscore followed by an upper case letter, are reserved for the implementation in C++ and are not checked.
 
 ## Classes
 
@@ -845,7 +888,7 @@ that are defined in the sources are:
 | Area            | Error                                                                                      |
 |-----------------|--------------------------------------------------------------------------------------------|
 | Imports         | File included twice or recursively; package name or class name clashing with an import.   |
-| Types           | Type not found in a package; package alias not imported; classifier of an unexpected kind (class expected for `extends` and references, interface for `implements`, record/enum/basic type for attributes). |
+| Types           | Name that is a reserved word of the language being generated, with `--lang` in `check` (see [Reserved words of the target languages](#reserved-words-of-the-target-languages)); type not found in a package; package alias not imported; classifier of an unexpected kind (class expected for `extends` and references, interface for `implements`, record/enum/basic type for attributes). |
 | Classes         | A transient class that extends `EClass` or a serializable class.                           |
 | Operations      | Same name as an accessor of an attribute or reference of the type or inherited (in PHP, C++ or Ada). |
 | Attributes      | Same name as a reference of the class, or as an inherited attribute or reference; derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |

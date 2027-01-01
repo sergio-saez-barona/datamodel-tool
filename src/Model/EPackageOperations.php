@@ -10,6 +10,8 @@
 namespace Ssaezba\DataModel\Model;
 
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Code\ReservedWords;
+use Ssaezba\DataModel\Input\CdmlParser;
 
 trait EPackageOperations
 {
@@ -45,7 +47,16 @@ trait EPackageOperations
         Log::info("Checking package '{$this->getFullName()}'... ");
         Log::incTab();
 
+        // Each name of the path of the package is a namespace, or an Ada package
+        if (!is_null($message = ReservedWords::checkPackage([...$this->getParents(), $this->getName()]))) {
+            CdmlParser::error($this, $message);
+        }
+
         foreach ($this->getTypes() as $type) {
+            // A name that is a reserved word of the language of the generated code would generate invalid code
+            if (!is_null($found = ReservedWords::check($type))) {
+                CdmlParser::error($found[0], $found[1]);
+            }
             $type->semanticCheck();
         }
 

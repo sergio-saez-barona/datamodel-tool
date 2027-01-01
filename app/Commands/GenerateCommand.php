@@ -17,6 +17,7 @@ use Ssaezba\AppSupport\Console\OutputDirectory;
 use Ssaezba\PhpFastCode\Core\CodeHeader;
 use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\DataModel\Facades\Model;
+use Ssaezba\DataModel\Code\ReservedWords;
 use Ssaezba\DataModel\Model\ESpecification;
 use Ssaezba\AppSupport\Support\Facades\Cache;
 use Ssaezba\AppSupport\Support\Facades\Config;
@@ -90,6 +91,8 @@ class GenerateCommand extends BaseCommand
 
         $lang = $this->getLang();
         Log::info("Selected language: {$lang}");
+        // The names that are reserved words of the language cannot be generated
+        ReservedWords::setActive([$lang]);
 
         $serializeFormat = $this->config->get("serialize", "");
         $this->setCodeHeader();

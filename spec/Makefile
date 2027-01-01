@@ -44,7 +44,8 @@ check:
 	${GRAMMAR_GEN} check ${GRAMMAR}
 	${CDMT} check ${MODEL}
 
-# The model in C++ and Ada, in auto/ (to test those generators; not merged anywhere)
+# The model in C++ and Ada, in auto/ (to test those generators; not merged anywhere).
+# model-ada stops with a reserved word error while the model has the literal 'record' (issue #22).
 model-cpp:
 	${CDMT} c++ -o auto ${MODEL}
 

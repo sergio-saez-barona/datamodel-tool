@@ -14,6 +14,7 @@ use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\AppSupport\Support\Facades\Cache;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Code\ReservedWords;
 use Ssaezba\DataModel\Model\ESpecificationSet;
 use Ssaezba\DataModelCore\JSONSerializer;
 
@@ -42,6 +43,7 @@ class CheckCommand extends BaseCommand
         $debugOpt->setDescription("Activates debug info about the parsed tokens");
         $this->getOptionList()->addOption($debugOpt);
 
+        $this->loadOptions(Config::get("console.check.defs"));
         $this->loadFlags(Config::get("console.check.flags"));
     }
 
@@ -51,6 +53,14 @@ class CheckCommand extends BaseCommand
     public function execute(): void
     {
         parent::execute();
+
+        if (!empty($languages = (string)$this->config->get("lang", ""))) {
+            try {
+                ReservedWords::setActive(array_map('trim', explode(',', $languages)));
+            } catch (\InvalidArgumentException $e) {
+                Log::critical($e->getMessage());
+            }
+        }
 
         if ($this->config->get("json", false)) {
             // Loading the JSON writers and factories registers them

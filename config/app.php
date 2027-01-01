@@ -17,10 +17,10 @@ return [
         'name' => 'DataModel Tool',
 
         // Version
-        'version' => '0.4.5',
+        'version' => '0.4.6',
 
         // Date
-        'date' => '2026-12-31',
+        'date' => '2027-01-01',
 
         // Short description
         'brief' => 'A tool for generating OO data models in multiple programming languages from CDML description files',

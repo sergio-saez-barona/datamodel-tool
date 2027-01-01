@@ -18,6 +18,7 @@ More information can be found in:
 
 ``` shell
 cdt-datamodel-tool check model.cdml                 # parse and check the model
+cdt-datamodel-tool check --lang all model.cdml      # also reject the names that are reserved words of PHP, C++ or Ada
 cdt-datamodel-tool php -o out model.cdml            # PHP classes in out/php/<package path>/
 cdt-datamodel-tool php -s json -o out model.cdml    # PHP JSON writer/reader and factory of the package
 cdt-datamodel-tool c++ -o out model.cdml            # C++ code

@@ -10,6 +10,9 @@ return [
     'defs' => [
     ],
     "check" => [
+        "defs" => [
+            "lang" => [null, "Reject the names that are reserved words of these languages: php, c++, ada (comma separated) or all. The commands php, c++ and ada always check their own language"],
+        ],
         "flags" => [
             "json" => [false, "Save the parsed CDML files in JSON format"],
             "normalize-ids" => [false, "With --json, write the eIds as e1, e2... so the same model always gives the same text"],
