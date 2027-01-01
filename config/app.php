@@ -17,7 +17,7 @@ return [
         'name' => 'DataModel Tool',
 
         // Version
-        'version' => '0.4.6',
+        'version' => '0.4.7',
 
         // Date
         'date' => '2027-01-01',

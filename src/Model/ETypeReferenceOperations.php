@@ -38,8 +38,8 @@ trait ETypeReferenceOperations
     public function checkClassifierKind(int $kind): void
     {
         if ($this->getClassifier()->getKind() != $kind) {
-            $actualKindName = ClassifierKind::convertClassifierKindToString[$this->getClassifier()->getKind()];
-            $expectedKindName = ClassifierKind::convertClassifierKindToString[$kind];
+            $actualKindName = ClassifierKind::toString($this->getClassifier()->getKind());
+            $expectedKindName = ClassifierKind::toString($kind);
             CdmlParser::error($this,
                 "Unexpected type '{$this->getLocalName()}' ($actualKindName). Type of '$expectedKindName' kind is required");
         }
