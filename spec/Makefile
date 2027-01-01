@@ -20,7 +20,7 @@ PARSER_NS = 'Ssaezba\DataModel\Input'
 MODEL_NS = 'Ssaezba\DataModel\Model'
 GRAMMAR_GEN_OPTS = -k 10 --ns ${PARSER_NS} --model ${MODEL_NS} --parser-code --scanner-code --model-factory
 
-.PHONY: all model parser check model-cpp model-ada grammar-doc clean
+.PHONY: all model parser check model-cpp grammar-doc clean
 
 all: model parser
 
@@ -44,13 +44,10 @@ check:
 	${GRAMMAR_GEN} check ${GRAMMAR}
 	${CDMT} check ${MODEL}
 
-# The model in C++ and Ada, in auto/ (to test those generators; not merged anywhere).
-# model-ada stops with a reserved word error while the model has the literal 'record' (issue #22).
+# The model in C++, in auto/ (to test that generator; not merged anywhere).
+# There is no model-ada: the Ada generator rejects the literal 'record' of the model, a reserved word of Ada (issue #22).
 model-cpp:
 	${CDMT} c++ -o auto ${MODEL}
-
-model-ada:
-	${CDMT} ada -o auto ${MODEL}
 
 # Documentation of the grammar (railroad diagrams) in auto/doc
 grammar-doc:

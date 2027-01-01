@@ -9,7 +9,7 @@ This is a code generation tool that takes data model definitions written in a cu
 - **Grammar**: `spec/grammar/cdml.ebnf` - EBNF grammar with extensions in `<>` for parser actions
 - **Parser**: `src/Input/` - Scanner, Parser, CdmlParser that populate the model
 - **Model definition**: `spec/model/datamodel.cdml` (the old IDML syntax is no longer supported)
-- **Regeneration**: `composer generate` (runs `spec/Makefile`: targets `parser`, `model`, `check`, `model-cpp`, `model-ada`, `grammar-doc`)
+- **Regeneration**: `composer generate` (runs `spec/Makefile`: targets `parser`, `model`, `check`, `model-cpp`, `grammar-doc`)
 - **Core types**: `core-types.cdml` (published in `cdml/` by `ssaezba/datamodel-core`) - Basic type definitions with native representations per language
 
 ### Model (`src/Model/`)
