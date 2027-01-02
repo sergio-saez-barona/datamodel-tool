@@ -38,6 +38,7 @@ package Demo.Shop {
 * [Ada](#ada)
 * [JSON serialization](#json-serialization)
 * [RDF serialization](#rdf-serialization)
+* [HTML pages](#html-pages)
 * [Merging regenerated code](#merging-regenerated-code)
 * [Dependencies between types (C++ and Ada)](#dependencies-between-types-c-and-ada)
 * [Known issues](#known-issues)
@@ -233,6 +234,32 @@ $shop = RDFDeserializer::getInstance()->read($xml, strict: true);
 model of the library (`tests/Fixtures/shop.cdml`, with containment, cross references, a record, an enumeration, a remote
 reference, a key and a property of another vocabulary) is generated with its `make fixtures`.
 
+## HTML pages
+`cdt-datamodel-tool html -o out model.cdml` writes each CDML file as an HTML page that shows **the source as it is**:
+the same text and layout, with the comments, and only the colours and the links added. It is a documentation of the
+model, not a generated model: nothing is rebuilt from the parsed model, so the page keeps what the model loses.
+
+* `out/model.cdml.html` for each file, `out/cdml.css` (the colours, to edit) and `out/index.html` with the list of files
+  and the types each one declares.
+* Each declaration of a class, interface, record, enumeration or type is an anchor (`#Shop`). Each use of a type is a link
+  to its declaration: in the same page, in the page of an imported file (`Base::Item`) or in the implicit import
+  (`EString`, of `core-types.cdml`).
+* The files that the given ones import get a page too, so the links work. They are found as `import` does, in the
+  include path (`-I`, and the `cdml/` directory of the installed packages), and next to the file that imports them.
+* Keywords, strings, numbers, comments and documentation comments (`/** */`) have their own CSS class
+  (`cdml-keyword`, `cdml-string`, `cdml-number`, `cdml-comment`, `cdml-doc`...).
+
+Options of `html`:
+
+* `-n`, `--line-numbers`: shows the number of each line in a column beside the text. The numbers are another element
+  (`pre.cdml-numbers`), so selecting or copying the code does not include them.
+* `-s`, `--stylesheet <file>`: uses that CSS file instead of the default one. It is copied as `out/cdml.css`, so it
+  replaces the whole default style sheet: start from the classes listed above and from `pre.cdml`, `pre.cdml-numbers`
+  and `.cdml-source` (the box with the numbers and the text), which the default style sheet lays out.
+
+The file is scanned, not parsed: it does not need to be a valid model, and the command does not report errors of the
+model (use `check` for that). A name that is not declared in the file or in its imports is not a link, and neither is
+a name followed by `:`, `->`, `=>`, `as` or `(`, which is the name of a member.
 ## Merging regenerated code
 The merge tools copy freshly generated code into a directory that also has hand-written code. They write nothing
 until every file has been processed, print one line per change and a summary (`95 keep`), and accept `--dry-run`:
