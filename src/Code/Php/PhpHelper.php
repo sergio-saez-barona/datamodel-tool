@@ -86,6 +86,10 @@ class PhpHelper
      * PHP namespace of the runtime library (ssaezba/datamodel-core) implementing the root types
      */
     public const CoreNamespace = "Ssaezba\\DataModelCore";
+    /**
+     * PHP namespace of the runtime library of the RDF serialization (ssaezba/datamodel-rdf)
+     */
+    public const RdfNamespace = "Ssaezba\\DataModelRdf";
 
     private static bool $finalAccessors = true;
 

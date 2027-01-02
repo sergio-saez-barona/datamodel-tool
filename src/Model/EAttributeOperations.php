@@ -9,6 +9,7 @@
 
 namespace Ssaezba\DataModel\Model;
 
+use Ssaezba\DataModel\Code\RdfNames;
 use Ssaezba\DataModel\Input\CdmlParser;
 use Ssaezba\DataModel\Support\Std;
 use Ssaezba\AppSupport\Support\Facades\Log;
@@ -176,5 +177,11 @@ trait EAttributeOperations
         }
     }
 
+    // isKey () : EBoolean
+    public function isKey(): bool
+    {
+        // The only place that reads the annotation: a key that is a keyword of the grammar changes only this method
+        return $this->findAnnotationValue(RdfNames::CdmlAlias, 'key') === 'true';
+    }
 }
 

@@ -50,11 +50,25 @@ To be done before redoing it:
     `EResource` (`JSONDeserializer::readInto()`); volatile: on every access; remote: by URI, with a `RemoteResolver`
     registered in the `EResource` (`file://` in `datamodel-core`), cached, with `fetch()` and `refresh<Name>()`.
     The self-contained check still fails for normal references.
-[ ] HTTP resolver for `remote` references and RDF/XML serialization (OSLC): `datamodel-rdf` library (phase 2).
+[X] HTTP resolver for `remote` references and RDF serialization (phase 2, PHP): `ssaezba/datamodel-rdf` library (RDF/XML,
+    Turtle, JSON-LD with `ml/json-ld`; `HTTPResolver` over the client of EasyRdf) and `cdt-datamodel-tool php -s rdf`.
+    Vocabularies with `extension` and `with rdf::vocabulary = alias`; `rdf::type`, `rdf::property` and `rdf::path`; every
+    object has a URI (fragment for the contained ones), the records are blank nodes; `cdml::key` for the URIs.
+[ ] RDF: enumerations as URIs of a value (`shop:Toys`) instead of literals; OSLC Resource Shapes; HTTP services (service
+    providers, catalogs, queries); maps of values and of deferred references (the keys need an intermediate node);
+    `xml:base` in the written documents (EasyRdf does not write it); cache of the documents of `HTTPResolver` (two
+    fragments of a document download it twice); references that point outside the document (today only `remote`);
+    C++ and Ada; a tool that suggests mappings to standard vocabularies.
+[ ] Primary key as a keyword of the grammar (`name : EString is key;`), instead of the annotation `with cdml::key = true`. It
+    is more powerful in the long term: the grammar excludes by itself the flags that make no sense in a key (`transient`,
+    `derived` and `alias`, and maybe `readonly` and `writeonly`), and it changes the generated code (the URIs of the RDF
+    serialization), so it should be a construct of the language. Everything reads the key with `EAttribute::isKey()` and
+    `EClassType::findKeyAttribute()`: the change is the grammar and `isKey()`, and the checks of the key in `RdfNames::check()`
+    that the grammar already imposes are removed.
 [ ] Resolution kinds in containment references (to split a model into files) and `remote volatile`: the format of a
     contained child "by identifier" and the `eContainer` link at resolution are needed.
 [ ] C++ and Ada: the generators ignore the resolution kind of a reference.
-[ ] Primary key: an `EString` attribute that acts as the `eId` (`getEId()` returns it), so that a document can refer to
+[ ] Primary key as the `eId` (phase 2 has the annotation `cdml::key`, used for the URIs of RDF only): an `EString` attribute that acts as the `eId` (`getEId()` returns it), so that a document can refer to
     an object without knowing the generated eId (needed for OSLC). Criteria: (a) uniqueness: the effective eId is
     qualified with `eType` + field, so two classes with the same name do not collide in `contents`; (b) single
     assignment: it can be set only once, while it is empty; (c) it must have a value (non-empty string) before the

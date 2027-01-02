@@ -248,7 +248,7 @@ class ModelJSONReader extends JSONReader
      */
     public static function extractEPackageFields(EPackage $obj, array $data, JSONDeserializer $deserializer, array& $processedKeys, bool $strict): void
     {
-        self::extractENamedElementFields($obj, $data, $deserializer, $processedKeys, $strict);
+        self::extractEModelElementFields($obj, $data, $deserializer, $processedKeys, $strict);
 
         // Fields of EPackage
         if (array_key_exists('parents', $data)) {
@@ -1189,7 +1189,7 @@ class ModelJSONReader extends JSONReader
      */
     public static function resolveEPackageReferences(EPackage $obj, EResource $eResource, JSONDeserializer $deserializer): void
     {
-        self::resolveENamedElementReferences($obj, $eResource, $deserializer);
+        self::resolveEModelElementReferences($obj, $eResource, $deserializer);
 
         // References of EPackage
     }

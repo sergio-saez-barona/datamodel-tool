@@ -166,7 +166,7 @@ class ModelJSONWriter extends JSONWriter
      */
     public static function insertEPackageFields(EPackage $obj, array& $json, JSONSerializer $serializer): void
     {
-        self::insertENamedElementFields($obj, $json, $serializer);
+        self::insertEModelElementFields($obj, $json, $serializer);
 
         // Fields of EPackage
         $_arr = [];

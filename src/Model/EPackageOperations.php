@@ -10,6 +10,7 @@
 namespace Ssaezba\DataModel\Model;
 
 use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\DataModel\Code\RdfNames;
 use Ssaezba\DataModel\Code\ReservedWords;
 use Ssaezba\DataModel\Input\CdmlParser;
 
@@ -52,6 +53,8 @@ trait EPackageOperations
             CdmlParser::error($this, $message);
         }
 
+        // The annotations of the RDF serialization (a package that does not use them is not checked)
+        RdfNames::check($this);
         foreach ($this->getTypes() as $type) {
             // A name that is a reserved word of the language of the generated code would generate invalid code
             if (!is_null($found = ReservedWords::check($type))) {

@@ -31,7 +31,7 @@ whose meaning is not defined by the parser or the checks, the text says so.
 13. [Operations](#operations)
 14. [Interfaces](#interfaces)
 15. [Initializations and values](#initializations-and-values)
-16. [Annotations](#annotations)
+16. [Annotations](#annotations) (and [RDF annotations](#rdf-annotations))
 17. [Transient elements](#transient-elements)
 18. [Summary of semantic errors](#summary-of-semantic-errors)
 
@@ -118,15 +118,18 @@ extension "<url>" as <Name>;
 ```
 
 Declares an annotation namespace `Name` (identified by `url`) that can be used in
-[annotations](#annotations). `config/cdml.php` declares two extensions that are available in every file:
-`eData` (`http://iti.es/ecore/ExtendedMetaData`) and `eCode` (`http://iti.es/ecore/GenModel`).
+[annotations](#annotations). `config/cdml.php` declares four extensions that are available in every file:
+`eData` (`http://iti.es/ecore/ExtendedMetaData`), `eCode` (`http://iti.es/ecore/GenModel`), `rdf`
+(`http://www.w3.org/1999/02/22-rdf-syntax-ns#`) and `cdml` (`https://github.com/sergio-saez-barona/datamodel-tool/cdml`).
+Declaring one of them again is an error (an extension name is unique).
 
-The parser does not check that the name used in an annotation has been declared.
+The parser does not check that the name used in an annotation has been declared, except for the annotations of `rdf` and
+`cdml` (see [RDF annotations](#rdf-annotations)), where the aliases of the vocabularies have to be declared with `extension`.
 
 ## Packages
 
 ``` ebnf
-package_spec ::= "package" { IDENT '.' }* IDENT [ "is" "transient" ] '{' { package_element }+ '}' .
+package_spec ::= "package" { IDENT '.' }* IDENT [ "is" "transient" ] { annotation }* '{' { package_element }+ '}' .
 ```
 
 A package has a name, which can be qualified with dots (`Company.Product.Model`), and at least one element:
@@ -134,7 +137,8 @@ a class, interface, record, basic type or enumeration. Elements can appear in an
 refer to types defined later in the same package.
 
 The only package option is `transient`: all the classes, attributes and references of the package become
-`transient` (see [Transient elements](#transient-elements)).
+`transient` (see [Transient elements](#transient-elements)). A package can have [annotations](#annotations), after
+the flags and before the `{` (`package Shop is transient with rdf::vocabulary = shop {`).
 
 ``` cdml
 package Company.Product.Model {
@@ -844,8 +848,9 @@ which are key-value pairs. The value is a string or an identifier. Two syntaxes 
 * `with Name details k1 = "v1", k2 = v2` for any number of details.
 * `with Name::key = "value"` for a single detail.
 
-An element can have several annotations. The meaning of the annotations depends on the code generator that
-reads them. The parser stores them and does not interpret them.
+An element can have several annotations, but only one for each extension name: to give several details of the same
+extension use the `details` syntax. The meaning of the annotations depends on the code generator that reads them. The
+parser stores them and does not interpret them, except the ones of `rdf` and `cdml` (see below).
 
 ``` cdml
 extension "http://example.com/extension" as myExt;
@@ -857,6 +862,55 @@ package Annotated {
     }
 }
 ```
+
+### RDF annotations
+
+The RDF serialization (`cdt-datamodel-tool php -s rdf`, see [OUTPUT.md](OUTPUT.md#rdf-serialization)) reads the annotations
+of the extensions `rdf` and `cdml`. They are checked by `check` even if nobody generates RDF, and a package that has none is
+not checked at all.
+
+| Annotation | Element | Value | Effect |
+|------------|---------|-------|--------|
+| `rdf::vocabulary = shop` | package | alias of an extension declared in the file | The vocabulary (namespace) of the names by default |
+| `rdf::type = "dcterms:Agent"` | class, record | a name (see below) | RDF type instead of `<vocabulary><Class>` |
+| `rdf::property = "dcterms:title"` | attribute, reference | a name | RDF property instead of `<vocabulary><member>` |
+| `rdf::path = "/suppliers/"` | class | path that starts and ends with `/` | The URI of the instances is the path and the key, instead of a fragment. It needs a key attribute (own or inherited). A subclass uses the path of the nearest superclass that has one |
+| `cdml::key = true` | attribute | `true` | The attribute is the primary key of the class: see below |
+
+A **name** has one of three forms: a full URI (it has `://`, used as it is); `prefix:local`, where `prefix` is the alias of an
+extension (`dcterms:title`, and `rdf:value` with the extension `rdf`); or a local name without `:`, that belongs to the
+vocabulary of the package (`rdf::type = "Item"` is `shop:Item`). Without annotations the RDF type of a class is the URL of the
+vocabulary followed by the name of the class, and the property of a member the URL followed by the name of the member:
+with `rdf::vocabulary = shop`, `shop:Product` and `shop:name` are deduced and nothing has to be written. Annotations are only
+needed to use another name or a property of another vocabulary. The local part has to be a valid XML name
+(`[A-Za-z_][A-Za-z0-9_.-]*`), because RDF/XML writes it as an element name.
+
+``` cdml
+extension "http://example.org/ns/shop#" as shop;
+extension "http://purl.org/dc/terms/" as dcterms;
+
+package Test.Shop with rdf::vocabulary = shop {
+    class Product {
+        name : EString with cdml::key = true;
+        title : EString with rdf::property = "dcterms:title";
+    }
+    class Supplier with rdf details type = "dcterms:Agent", path = "/suppliers/" {
+        name : EString with cdml::key = true;
+    }
+}
+```
+
+**The key** (`cdml::key = true`) names an attribute as the primary key of the class instead of the `eId`. The attribute must be
+of type `EString`, single (not an array or a map), of a class (not of a record), and neither `transient`, `derived` nor an
+alias; a class has one key, counting the inherited one. For now the key is only used to build the URIs of the RDF
+serialization (`.../shops/1#pen`, or `/products/pen` with `rdf::path`); `getEId()` does not return it. The generators read the key only
+with `EAttribute::isKey()` and `EClassType::findKeyAttribute()`, so the key can later be a keyword of the grammar
+(`name : EString is key;`) and `getEId()` can return it without changing the models.
+
+The semantic errors of these annotations: a detail that does not exist (`Annotation 'rdf' has no detail 'x'`) or is in another
+kind of element; a vocabulary or prefix that is not declared; a name that is not an absolute URI or not a valid XML name; a local name
+in a package without `rdf::vocabulary`; an annotation in a transient or derived element; two members of a class or two types of a
+package with the same RDF property or type; an invalid `rdf::path`; and the restrictions of the key above.
 
 ## Transient elements
 
@@ -917,4 +971,5 @@ that are defined in the sources are:
 | Operations      | Same name as an accessor of an attribute or reference of the type or inherited (in PHP, C++ or Ada). |
 | Attributes      | Same name as a reference of the class, or as an inherited attribute or reference; derived alias; alias to a missing reference or field, or of another type or cardinality; alias outside a class; invalid map index. |
 | References      | Overwriting an inherited member; refinement of a missing reference or with a non-derived type; derived or containment reference that refines; incoherent bidirectional relationship; owner reference (`->>`) without a target; resolution kind in a containment reference, in the inverse end of a bidirectional reference or in a refinement; resolution kind in a reference to (or in) a class that is not serializable. |
+| Annotations     | Annotations `rdf` and `cdml`: see [RDF annotations](#rdf-annotations). |
 | Initializations | Unknown attribute or reference; duplicated default value; list expected / single value expected; literal of the wrong kind; enumeration literal not found; abstract class used as value. |

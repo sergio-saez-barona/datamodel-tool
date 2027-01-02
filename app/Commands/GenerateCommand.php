@@ -59,7 +59,7 @@ class GenerateCommand extends BaseCommand
         // Serialization format option
         $serialize = new \Ssaezba\AppSupport\Console\Value("serialize", "s", false);
         $serialize->setLabel("format");
-        $serialize->setDescription("Generate serialization code for the specified format (e.g., json) instead of model code");
+        $serialize->setDescription("Generate serialization code for the specified format (json; rdf for PHP only) instead of model code");
         $this->getOptionList()->addOption($serialize);
 
         // composer.json with the data of the header of the generated files

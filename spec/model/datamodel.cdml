@@ -38,7 +38,7 @@ package Ssaezba.DataModel.Model {
 
     // EPackage
 
-    class EPackage extends ENamedElement {
+    class EPackage extends EModelElement {
         parents : EString [];
 
         // Options
@@ -120,6 +120,8 @@ package Ssaezba.DataModel.Model {
 
         isSerializable () : EBoolean;
         getParentClass () -> EClassType ?;
+        // The attribute that is the primary key of the class (its own or inherited), null if it has none
+        findKeyAttribute () -> EAttribute ?;
         instanceOf (parent : EClassType) : EBoolean;
 
         getUsedTypes () -> ETypeReference { fullName };
@@ -160,6 +162,8 @@ package Ssaezba.DataModel.Model {
 
         initValue => attribute : EAttributeValue ?;
 
+        // Is the primary key of its class (annotation cdml::key)
+        isKey () : EBoolean;
         findAliasedReference () -> EReference ?;
         findAliasedAttribute (aliasedReference -> EReference) -> EAttribute ?;
 

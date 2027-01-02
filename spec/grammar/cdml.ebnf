@@ -15,7 +15,7 @@ extension_spec<> ::=
 -------------------------------
 
 package_spec<$current_package? e_package> ::=
-    package_def '{' { package_element }+ '}' .
+    package_def annotations_list '{' { package_element }+ '}' .
 
 package_def<&e_package> ::=
     "package" package_ns name= IDENT [ package_flags ] .

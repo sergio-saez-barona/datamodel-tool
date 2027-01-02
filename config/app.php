@@ -108,6 +108,8 @@ return [
         "serializer.php.json" => \Ssaezba\DataModel\Code\Php\JSON\PhpJSONCodeFactory::class,
         "serializer.c++.json" => \Ssaezba\DataModel\Code\Cpp\JSON\CppJSONCodeFactory::class,
         "serializer.ada.json" => \Ssaezba\DataModel\Code\Ada\JSON\AdaJSONCodeFactory::class,
+        // Serialization factories (RDF, PHP only)
+        "serializer.php.rdf" => \Ssaezba\DataModel\Code\Php\RDF\PhpRDFCodeFactory::class,
     ],
 
     /**

@@ -271,7 +271,7 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
     /*
      * @rule:
      * package_spec ::=
-     *     package_def '{' { package_element }+ '}' .
+     *     package_def annotations_list '{' { package_element }+ '}' .
      */
     private function parsePackageSpec(): EPackage
     {
@@ -283,6 +283,8 @@ abstract class Parser extends \Ssaezba\ParserSupport\ParserBase
         $this->beginRule(Rules::PACKAGE_SPEC, $_ePackage, "EPackage", true);
 
         $this->parsePackageDef($_ePackage);
+
+        $this->parseAnnotationsList($_ePackage);
 
         $stream->expect(Token::SYMBOL, '{');
 

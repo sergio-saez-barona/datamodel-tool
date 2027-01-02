@@ -208,5 +208,15 @@ trait EClassTypeOperations
         return $text;
     }
 
+    // findKeyAttribute () -> EAttribute ?
+    public function findKeyAttribute(): ?EAttribute
+    {
+        foreach ($this->getAttributes() as $attribute) {
+            if ($attribute->isKey()) {
+                return $attribute;
+            }
+        }
+        return $this->getParentClass()?->findKeyAttribute();
+    }
 }
 

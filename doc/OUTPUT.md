@@ -37,6 +37,7 @@ package Demo.Shop {
 * [C++](#c)
 * [Ada](#ada)
 * [JSON serialization](#json-serialization)
+* [RDF serialization](#rdf-serialization)
 * [Merging regenerated code](#merging-regenerated-code)
 * [Dependencies between types (C++ and Ada)](#dependencies-between-types-c-and-ada)
 * [Known issues](#known-issues)
@@ -181,6 +182,56 @@ For C++ and Ada, `-s json` generates the same writer and reader, which register 
 To regenerate a model with its serialization: `php -o auto model.cdml`, then `php -s json -o auto model.cdml`, and
 merge `auto/php/<package path>` into the project with `cdt-merge-php` (see `spec/Makefile`, target `model`).
 The same applies to `c++` and `ada` with `cdt-merge-cpp` and `cdt-merge-ada`.
+
+## RDF serialization
+
+`cdt-datamodel-tool php -s rdf -o out shop.cdml` generates, instead of the model, the RDF writer and reader of each
+package with serializable classes (PHP only), in the same directory as the model. They are used with the library
+[`ssaezba/datamodel-rdf`](https://github.com/sergio-saez-barona/datamodel-rdf), that writes and reads RDF/XML (the format of
+OSLC 2.0) and Turtle with EasyRdf:
+
+| File                 | Content                                                                                   |
+|----------------------|-------------------------------------------------------------------------------------------|
+| `ShopRDFWriter.php`  | `class ShopRDFWriter extends \Ssaezba\DataModelRdf\RDFWriter`: `writeObject()`, `getTypeURI()`, `getKey()`, `getPath()`, `getNamespaces()`, an `insert<Class>Fields()` per class and `write<Record>Record()` per record. It registers itself in `RDFSerializer` when it is loaded. |
+| `ShopRDFReader.php`  | `class ShopRDFReader extends \Ssaezba\DataModelRdf\RDFReader`: `getTypes()`, `getParentTypes()`, `readObject()`, `resolveReferences()`, and the `extract<Class>Fields()`, `resolve<Class>References()` and `read<Record>Record()` methods. It registers itself in `RDFDeserializer`, that rejects two packages with the same RDF type. |
+
+The names come from the [RDF annotations](CDML.md#rdf-annotations): the package has `with rdf::vocabulary = <alias>`, the RDF
+type of a class is the URL of the vocabulary and the name of the class, the property of a member the URL and the name of the
+member, and `rdf::type` and `rdf::property` use another name. `getKey()` and `getPath()` give the key attribute
+(`cdml::key`) and the `rdf::path` of the classes that have them, that the runtime uses to build the URIs. The generator
+fails with `Log::critical` (and generates nothing) if a package needs the vocabulary and has none, if an attribute is a map
+of values (`m : EString {}`; the keys would be lost: use an array) or if a reference is a map with a resolution kind
+other than `immediate`.
+
+The graph:
+
+| Model | RDF |
+|-------|-----|
+| Object | A node with a URI and an `rdf:type` (the one of its class; interfaces do not appear). The URI is the absolute `eId`, the base URI for the root, `<path><key>` for a class with `rdf::path`, or `base#key` (`base#eId` without key): every object, also the contained ones, has its own URI |
+| `EString` | A literal without datatype |
+| `EBoolean`, `EByte`..`ELong`, `EUByte`..`EULong`, `EFloat`, `EDouble` | A literal with the datatype of XML Schema (`xsd:boolean`, `xsd:int`, `xsd:unsignedLong`, `xsd:double`...; `INF`, `-INF`, `NaN`) |
+| Enumeration | A literal without datatype with the label (`Toys as "toys"` is `"toys"`); an unknown label is an error when reading |
+| Record | A blank node with the RDF type of the record and a property for each attribute. A record in a record is another blank node |
+| Containment `=>` | A property that links to the node of the child |
+| `->` and `->>` | A property that links to the URI of the target, that has to be in the document. The inverse end of a bidirectional reference is not written |
+| `lazy`, `volatile`, `remote` | A property that links to the URI of the identifier the object keeps (`getFeaturedRef()`), nothing is resolved. A relative remote URI is resolved against the base URI |
+| Arrays and maps of objects | The property repeated. The key of a map is calculated again from its index when it is read |
+| Transient, derived, alias and refinement | Not written |
+
+The values by default are written, so a document read and written again is the same graph. The URI of an object read is its
+`eId`, and a lazy or volatile reference to an object with a key is written with the URI of the object when the object is in the
+same resource. Properties and types of other packages or vocabularies are ignored when reading (an error with `strict`).
+The generated code is used like the JSON one:
+
+``` php
+class_exists(\Demo\Shop\ShopRDFWriter::class);      // or use the classes: the writer registers itself when it is loaded
+$xml = RDFSerializer::getInstance()->write($shop, baseURI: 'http://example.org/shops/1');
+$shop = RDFDeserializer::getInstance()->read($xml, strict: true);
+```
+
+`datamodel-tool` does not depend on `datamodel-rdf`: install it in the project that uses the generated code. The test
+model of the library (`tests/Fixtures/shop.cdml`, with containment, cross references, a record, an enumeration, a remote
+reference, a key and a property of another vocabulary) is generated with its `make fixtures`.
 
 ## Merging regenerated code
 The merge tools copy freshly generated code into a directory that also has hand-written code. They write nothing

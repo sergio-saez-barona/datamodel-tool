@@ -11,9 +11,9 @@
 namespace Ssaezba\DataModel\Model;
 
 /**
- * class EPackage extends ENamedElement
+ * class EPackage extends EModelElement
  */
-class EPackage extends ENamedElement
+class EPackage extends EModelElement
 {
     use EPackageOperations;
 
