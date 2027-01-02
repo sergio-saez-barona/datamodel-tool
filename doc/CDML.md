@@ -51,9 +51,10 @@ whose meaning is not defined by the parser or the checks, the text says so.
 /* Block comment */
 ```
 
-A comment whose text starts with `*` (`//* ...` or `/** ... */`) is stored by the parser as a documentation string.
-The grammar does not attach comments to elements, and the parser code does not currently read the stored string
-(`CdmlParser::getLastDocString()` has no callers), so documentation comments have no visible effect today.
+A comment whose text starts with `*` (`//* ...` or `/** ... */`) is a documentation comment. The element that starts in
+the next token (package, type, member, operation, parameter, enumeration literal...) keeps its text, without the comment
+marks and the leading `*` of each line, in its `documentation` attribute, and the JSON of `check --json` includes it. The
+`cdml` command writes it back. Normal comments are not kept.
 
 ## File structure
 

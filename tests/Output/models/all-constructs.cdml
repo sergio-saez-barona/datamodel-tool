@@ -1,0 +1,104 @@
+import "parser-support.cdml" as Input;
+extension "http://example.org/ext" as ext;
+package Probe.All.Constructs is transient {
+    // Every construct of the CDML grammar
+    /* A block comment */
+    type Money {
+        in "php" as "float" = 0.0;
+        in "ada" as "Long_Float" = 0.0 is aliased requires "Ada.Numerics", "Interfaces";
+        in "c++" as "Money" is reference;
+    }
+    enum Level {
+        Low as "low" = 1,
+        "Medium level" as "medium" = 2,
+        High
+    }
+    record Point {
+        x : EInt;
+        y : EInt = 0;
+        distance (other : Point) : EDouble;
+        x = 1;
+    }
+    interface Named {
+        getName () : EString;
+        rename (in newName : EString, inout times : EInt, out ok : EBoolean);
+    }
+    interface Labelled extends Named is virtual {
+        getLabel () : EString;
+    }
+    class Plain;
+    class Empty {
+    }
+    class Transient is transient final singleton;
+    class Transient2 implements Named is transient abstract;
+    class Item {
+        label : EString;
+        next => Item;
+    }
+    class Base is abstract {
+        id : EInt;
+    }
+    class Thing extends Base implements Named, Labelled is final singleton
+        with Doc::text = "A thing"
+        with Meta details author = "me", since = "1.0" {
+        // Attributes
+        name : EString;
+        t : EInt;
+        a : EString;
+        pt : Point;
+        te : EString;
+        pts : Point [];
+        b : EString ?;
+        c : EInt [];
+        d : EInt [1..];
+        e : EInt [..5];
+        f : EInt [1..5];
+        g : EString {};
+        i : EInt = 3;
+        j : EDouble = 1.5;
+        k : EString = "text";
+        l : Level = High;
+        m : EString = @Thing;
+        n : EInt is private;
+        o : EInt is public transient derived readonly;
+        p : EInt is derived writeonly;
+        q : EInt is internal transient;
+        r : EInt alias s.t;
+        u : EInt alias s.t is protected;
+        v : EInt
+            with A::k = "v"
+            with B details x = "1", y = z;
+        // References
+        s -> Thing;
+        r1 -> Thing;
+        r2 => r4 : Thing { name };
+        r3 ->> r10 : Thing;
+        r4 -> r2 : Thing;
+        r7 -> Thing is private transient;
+        r8 -> Thing refines r1 is protected;
+        r9 -> Thing <- Thing;
+        r10 => r3 : Thing
+            with A::k = "v";
+        one => Item;
+        many => Item [];
+        // Operations
+        op1 ();
+        op2 (a : EInt, b -> Thing) : EString;
+        op3 () -> Thing ?;
+        op4 () : EInt [] is private final static;
+        op5 () is abstract;
+        op6 () : EInt is protected final;
+        op7 () is public static;
+        op8 (x : EInt = 5, y : EString = "s", z : Level = Low);
+        op9 ()
+            with A::k = "v";
+        // Initializations
+        a = "init";
+        c = [1, 2, 3];
+        pt = { x = 1, y = 2 };
+        te = @Thing;
+        pts = [{ x = 1 }, { x = 2 }];
+        one <- Item { label = "x", next <- Item {} };
+        many <- [Item { label = "y" }, Item {}];
+    }
+}

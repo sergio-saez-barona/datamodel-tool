@@ -39,6 +39,7 @@ package Demo.Shop {
 * [JSON serialization](#json-serialization)
 * [RDF serialization](#rdf-serialization)
 * [HTML pages](#html-pages)
+* [CDML](#cdml)
 * [Merging regenerated code](#merging-regenerated-code)
 * [Dependencies between types (C++ and Ada)](#dependencies-between-types-c-and-ada)
 * [Known issues](#known-issues)
@@ -260,6 +261,18 @@ Options of `html`:
 The file is scanned, not parsed: it does not need to be a valid model, and the command does not report errors of the
 model (use `check` for that). A name that is not declared in the file or in its imports is not a link, and neither is
 a name followed by `:`, `->`, `=>`, `as` or `(`, which is the name of a member.
+## CDML
+`cdt-datamodel-tool cdml -o out model.cdml` parses the model and writes it again in CDML, in the canonical layout of the
+tool (`out/model.cdml`). It works as a checker and a formatter at the same time: a model with errors is not written, and
+the output reads back as the same model (the same JSON of `check --json`).
+
+* The text comes from the model, so the layout is always the same, and writing the output again gives the same text.
+* Documentation comments (`/** ... */`) are kept and written before their element. Normal comments are lost.
+* The members of a class or a record are written in the order they have in the source.
+* The implicit imports and extensions (`ECore`, `eData`, `rdf`, `cdml`... of `config/cdml.php`) are not written, and
+  a type of them is written without the alias (`EString`) unless the package declares a type with the same name.
+* The files that the given one imports are only read, not written. Several files go to the same directory, so two
+  with the same name are an error.
 ## Merging regenerated code
 The merge tools copy freshly generated code into a directory that also has hand-written code. They write nothing
 until every file has been processed, print one line per change and a summary (`95 keep`), and accept `--dry-run`:

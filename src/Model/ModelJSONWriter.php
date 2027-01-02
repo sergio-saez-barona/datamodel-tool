@@ -806,6 +806,7 @@ class ModelJSONWriter extends JSONWriter
 
         // Fields of ENamedElement
         ECoreJSONWriter::putEString($json, 'name', $obj->getName());
+        ECoreJSONWriter::putEString($json, 'documentation', $obj->getDocumentation());
     }
 
 

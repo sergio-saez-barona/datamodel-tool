@@ -17,7 +17,7 @@ return [
         'name' => 'DataModel Tool',
 
         // Version
-        'version' => '0.4.9',
+        'version' => '0.5.0',
 
         // Date
         'date' => '2027-01-02',
@@ -141,6 +141,7 @@ return [
      */
 
     'providers' => [
+        "code.cdml" => \Ssaezba\PhpFastCode\Cdml\CdmlLangSupport::class,
         "code.c" => \Ssaezba\PhpFastCode\C\CLangSupport::class,
         "code.c++" => \Ssaezba\PhpFastCode\Cpp\CppLangSupport::class,
         "code.ada" => \Ssaezba\PhpFastCode\Ada\AdaLangSupport::class,

@@ -551,6 +551,8 @@ package Ssaezba.DataModel.Model {
 
     class ENamedElement extends Input::ParserNode is abstract {
         name : EString;
+        // Text of the documentation comment (/** ... */) that precedes the element, without the comment marks
+        documentation : EString;
     }
 
     // EAnnotations

@@ -26,6 +26,7 @@ use Ssaezba\DataModel\Model\EEnumType;
 use Ssaezba\DataModel\Model\EInterfaceType;
 use Ssaezba\DataModel\Model\ELiteralValue;
 use Ssaezba\DataModel\Model\EModelElement;
+use Ssaezba\DataModel\Model\ENamedElement;
 use Ssaezba\DataModel\Model\ENativeRepresentation;
 use Ssaezba\DataModel\Model\EObjectValue;
 use Ssaezba\DataModel\Model\EOperation;
@@ -75,6 +76,15 @@ class CdmlParser extends Parser
     private string $lastDocString = "";
 
     /**
+     * @var array<string, string> Documentation comments, by the file, line and column of the token that follows
+     *      them, waiting for the element that starts in that token
+     */
+    private array $pendingDocumentation = [];
+
+    /** @var array<string, ENamedElement> The first element that starts in each token, by file, line and column */
+    private array $startingElements = [];
+
+    /**
      * @var string[] $specContext Indicates the attributes that have to save/restore when loading external includes
      */
     private array $specContext = [
@@ -116,6 +126,7 @@ class CdmlParser extends Parser
         if (str_starts_with($token->value, "*")) {
             // Doc comment
             $this->lastDocString = trim(substr($token->value, 1));
+            $this->rememberDocumentation($this->lastDocString);
         }
     }
 
@@ -127,6 +138,45 @@ class CdmlParser extends Parser
             $docString = substr($token->value, 1);
             $docString = preg_replace('/\h*\v\h*\*/', "\n", $docString);
             $this->lastDocString = trim($docString);
+            $this->rememberDocumentation($this->lastDocString);
+        }
+    }
+
+    /**
+     * Gives a documentation comment to the element that starts in the next token. The comment is consumed together
+     * with that token, so the element usually exists already; if not, the text waits for it.
+     */
+    private function rememberDocumentation(string $text): void
+    {
+        $key = $this->documentationKey($this->getStream()->current());
+        if (isset($this->startingElements[$key])) {
+            $this->startingElements[$key]->setDocumentation($text);
+        } else {
+            $this->pendingDocumentation[$key] = $text;
+        }
+    }
+
+    private function documentationKey(TokenBase $token): string
+    {
+        return "{$this->getStream()->getFilename()}:{$token->line}:{$token->column}";
+    }
+
+    /**
+     * The first element of the model that starts in a token takes the documentation comment that precedes it
+     */
+    protected function setLocation(ParserNode $obj): void
+    {
+        parent::setLocation($obj);
+        if ($obj instanceof ENamedElement) {
+            $key = $this->documentationKey($this->getStream()->current());
+            if (isset($this->startingElements[$key])) {
+                return;
+            }
+            $this->startingElements[$key] = $obj;
+            if (isset($this->pendingDocumentation[$key])) {
+                $obj->setDocumentation($this->pendingDocumentation[$key]);
+                unset($this->pendingDocumentation[$key]);
+            }
         }
     }
 

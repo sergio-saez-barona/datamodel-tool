@@ -19,6 +19,8 @@ abstract class ENamedElement extends \Ssaezba\ParserSupport\ParserNode
 
     // name : EString
     private string $_name = '';
+    // documentation : EString
+    private string $_documentation = '';
 
     protected function __construct(string $eType = self::eType)
     {
@@ -47,6 +49,30 @@ abstract class ENamedElement extends \Ssaezba\ParserSupport\ParserNode
     public final function unsetName(): void
     {
         $this->_name = '';
+    }
+
+    /**
+     * Returns attribute #_documentation
+     */
+    public final function getDocumentation(): string
+    {
+        return $this->_documentation;
+    }
+
+    /**
+     * Sets attribute #_documentation
+     */
+    public final function setDocumentation(string $documentation): void
+    {
+        $this->_documentation = $documentation;
+    }
+
+    /**
+     * Unsets attribute #_documentation
+     */
+    public final function unsetDocumentation(): void
+    {
+        $this->_documentation = '';
     }
 
 }

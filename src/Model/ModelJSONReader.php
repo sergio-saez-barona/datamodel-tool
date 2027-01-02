@@ -1085,6 +1085,8 @@ class ModelJSONReader extends JSONReader
         // Fields of ENamedElement
         $obj->setName(ECoreJSONReader::getEString($data, 'name', $strict));
         $processedKeys[] = 'name';
+        $obj->setDocumentation(ECoreJSONReader::getEString($data, 'documentation', $strict));
+        $processedKeys[] = 'documentation';
     }
 
 

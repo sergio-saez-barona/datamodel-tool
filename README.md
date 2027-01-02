@@ -21,6 +21,7 @@ vendor/bin/cdt-datamodel-tool c++ -s json -o out model.cdml   # C++ JSON writer 
 vendor/bin/cdt-datamodel-tool ada -o out model.cdml      # Ada code in out/ada/
 vendor/bin/cdt-datamodel-tool ada -s json -o out model.cdml   # Ada JSON writer and reader
 vendor/bin/cdt-datamodel-tool html -o out model.cdml     # the model as HTML pages, with links between types
+vendor/bin/cdt-datamodel-tool cdml -o out model.cdml     # checks the model and writes it again formatted
 vendor/bin/cdt-datamodel-tool help php                   # options of a command
 ```
 

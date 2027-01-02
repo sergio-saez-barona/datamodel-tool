@@ -3,6 +3,7 @@
 return [
     'commands' => [
         "check" => \Ssaezba\DataModel\App\Commands\CheckCommand::class,
+        "cdml" => \Ssaezba\DataModel\App\Commands\CdmlCommand::class,
         "html" => \Ssaezba\DataModel\App\Commands\HtmlCommand::class,
         "php" => \Ssaezba\DataModel\App\Commands\PhpCommand::class,
         "c++" => \Ssaezba\DataModel\App\Commands\CppCommand::class,
