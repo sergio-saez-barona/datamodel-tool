@@ -903,7 +903,9 @@ package Test.Shop with rdf::vocabulary = shop {
 **The key** (`cdml::key = true`) names an attribute as the primary key of the class instead of the `eId`. The attribute must be
 of type `EString`, single (not an array or a map), of a class (not of a record), and neither `transient`, `derived` nor an
 alias; a class has one key, counting the inherited one. For now the key is only used to build the URIs of the RDF
-serialization (`.../shops/1#pen`, or `/products/pen` with `rdf::path`); `getEId()` does not return it. The generators read the key only
+serialization (`.../shops/1#pen`, or `/products/pen` with `rdf::path`); `getEId()` does not return it, the setter of the
+attribute is a plain setter (it does not check that the value is assigned once or is unique) and `EResource` does not index the
+objects by the key. The generators read the key only
 with `EAttribute::isKey()` and `EClassType::findKeyAttribute()`, so the key can later be a keyword of the grammar
 (`name : EString is key;`) and `getEId()` can return it without changing the models.
 
